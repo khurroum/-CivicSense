@@ -787,6 +787,9 @@ namespace CivicSense.DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<byte?>("CustomRoleBaseId")
+                        .HasColumnType("tinyint");
+
                     b.Property<byte?>("DefaultRoleId")
                         .HasColumnType("tinyint");
 
@@ -804,6 +807,8 @@ namespace CivicSense.DataAccess.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomRoleBaseId");
+
                     b.HasIndex("DefaultRoleId")
                         .IsUnique()
                         .HasFilter("[DefaultRoleId] IS NOT NULL");
@@ -811,7 +816,10 @@ namespace CivicSense.DataAccess.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("PermissionGroups", (string)null);
+                    b.ToTable("PermissionGroups", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PermissionGroups_RoleType", "([DefaultRoleId] IS NULL OR [CustomRoleBaseId] IS NULL) AND ([CustomRoleBaseId] IS NULL OR [CustomRoleBaseId] IN (1, 2))");
+                        });
 
                     b.HasData(
                         new
@@ -1065,6 +1073,9 @@ namespace CivicSense.DataAccess.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("CustomRoleId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -1099,12 +1110,17 @@ namespace CivicSense.DataAccess.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomRoleId");
+
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.HasIndex("Role");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_CustomRole", "[CustomRoleId] IS NULL OR [Role] IN (1, 2)");
+                        });
                 });
 
             modelBuilder.Entity("CivicSense.Entities.UserPermission", b =>
@@ -1437,6 +1453,11 @@ namespace CivicSense.DataAccess.Migrations
                 {
                     b.HasOne("CivicSense.Entities.UserRoleLookup", null)
                         .WithMany()
+                        .HasForeignKey("CustomRoleBaseId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CivicSense.Entities.UserRoleLookup", null)
+                        .WithMany()
                         .HasForeignKey("DefaultRoleId")
                         .OnDelete(DeleteBehavior.NoAction);
                 });
@@ -1501,6 +1522,11 @@ namespace CivicSense.DataAccess.Migrations
 
             modelBuilder.Entity("CivicSense.Entities.User", b =>
                 {
+                    b.HasOne("CivicSense.Entities.PermissionGroup", null)
+                        .WithMany()
+                        .HasForeignKey("CustomRoleId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("CivicSense.Entities.UserRoleLookup", null)
                         .WithMany()
                         .HasForeignKey("Role")

@@ -1,8 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
-
-namespace CivicSense.Entities
+﻿namespace CivicSense.Entities
 {
     public class User
     {
@@ -18,7 +14,11 @@ namespace CivicSense.Entities
 
         public string? ProfileImagePath { get; set; }
 
+        // Existing base account classification.
         public byte Role { get; set; } = UserRoleLookup.Resident;
+
+        // Optional reference to a custom role definition.
+        public int? CustomRoleId { get; set; }
 
         public bool IsActive { get; set; } = true;
 
@@ -26,7 +26,6 @@ namespace CivicSense.Entities
 
         public DateTime? UpdatedAt { get; set; }
 
-        // Navigation Properties
         public virtual ICollection<Issue> Issues { get; set; }
             = new List<Issue>();
 

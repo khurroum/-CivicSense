@@ -8,8 +8,11 @@
 
         public string? Tag { get; set; }
 
-        // Automatic membership for an existing base role.
+        // Built-in Resident, Staff or Admin role.
         public byte? DefaultRoleId { get; set; }
+
+        // Custom role based on an account classification.
+        public byte? CustomRoleBaseId { get; set; }
 
         public bool IsActive { get; set; } = true;
     }

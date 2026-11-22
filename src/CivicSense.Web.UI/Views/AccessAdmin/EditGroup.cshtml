@@ -3,40 +3,36 @@
 
 @{
     bool isNew = Model.Id == 0;
+    bool isRole = Model.IsRole;
 
-    ViewData["Title"] = isNew
-        ? "Create Permission Group"
-        : "Edit Permission Group";
+    string type = isRole ? "Role" : "Permission Group";
+
+    ViewData["Title"] =
+        $"{(isNew ? "Create" : "Edit")} {type}";
+
+    ViewData["ActiveAccessTab"] = isRole
+        ? "roles"
+        : "groups";
 }
 
-<h2>@ViewData["Title"]</h2>
+<header class="ac-header">
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
+    <div>
+
+        <div class="ac-kicker">Access configuration</div>
+
+        <h1>@ViewData["Title"]</h1>
+
+        <p>Choose the privileges assigned to this @type.ToLowerInvariant().</p>
+
     </div>
-}
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
+    <a asp-action="@(isRole ? "Roles" : "Groups")"
+       class="ac-btn ac-btn-secondary">
+        Back to list
+    </a>
 
-@if (Model.DefaultRoleId.HasValue)
-{
-    <div class="alert alert-info">
-        This is the default permission group for
-        <strong>
-            @UserRoleLookup.NameOf(Model.DefaultRoleId)
-        </strong> accounts.
-
-        Changes affect users who inherit permissions
-        from this group.
-    </div>
-}
+</header>
 
 <form asp-action="EditGroup"
       asp-route-id="@Model.Id"
@@ -44,133 +40,151 @@
 
     @Html.AntiForgeryToken()
 
-    <input asp-for="Form.Version"
-           type="hidden" />
+    <input asp-for="Form.Version" type="hidden" />
 
     <div asp-validation-summary="All"
-         class="text-danger"></div>
+         class="ac-validation"></div>
 
-    <div class="card mb-4">
+    <section class="ac-panel">
 
-        <div class="card-header">
-            Group Information
+        <h2>@type Information</h2>
+
+        <div class="ac-field">
+
+            <label asp-for="Form.Name">Name</label>
+
+            <input asp-for="Form.Name"
+                   class="ac-input"
+                   required
+                   maxlength="100"
+                   minlength="2" />
+
         </div>
 
-        <div class="card-body">
+        <div class="ac-field">
 
-            <div class="mb-3">
+            <label asp-for="Form.Tag">Description</label>
 
-                <label asp-for="Form.Name"
-                       class="form-label">
-                    Group Name
+            <textarea asp-for="Form.Tag"
+                      class="ac-input"
+                      maxlength="500"
+                      rows="3"></textarea>
+
+        </div>
+
+        @if (isRole && isNew)
+        {
+            <div class="ac-field">
+
+                <label asp-for="Form.CustomRoleBaseId">
+                    Account Classification
                 </label>
 
-                <input asp-for="Form.Name"
-                       class="form-control"
-                       placeholder="Example: Category Managers" />
+                <select asp-for="Form.CustomRoleBaseId"
+                        class="ac-input"
+                        required>
 
-                <span asp-validation-for="Form.Name"
-                      class="text-danger"></span>
+                    <option value="1">Resident</option>
+                    <option value="2">Staff</option>
 
-            </div>
+                </select>
 
-            <div class="mb-3">
-
-                <label asp-for="Form.Tag"
-                       class="form-label">
-                    Description
-                </label>
-
-                <textarea asp-for="Form.Tag"
-                          class="form-control"
-                          rows="3"></textarea>
-
-                <span asp-validation-for="Form.Tag"
-                      class="text-danger"></span>
-
-            </div>
-
-            @if (Model.IsProtected)
-            {
-                <input type="hidden"
-                       name="Form.IsActive"
-                       value="true" />
-
-                <p class="text-muted">
-                    The default Admin group is protected
-                    and cannot be deactivated.
-                </p>
-            }
-            else
-            {
-                <div class="form-check">
-
-                    <input asp-for="Form.IsActive"
-                           class="form-check-input" />
-
-                    <label asp-for="Form.IsActive"
-                           class="form-check-label">
-                        Active Group
-                    </label>
-
+                <div class="ac-help">
+                    Classification preserves the existing account
+                    and issue-assignment business rules.
                 </div>
-            }
 
-        </div>
+            </div>
+        }
+        else if (isRole)
+        {
+            <input asp-for="Form.CustomRoleBaseId"
+                   type="hidden" />
 
-    </div>
+            <div class="ac-field">
 
-    <div class="card mb-4">
+                <label>Account Classification</label>
 
-        <div class="card-header">
-            Available Permissions
-        </div>
+                <input type="text"
+                       class="ac-input"
+                       readonly
+                       value="@UserRoleLookup.NameOf(
+                           Model.DefaultRoleId ??
+                           Model.Form.CustomRoleBaseId)" />
 
-        <div class="card-body">
+            </div>
+        }
 
-            <p class="text-muted">
-                Select the permissions that members of
-                this group should receive.
-            </p>
+        @if (Model.IsProtected)
+        {
+            <input type="hidden"
+                   name="Form.IsActive"
+                   value="true" />
+
+            <div class="ac-alert">
+                The built-in Admin role is protected.
+            </div>
+        }
+        else
+        {
+            <div class="ac-check-row">
+
+                <input asp-for="Form.IsActive" />
+
+                <label asp-for="Form.IsActive">
+                    Active @type
+                </label>
+
+            </div>
+        }
+
+    </section>
+
+    <section class="ac-panel">
+
+        <h2>Permission Checklist</h2>
+
+        <p class="ac-muted">
+            Check each permission that should be granted.
+            Unchecked permissions will not be granted by this @type.ToLowerInvariant().
+        </p>
+
+        <div class="ac-permission-list">
 
             @foreach (var permission in Model.Permissions)
             {
-                <div class="border-bottom py-3">
+                <div class="ac-permission-row">
 
-                    <div class="form-check">
+                    <input type="checkbox"
+                           name="Form.PermissionIds"
+                           value="@permission.Id"
+                           id="permission-@permission.Id"
+                           checked="@permission.IsSelected"
+                           disabled="@(!permission.IsActive ||
+                                       permission.IsReserved)" />
 
-                        <input type="checkbox"
-                               name="Form.PermissionIds"
-                               value="@permission.Id"
-                               id="permission-@permission.Id"
-                               checked="@permission.IsSelected"
-                               disabled="@(!permission.IsActive || permission.IsReserved)"
-                               class="form-check-input" />
+                    <div>
 
                         <label for="permission-@permission.Id"
-                               class="form-check-label">
-
-                            <strong>@permission.Label</strong>
-
+                               class="ac-permission-name">
+                            @permission.Label
                         </label>
+
+                        <span class="ac-permission-code">
+                            @permission.Code
+                        </span>
 
                     </div>
 
-                    <small class="text-muted ms-4">
-                        @permission.Code
-                    </small>
-
                     @if (permission.IsReserved)
                     {
-                        <div class="small text-muted ms-4">
-                            Protected system permission.
-                        </div>
+                        <span class="ac-pill">Protected</span>
                     }
                     else if (!permission.IsActive)
                     {
-                        <div class="small text-danger ms-4">
-                            Permission is inactive.
-                        </div>
+                        <span class="ac-pill ac-pill-inactive">
+                            Inactive
+                        </span>
                     }
 
                 </div>
@@ -178,20 +192,20 @@
 
         </div>
 
+    </section>
+
+    <div class="ac-actions">
+
+        <button type="submit"
+                class="ac-btn ac-btn-primary">
+            Save @type
+        </button>
+
+        <a asp-action="@(isRole ? "Roles" : "Groups")"
+           class="ac-btn ac-btn-secondary">
+            Cancel
+        </a>
+
     </div>
 
-    <button type="submit"
-            class="btn btn-success">
-        Save Permission Group
-    </button>
-
-    <a asp-action="Groups"
-       class="btn btn-secondary">
-        Back to Groups
-    </a>
-
 </form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

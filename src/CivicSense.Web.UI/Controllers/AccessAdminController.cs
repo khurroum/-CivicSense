@@ -14,8 +14,7 @@ namespace CivicSense.Web.UI.Controllers
     {
         private readonly IAccessAdminService _access;
 
-        public AccessAdminController(
-            IAccessAdminService access)
+        public AccessAdminController(IAccessAdminService access)
         {
             _access = access;
         }
@@ -24,11 +23,9 @@ namespace CivicSense.Web.UI.Controllers
         {
             get
             {
-                string? value = User.FindFirstValue(
-                    ClaimTypes.NameIdentifier);
-
-                if (!int.TryParse(value, out int id) ||
-                    id <= 0)
+                if (!int.TryParse(
+                    User.FindFirstValue(ClaimTypes.NameIdentifier),
+                    out int id) || id <= 0)
                 {
                     throw new UnauthorizedAccessException(
                         "Invalid authentication session.");
@@ -38,40 +35,87 @@ namespace CivicSense.Web.UI.Controllers
             }
         }
 
-        // GET /AccessAdmin/Users
+        // USER DIRECTORY
+
         [HttpGet]
-        public async Task<IActionResult> Users()
+        public async Task<IActionResult> Users(string? q)
         {
-            var users = await _access.GetUsersAsync(
-                CurrentUserId);
+            var users = await _access.GetUsersAsync(CurrentUserId);
+
+            ViewBag.TotalUsers = users.Count;
+            ViewBag.Query = q;
+
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                string term = q.Trim();
+
+                users = users.Where(x =>
+                    x.FullName.Contains(
+                        term, StringComparison.OrdinalIgnoreCase) ||
+                    x.Email.Contains(
+                        term, StringComparison.OrdinalIgnoreCase) ||
+                    x.RoleName.Contains(
+                        term, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
 
             return View(users);
         }
 
-        // GET /AccessAdmin/Groups
+        // ROLE DIRECTORY
+
+        [HttpGet]
+        public async Task<IActionResult> Roles()
+        {
+            var groups = await _access.GetGroupsAsync(CurrentUserId);
+
+            ViewBag.IsRoles = true;
+
+            return View(
+                "Groups",
+                groups.Where(x => x.IsRole).ToList());
+        }
+
+        // OPTIONAL PERMISSION GROUPS
+
         [HttpGet]
         public async Task<IActionResult> Groups()
         {
-            var groups = await _access.GetGroupsAsync(
-                CurrentUserId);
+            var groups = await _access.GetGroupsAsync(CurrentUserId);
 
-            return View(groups);
+            ViewBag.IsRoles = false;
+
+            return View(groups.Where(x => !x.IsRole).ToList());
         }
 
-        // GET /AccessAdmin/EditGroup/0
-        // GET /AccessAdmin/EditGroup/5
         [HttpGet]
-        public async Task<IActionResult> EditGroup(
+        public async Task<IActionResult> EditRole(
             [FromRoute] int id = 0)
         {
             var page = await _access.GetGroupPageAsync(
                 id, CurrentUserId);
 
-            return View(page);
+            if (id == 0)
+            {
+                page.Form.CustomRoleBaseId =
+                    UserRoleLookup.Staff;
+            }
+            else if (!page.IsRole)
+            {
+                return NotFound();
+            }
+
+            return View("EditGroup", page);
         }
 
-        // POST /AccessAdmin/EditGroup/0
-        // POST /AccessAdmin/EditGroup/5
+        [HttpGet]
+        public async Task<IActionResult> EditGroup(
+            [FromRoute] int id = 0)
+        {
+            return View(await _access.GetGroupPageAsync(
+                id, CurrentUserId));
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditGroup(
@@ -81,98 +125,147 @@ namespace CivicSense.Web.UI.Controllers
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] =
-                    "Please check the group name and selected permissions.";
-
-                return RedirectToAction(
-                    nameof(EditGroup), new { id });
+                    "Please check the submitted information.";
             }
-
-            try
+            else
             {
-                int savedId = await _access.SaveGroupAsync(
-                    id, model, CurrentUserId);
+                try
+                {
+                    int savedId = await _access.SaveGroupAsync(
+                        id, model, CurrentUserId);
 
-                TempData["SuccessMessage"] =
-                    id == 0
-                        ? "Permission group created successfully."
-                        : "Permission group updated successfully.";
+                    TempData["SuccessMessage"] =
+                        "Role or group saved successfully.";
 
-                return RedirectToAction(
-                    nameof(EditGroup),
-                    new { id = savedId });
-            }
-            catch (ValidationException ex)
-            {
-                TempData["ErrorMessage"] = ex.Message;
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                TempData["ErrorMessage"] =
-                    "Another request changed this group. " +
-                    "Review the latest values before saving again.";
+                    return RedirectToAction(
+                        nameof(EditGroup),
+                        new { id = savedId });
+                }
+                catch (ValidationException ex)
+                {
+                    TempData["ErrorMessage"] = ex.Message;
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    TempData["ErrorMessage"] =
+                        "This record changed. Review the latest information.";
+                }
             }
 
-            return RedirectToAction(
-                nameof(EditGroup), new { id });
+            string action = id == 0 &&
+                model.CustomRoleBaseId.HasValue
+                ? nameof(EditRole)
+                : nameof(EditGroup);
+
+            return RedirectToAction(action, new { id });
         }
 
-        // GET /AccessAdmin/EditUser/0
-        // GET /AccessAdmin/EditUser/5
+        // USER ACCOUNT DETAILS
+
         [HttpGet]
         public async Task<IActionResult> EditUser(
             [FromRoute] int id = 0)
         {
-            var page = await _access.GetUserPageAsync(
-                id, CurrentUserId);
-
-            return View(page);
+            return View(await _access.GetUserPageAsync(
+                id, CurrentUserId));
         }
 
-        // POST /AccessAdmin/EditUser/0
-        // POST /AccessAdmin/EditUser/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditUser(
             [FromRoute] int id,
             [Bind(Prefix = "Form")] UserAdminInputDto model)
         {
+            // Editing account details must not accidentally
+            // reset the individual's existing permissions.
+            model.PreserveDirectPermissions = true;
+
             if (!ModelState.IsValid)
             {
                 TempData["ErrorMessage"] =
-                    "Please check the account details, " +
-                    "password requirements and permissions.";
-
-                return RedirectToAction(
-                    nameof(EditUser), new { id });
+                    "Check the account information and password.";
             }
-
-            try
+            else
             {
-                int savedId = await _access.SaveUserAsync(
-                    id, model, CurrentUserId);
+                try
+                {
+                    int savedId = await _access.SaveUserAsync(
+                        id, model, CurrentUserId);
 
-                TempData["SuccessMessage"] =
-                    id == 0
-                        ? "User account created successfully."
-                        : "User account and permissions updated.";
+                    TempData["SuccessMessage"] =
+                        "User account saved successfully.";
 
-                return RedirectToAction(
-                    nameof(EditUser),
-                    new { id = savedId });
-            }
-            catch (ValidationException ex)
-            {
-                TempData["ErrorMessage"] = ex.Message;
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                TempData["ErrorMessage"] =
-                    "Another request changed this account. " +
-                    "Review the latest values before saving again.";
+                    return RedirectToAction(
+                        nameof(EditUser),
+                        new { id = savedId });
+                }
+                catch (ValidationException ex)
+                {
+                    TempData["ErrorMessage"] = ex.Message;
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    TempData["ErrorMessage"] =
+                        "This account changed. Review the latest information.";
+                }
             }
 
             return RedirectToAction(
                 nameof(EditUser), new { id });
+        }
+
+        // DEDICATED PERMISSION CHECKLIST
+
+        [HttpGet]
+        public async Task<IActionResult> EditPermissions(
+            [FromRoute] int id)
+        {
+            if (id <= 0)
+                return NotFound();
+
+            var page = await _access.GetUserPageAsync(
+                id, CurrentUserId);
+
+            return View(page);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditPermissions(
+            [FromRoute] int id,
+            PermissionChecklistDto model)
+        {
+            if (id <= 0)
+                return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ErrorMessage"] =
+                    "Invalid permission form. Please try again.";
+            }
+            else
+            {
+                try
+                {
+                    await _access.SaveChecklistAsync(
+                        id, model, CurrentUserId);
+
+                    TempData["SuccessMessage"] =
+                        "Individual permissions updated successfully.";
+                }
+                catch (ValidationException ex)
+                {
+                    TempData["ErrorMessage"] = ex.Message;
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    TempData["ErrorMessage"] =
+                        "Permissions have changed. Review the latest checklist.";
+                }
+            }
+
+            return RedirectToAction(
+                nameof(EditPermissions), new { id });
         }
     }
 }

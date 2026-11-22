@@ -10,7 +10,6 @@ namespace CivicSense.DataAccess
             modelBuilder.Entity<Permission>(entity =>
             {
                 entity.ToTable("Permissions");
-
                 entity.HasKey(x => x.Id);
 
                 entity.Property(x => x.Name)
@@ -21,8 +20,7 @@ namespace CivicSense.DataAccess
                     .HasMaxLength(250)
                     .IsRequired();
 
-                entity.HasIndex(x => x.Name)
-                    .IsUnique();
+                entity.HasIndex(x => x.Name).IsUnique();
 
                 entity.HasOne<Permission>()
                     .WithMany()
@@ -48,7 +46,13 @@ namespace CivicSense.DataAccess
 
             modelBuilder.Entity<PermissionGroup>(entity =>
             {
-                entity.ToTable("PermissionGroups");
+                entity.ToTable("PermissionGroups", table =>
+                    table.HasCheckConstraint(
+                        "CK_PermissionGroups_RoleType",
+                        "([DefaultRoleId] IS NULL OR " +
+                        "[CustomRoleBaseId] IS NULL) AND " +
+                        "([CustomRoleBaseId] IS NULL OR " +
+                        "[CustomRoleBaseId] IN (1, 2))"));
 
                 entity.HasKey(x => x.Id);
 
@@ -59,8 +63,7 @@ namespace CivicSense.DataAccess
                 entity.Property(x => x.Tag)
                     .HasMaxLength(500);
 
-                entity.HasIndex(x => x.Name)
-                    .IsUnique();
+                entity.HasIndex(x => x.Name).IsUnique();
 
                 entity.HasIndex(x => x.DefaultRoleId)
                     .IsUnique()
@@ -69,6 +72,11 @@ namespace CivicSense.DataAccess
                 entity.HasOne<UserRoleLookup>()
                     .WithMany()
                     .HasForeignKey(x => x.DefaultRoleId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne<UserRoleLookup>()
+                    .WithMany()
+                    .HasForeignKey(x => x.CustomRoleBaseId)
                     .OnDelete(DeleteBehavior.NoAction);
 
                 entity.HasData(
@@ -92,10 +100,23 @@ namespace CivicSense.DataAccess
                     });
             });
 
+            // User can select one custom role.
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasOne<PermissionGroup>()
+                    .WithMany()
+                    .HasForeignKey(x => x.CustomRoleId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Users_CustomRole",
+                        "[CustomRoleId] IS NULL OR [Role] IN (1, 2)"));
+            });
+
             modelBuilder.Entity<PermissionGroupMap>(entity =>
             {
                 entity.ToTable("PermissionGroupMaps");
-
                 entity.HasKey(x => x.Id);
 
                 entity.HasIndex(x => new

@@ -1,0 +1,252 @@
+﻿@model CivicSense.Facade.DTOs.UserAdminPageDto
+
+@{
+    ViewData["Title"] = "Edit User Permissions";
+    ViewData["ActiveAccessTab"] = "users";
+
+    string roleName = Model.Roles
+        .FirstOrDefault(x => x.Id == Model.Form.RoleGroupId)
+        ?.Name ?? "Unknown role";
+
+    int allowedCount =
+        Model.Permissions.Count(x => x.EffectiveAllowed);
+}
+
+<header class="ac-header">
+
+    <div>
+
+        <div class="ac-kicker">Individual access control</div>
+
+        <h1>Edit Permissions</h1>
+
+        <p>Configure effective privileges for this account.</p>
+
+    </div>
+
+    <div class="ac-actions">
+
+        <a asp-action="EditUser"
+           asp-route-id="@Model.Id"
+           class="ac-btn ac-btn-secondary">
+            Account Settings
+        </a>
+
+        <a asp-action="Users"
+           class="ac-btn ac-btn-secondary">
+            Back to Users
+        </a>
+
+    </div>
+
+</header>
+
+<section class="ac-panel">
+
+    <div class="ac-user">
+
+        <div class="ac-avatar">
+
+            @(string.IsNullOrWhiteSpace(Model.Form.FullName)
+                ? "U"
+                : Model.Form.FullName
+                    .Substring(0, 1)
+                    .ToUpperInvariant())
+
+        </div>
+
+        <div>
+
+            <h2>@Model.Form.FullName</h2>
+
+            <small>@Model.Form.Email</small>
+
+        </div>
+
+    </div>
+
+    <div class="ac-actions" style="margin-top: 17px;">
+
+        <span class="ac-pill">
+            Role: @roleName
+        </span>
+
+        <span class="ac-pill">
+            @Model.Groups.Count(x => x.IsSelected && x.IsActive) groups
+        </span>
+
+        <span class="ac-pill ac-pill-active">
+            @allowedCount permissions allowed
+        </span>
+
+        <span class="ac-pill @(Model.Form.IsActive
+              ? "ac-pill-active"
+              : "ac-pill-inactive")">
+
+            @(Model.Form.IsActive
+                ? "Active account"
+                : "Inactive account")
+
+        </span>
+
+    </div>
+
+</section>
+
+@if (!Model.CanEdit)
+{
+    <div class="ac-alert">
+        You cannot modify your own access permissions.
+    </div>
+}
+else if (!Model.Form.IsActive)
+{
+    <div class="ac-alert">
+        Reactivate this account before changing its
+        individual permissions.
+    </div>
+}
+
+<form asp-action="EditPermissions"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden"
+           name="Version"
+           value="@Model.Form.Version" />
+
+    <fieldset disabled="@(!Model.CanEditPermissions)">
+
+        <section class="ac-panel">
+
+            <div class="ac-toolbar">
+
+                <div>
+
+                    <h2>All Available Permissions</h2>
+
+                    <span class="ac-muted">
+                        Check to grant access. Uncheck to remove access.
+                    </span>
+
+                </div>
+
+                <span class="ac-pill">
+                    @allowedCount / @Model.Permissions.Count granted
+                </span>
+
+            </div>
+
+            <div class="ac-permission-list">
+
+                @foreach (var permission in Model.Permissions)
+                {
+                    <div class="ac-permission-row">
+
+                        <input type="checkbox"
+                               name="SelectedPermissionIds"
+                               value="@permission.Id"
+                               id="permission-@permission.Id"
+                               checked="@permission.EffectiveAllowed"
+                               disabled="@(!permission.IsActive ||
+                                           permission.IsReserved)" />
+
+                        <div>
+
+                            <label for="permission-@permission.Id"
+                                   class="ac-permission-name">
+
+                                @permission.Label
+
+                            </label>
+
+                            <span class="ac-permission-code">
+                                @permission.Code
+                            </span>
+
+                            <div class="ac-help">
+
+                                Inherited from:
+                                @(string.IsNullOrWhiteSpace(
+                                    permission.InheritedFrom)
+                                    ? "None"
+                                    : permission.InheritedFrom)
+
+                            </div>
+
+                            <div class="ac-help">
+                                Individual override:
+                                @permission.DirectState
+                            </div>
+
+                            @if (!permission.IsReserved &&
+                                 permission.IsActive &&
+                                 permission.DirectState != "Inherit")
+                            {
+                                <label class="ac-reset">
+
+                                    <input type="checkbox"
+                                           name="ResetPermissionIds"
+                                           value="@permission.Id" />
+
+                                    Reset to inherited permission
+
+                                </label>
+                            }
+
+                        </div>
+
+                        @if (permission.IsReserved)
+                        {
+                            <span class="ac-pill">Protected</span>
+                        }
+                        else
+                        {
+                            <span class="ac-pill @(permission.EffectiveAllowed
+                                  ? "ac-pill-active"
+                                  : "ac-pill-inactive")">
+
+                                @(permission.EffectiveAllowed
+                                    ? "Allowed"
+                                    : "Denied")
+
+                            </span>
+                        }
+
+                    </div>
+                }
+
+            </div>
+
+        </section>
+
+        <div class="ac-help" style="margin-bottom: 16px;">
+
+            The checklist shows saved effective access.
+            Reset to inherited removes an individual override,
+            allowing the selected role and groups to determine access again.
+
+        </div>
+
+        @if (Model.CanEditPermissions)
+        {
+            <div class="ac-actions">
+
+                <button type="submit"
+                        class="ac-btn ac-btn-primary">
+                    Save Permissions
+                </button>
+
+                <a asp-action="Users"
+                   class="ac-btn ac-btn-secondary">
+                    Cancel
+                </a>
+
+            </div>
+        }
+
+    </fieldset>
+
+</form>

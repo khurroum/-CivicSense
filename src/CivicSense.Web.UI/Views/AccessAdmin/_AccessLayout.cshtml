@@ -1,0 +1,166 @@
+﻿@{
+    Layout = null;
+
+    string active = ViewData["ActiveAccessTab"] as string ?? "users";
+
+    string? success = TempData["SuccessMessage"] as string;
+    string? error = TempData["ErrorMessage"] as string;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] | CivicSense</title>
+
+    <link rel="stylesheet"
+          href="~/css/access-admin.css"
+          asp-append-version="true" />
+
+</head>
+
+<body class="access-body">
+
+    <div class="ac-shell">
+
+        <aside class="ac-sidebar">
+
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="ac-brand">
+
+                <span class="ac-logo">CS</span>
+
+                <span>
+                    <strong>CivicSense</strong>
+                    <small>Administration</small>
+                </span>
+
+            </a>
+
+            <div class="ac-nav-heading">
+                ACCESS CONTROL
+            </div>
+
+            <nav class="ac-nav"
+                 aria-label="Administration navigation">
+
+                <a asp-controller="AccessAdmin"
+                   asp-action="Users"
+                   class="ac-nav-link @(active == "users" ? "is-current" : "")">
+
+                    <span class="ac-nav-icon">01</span>
+                    Manage Users
+
+                </a>
+
+                <a asp-controller="AccessAdmin"
+                   asp-action="Roles"
+                   class="ac-nav-link @(active == "roles" ? "is-current" : "")">
+
+                    <span class="ac-nav-icon">02</span>
+                    Manage Roles
+
+                </a>
+
+                <a asp-controller="AccessAdmin"
+                   asp-action="Groups"
+                   class="ac-nav-link @(active == "groups" ? "is-current" : "")">
+
+                    <span class="ac-nav-icon">03</span>
+                    Permission Groups
+
+                </a>
+
+            </nav>
+
+            <div class="ac-sidebar-bottom">
+
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="ac-nav-link">
+
+                    Back to Dashboard
+
+                </a>
+
+                <div class="ac-profile">
+
+                    <div class="ac-avatar">A</div>
+
+                    <div>
+                        <strong>
+                            @(User.Identity?.Name ?? "Administrator")
+                        </strong>
+
+                        <small>Access administrator</small>
+                    </div>
+
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="ac-btn ac-btn-secondary ac-full">
+                        Sign out
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+        <main class="ac-main">
+
+            <div class="ac-topbar">
+
+                <span>CivicSense / Administration</span>
+
+                <span class="ac-session">
+                    <span class="ac-dot"></span>
+                    Authorized session
+                </span>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(success))
+            {
+                <div class="ac-alert ac-alert-success"
+                     role="status">
+                    @success
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(error))
+            {
+                <div class="ac-alert ac-alert-error"
+                     role="alert">
+                    @error
+                </div>
+            }
+
+            @RenderBody()
+
+            <footer class="ac-footer">
+                CivicSense &middot; User and access management
+            </footer>
+
+        </main>
+
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

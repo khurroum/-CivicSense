@@ -2,132 +2,152 @@
 @using CivicSense.Entities
 
 @{
-    ViewData["Title"] = "Permission Groups";
+    bool isRoles = ViewBag.IsRoles is true;
+
+    ViewData["Title"] = isRoles
+        ? "Manage Roles"
+        : "Permission Groups";
+
+    ViewData["ActiveAccessTab"] = isRoles
+        ? "roles"
+        : "groups";
 }
 
-<h2>Permission Groups</h2>
+<header class="ac-header">
 
-<p class="text-muted">
-    Create permission groups and manage their privileges.
-</p>
+    <div>
 
-<div class="d-flex gap-2 flex-wrap mb-4">
+        <div class="ac-kicker">Access configuration</div>
 
-    <a asp-action="EditGroup"
+        <h1>@ViewData["Title"]</h1>
+
+        <p>
+            @(isRoles
+                ? "Create roles and configure their default privileges."
+                : "Create optional collections of additional permissions.")
+        </p>
+
+    </div>
+
+    <a asp-action="@(isRoles ? "EditRole" : "EditGroup")"
        asp-route-id="0"
-       class="btn btn-primary">
-        Create New Group
+       class="ac-btn ac-btn-primary">
+
+        @(isRoles ? "+ Create Role" : "+ Create Group")
+
     </a>
 
-    <a asp-action="Users"
-       class="btn btn-outline-primary">
-        User Management
-    </a>
+</header>
 
-    <a asp-controller="Dashboard"
-       asp-action="Index"
-       class="btn btn-secondary">
-        Dashboard
-    </a>
+<section class="ac-panel">
 
-</div>
+    <div class="ac-toolbar">
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
+        <h2>@(isRoles ? "Role Directory" : "Group Directory")</h2>
+
+        <span class="ac-muted">
+            @Model.Count records
+        </span>
+
     </div>
-}
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
+    @if (Model.Count == 0)
+    {
+        <div class="ac-empty">
 
-@if (Model.Count == 0)
-{
-    <div class="alert alert-info">
-        No permission groups found.
-    </div>
-}
-else
-{
-    <div class="table-responsive">
+            @(isRoles
+                ? "No roles found."
+                : "Create your first permission group.")
 
-        <table class="table table-striped align-middle">
+        </div>
+    }
+    else
+    {
+        <div class="ac-table-wrap">
 
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Group Name</th>
-                    <th>Description</th>
-                    <th>Group Type</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+            <table class="ac-table">
 
-            <tbody>
-
-                @foreach (var group in Model)
-                {
+                <thead>
                     <tr>
+                        <th>Name</th>
+                        <th>Description</th>
 
-                        <td>@group.Id</td>
+                        @if (isRoles)
+                        {
+                            <th>Classification</th>
+                        }
 
-                        <td>
-                            <strong>@group.Name</strong>
-                        </td>
-
-                        <td>@group.Tag</td>
-
-                        <td>
-                            @if (group.DefaultRoleId.HasValue)
-                            {
-                                <span class="badge bg-primary">
-                                    Default:
-                                    @UserRoleLookup.NameOf(group.DefaultRoleId)
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-secondary">
-                                    Custom
-                                </span>
-                            }
-                        </td>
-
-                        <td>
-                            @if (group.IsActive)
-                            {
-                                <span class="badge bg-success">
-                                    Active
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-danger">
-                                    Inactive
-                                </span>
-                            }
-                        </td>
-
-                        <td>
-                            <a asp-action="EditGroup"
-                               asp-route-id="@group.Id"
-                               class="btn btn-sm btn-warning">
-                                Edit Permissions
-                            </a>
-                        </td>
-
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
-                }
+                </thead>
 
-            </tbody>
+                <tbody>
 
-        </table>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
 
-    </div>
-}
+                            <td>
+
+                                <strong>@item.Name</strong>
+
+                                @if (item.DefaultRoleId.HasValue)
+                                {
+                                    <span class="ac-pill">Built-in</span>
+                                }
+                                else if (item.CustomRoleBaseId.HasValue)
+                                {
+                                    <span class="ac-pill">Custom</span>
+                                }
+
+                            </td>
+
+                            <td>
+                                @(item.Tag ?? "No description")
+                            </td>
+
+                            @if (isRoles)
+                            {
+                                <td>
+                                    @UserRoleLookup.NameOf(
+                                        item.DefaultRoleId ??
+                                        item.CustomRoleBaseId)
+                                </td>
+                            }
+
+                            <td>
+                                <span class="ac-pill @(item.IsActive
+                                      ? "ac-pill-active"
+                                      : "ac-pill-inactive")">
+
+                                    @(item.IsActive
+                                        ? "Active"
+                                        : "Inactive")
+
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <a asp-action="@(isRoles
+                                    ? "EditRole"
+                                    : "EditGroup")"
+                                   asp-route-id="@item.Id"
+                                   class="ac-btn ac-btn-secondary ac-btn-small">
+                                    Edit Permissions
+                                </a>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</section>

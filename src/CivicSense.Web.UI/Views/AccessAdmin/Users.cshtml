@@ -2,140 +2,198 @@
 @using System.Security.Claims
 
 @{
-    ViewData["Title"] = "User Management";
+    ViewData["Title"] = "Manage Users";
+    ViewData["ActiveAccessTab"] = "users";
 
     int.TryParse(
         User.FindFirstValue(ClaimTypes.NameIdentifier),
         out int currentUserId);
 }
 
-<h2>User Management</h2>
+<header class="ac-header">
 
-<p class="text-muted">
-    Manage user accounts, permission groups
-    and individual access privileges.
-</p>
-
-<div class="d-flex gap-2 flex-wrap mb-4">
+    <div>
+        <div class="ac-kicker">Identity management</div>
+        <h1>Manage Users</h1>
+        <p>Search accounts, manage roles and configure access.</p>
+    </div>
 
     <a asp-action="EditUser"
        asp-route-id="0"
-       class="btn btn-primary">
-        Create New User
+       class="ac-btn ac-btn-primary">
+        + Create User
     </a>
 
-    <a asp-action="Groups"
-       class="btn btn-outline-primary">
-        Permission Groups
-    </a>
+</header>
 
-    <a asp-controller="Dashboard"
-       asp-action="Index"
-       class="btn btn-secondary">
-        Dashboard
-    </a>
+<div class="ac-stats">
+
+    <div class="ac-panel">
+        <span class="ac-stat-label">Total registered accounts</span>
+        <strong class="ac-stat-value">@ViewBag.TotalUsers</strong>
+    </div>
+
+    <div class="ac-panel">
+        <span class="ac-stat-label">Active results</span>
+        <strong class="ac-stat-value">
+            @Model.Count(x => x.IsActive)
+        </strong>
+    </div>
+
+    <div class="ac-panel">
+        <span class="ac-stat-label">Inactive results</span>
+        <strong class="ac-stat-value">
+            @Model.Count(x => !x.IsActive)
+        </strong>
+    </div>
 
 </div>
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
+<section class="ac-panel">
+
+    <div class="ac-toolbar">
+
+        <div>
+            <h2>User Directory</h2>
+            <span class="ac-muted">
+                @Model.Count matching accounts
+            </span>
+        </div>
+
+        <form asp-action="Users"
+              method="get"
+              class="ac-search">
+
+            <input type="search"
+                   name="q"
+                   value="@ViewBag.Query"
+                   aria-label="Search users"
+                   placeholder="Search name, email or role..."
+                   class="ac-input" />
+
+            <button type="submit"
+                    class="ac-btn ac-btn-secondary">
+                Search
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(
+                ViewBag.Query as string))
+            {
+                <a asp-action="Users"
+                   class="ac-btn ac-btn-secondary">
+                    Clear
+                </a>
+            }
+
+        </form>
+
     </div>
-}
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
+    @if (Model.Count == 0)
+    {
+        <div class="ac-empty">No matching users found.</div>
+    }
+    else
+    {
+        <div class="ac-table-wrap">
 
-@if (Model.Count == 0)
-{
-    <div class="alert alert-info">
-        No users found.
-    </div>
-}
-else
-{
-    <div class="table-responsive">
+            <table class="ac-table">
 
-        <table class="table table-striped align-middle">
-
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Full Name</th>
-                    <th>Email</th>
-                    <th>Base Role</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                @foreach (var account in Model)
-                {
+                <thead>
                     <tr>
-
-                        <td>@account.Id</td>
-
-                        <td>
-
-                            <strong>@account.FullName</strong>
-
-                            @if (account.Id == currentUserId)
-                            {
-                                <span class="badge bg-info text-dark">
-                                    You
-                                </span>
-                            }
-
-                        </td>
-
-                        <td>@account.Email</td>
-
-                        <td>@account.RoleName</td>
-
-                        <td>
-
-                            @if (account.IsActive)
-                            {
-                                <span class="badge bg-success">
-                                    Active
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge bg-danger">
-                                    Inactive
-                                </span>
-                            }
-
-                        </td>
-
-                        <td>
-
-                            <a asp-action="EditUser"
-                               asp-route-id="@account.Id"
-                               class="btn btn-sm btn-warning">
-
-                                @(account.Id == currentUserId
-                                    ? "View Permissions"
-                                    : "Edit User & Permissions")
-
-                            </a>
-
-                        </td>
-
+                        <th>User</th>
+                        <th>Assigned Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
-                }
+                </thead>
 
-            </tbody>
+                <tbody>
 
-        </table>
+                    @foreach (var account in Model)
+                    {
+                        <tr>
 
-    </div>
-}
+                            <td>
+
+                                <div class="ac-user">
+
+                                    <div class="ac-avatar">
+                                        @(string.IsNullOrWhiteSpace(
+                                            account.FullName)
+                                            ? "U"
+                                            : account.FullName
+                                                .Substring(0, 1)
+                                                .ToUpperInvariant())
+                                    </div>
+
+                                    <div>
+
+                                        <strong>@account.FullName</strong>
+
+                                        @if (account.Id == currentUserId)
+                                        {
+                                            <span class="ac-pill">You</span>
+                                        }
+
+                                        <small>@account.Email</small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+                                <span class="ac-pill">
+                                    @account.RoleName
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="ac-pill @(account.IsActive
+                                      ? "ac-pill-active"
+                                      : "ac-pill-inactive")">
+
+                                    @(account.IsActive
+                                        ? "Active"
+                                        : "Inactive")
+
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <div class="ac-actions">
+
+                                    <a asp-action="EditUser"
+                                       asp-route-id="@account.Id"
+                                       class="ac-btn ac-btn-secondary ac-btn-small">
+                                        Account
+                                    </a>
+
+                                    <a asp-action="EditPermissions"
+                                       asp-route-id="@account.Id"
+                                       class="ac-btn ac-btn-primary ac-btn-small">
+
+                                        @(account.Id == currentUserId
+                                            ? "View Permissions"
+                                            : "Edit Permissions")
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</section>

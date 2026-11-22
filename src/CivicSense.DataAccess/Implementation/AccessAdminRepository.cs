@@ -6,20 +6,17 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace CivicSense.DataAccess.Implementation
 {
-    public class AccessAdminRepository
-        : IAccessAdminRepository
+    public class AccessAdminRepository : IAccessAdminRepository
     {
         private readonly ApplicationDbContext _context;
 
-        public AccessAdminRepository(
-            ApplicationDbContext context)
+        public AccessAdminRepository(ApplicationDbContext context)
         {
             _context = context;
         }
 
         public Task<List<User>> GetUsersAsync()
         {
-            // Only retrieve fields needed for administration.
             return _context.Users
                 .AsNoTracking()
                 .OrderBy(x => x.FullName)
@@ -29,6 +26,7 @@ namespace CivicSense.DataAccess.Implementation
                     FullName = x.FullName,
                     Email = x.Email,
                     Role = x.Role,
+                    CustomRoleId = x.CustomRoleId,
                     IsActive = x.IsActive
                 })
                 .ToListAsync();
@@ -42,8 +40,7 @@ namespace CivicSense.DataAccess.Implementation
             if (!tracking)
                 query = query.AsNoTracking();
 
-            return query.SingleOrDefaultAsync(
-                x => x.Id == id);
+            return query.SingleOrDefaultAsync(x => x.Id == id);
         }
 
         public Task<bool> IsActiveAdminAsync(int userId)
@@ -60,8 +57,8 @@ namespace CivicSense.DataAccess.Implementation
             string email, int excludedUserId)
         {
             return _context.Users.AnyAsync(x =>
-                x.Id != excludedUserId &&
-                x.Email == email);
+                x.Email == email &&
+                x.Id != excludedUserId);
         }
 
         public async Task<bool> HasOpenWorkAsync(int userId)
@@ -77,17 +74,19 @@ namespace CivicSense.DataAccess.Implementation
             if (hasCivicWork)
                 return true;
 
-            bool hasActiveProvider =
-                await _context.ServiceProviders.AnyAsync(x =>
+            bool hasProvider = await _context.ServiceProviders
+                .AnyAsync(x =>
                     x.UserId == userId &&
                     x.IsActive);
 
-            if (hasActiveProvider)
+            if (hasProvider)
                 return true;
 
             return await _context.ServiceRequests.AnyAsync(x =>
-                (x.UserId == userId ||
-                 x.ServiceProvider.UserId == userId) &&
+                (
+                    x.UserId == userId ||
+                    x.ServiceProvider.UserId == userId
+                ) &&
                 (
                     x.Status == ServiceRequestStatusLookup.Pending ||
                     x.Status == ServiceRequestStatusLookup.Accepted ||
@@ -120,16 +119,15 @@ namespace CivicSense.DataAccess.Implementation
             if (!tracking)
                 query = query.AsNoTracking();
 
-            return query.SingleOrDefaultAsync(
-                x => x.Id == id);
+            return query.SingleOrDefaultAsync(x => x.Id == id);
         }
 
         public Task<bool> GroupNameExistsAsync(
             string name, int excludedGroupId)
         {
             return _context.PermissionGroups.AnyAsync(x =>
-                x.Id != excludedGroupId &&
-                x.Name == name);
+                x.Name == name &&
+                x.Id != excludedGroupId);
         }
 
         public Task<List<PermissionGroupMap>> GetMapsAsync(

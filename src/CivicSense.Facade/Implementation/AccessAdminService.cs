@@ -23,26 +23,58 @@ namespace CivicSense.Facade.Implementation
             _permissions = permissions;
         }
 
-        // =========================================
-        // ADMINISTRATION AUTHORIZATION
-        // =========================================
+        private sealed record Catalog(
+            List<Permission> Permissions,
+            List<PermissionGroup> Groups,
+            List<PermissionGroupMap> Maps);
+
+        private async Task<Catalog> LoadCatalogAsync()
+        {
+            return new Catalog(
+                await _repository.GetPermissionsAsync(),
+                await _repository.GetGroupsAsync(),
+                await _repository.GetMapsAsync());
+        }
 
         private async Task RequireManagerAsync(int actorId)
         {
             if (!await _repository.IsActiveAdminAsync(actorId))
             {
                 throw new UnauthorizedAccessException(
-                    "Active administrator access is required.");
+                    "Administrator access is required.");
             }
 
             await _permissions.RequireAsync(
-                actorId,
-                PermissionCodes.ManageAccess);
+                actorId, PermissionCodes.ManageAccess);
         }
 
-        // =========================================
-        // LIST USERS
-        // =========================================
+        private static bool IsRole(PermissionGroup group)
+        {
+            return group.DefaultRoleId.HasValue ||
+                   group.CustomRoleBaseId.HasValue;
+        }
+
+        private static bool IsProtected(Permission permission)
+        {
+            return permission.Name ==
+                PermissionCodes.ManageAccess;
+        }
+
+        private static string RoleName(PermissionGroup role)
+        {
+            return role.DefaultRoleId.HasValue
+                ? UserRoleLookup.NameOf(role.DefaultRoleId)
+                : role.Name;
+        }
+
+        private static byte? BaseRole(PermissionGroup group)
+        {
+            return group.DefaultRoleId ?? group.CustomRoleBaseId;
+        }
+
+        // =============================================
+        // USER DIRECTORY
+        // =============================================
 
         public async Task<List<AccessUserDto>> GetUsersAsync(
             int actorId)
@@ -50,20 +82,25 @@ namespace CivicSense.Facade.Implementation
             await RequireManagerAsync(actorId);
 
             var users = await _repository.GetUsersAsync();
+            var groups = await _repository.GetGroupsAsync();
 
-            return users.Select(x => new AccessUserDto
+            return users.Select(user => new AccessUserDto
             {
-                Id = x.Id,
-                FullName = x.FullName,
-                Email = x.Email,
-                Role = x.Role,
-                IsActive = x.IsActive
+                Id = user.Id,
+                FullName = user.FullName,
+                Email = user.Email,
+                Role = user.Role,
+                CustomRoleId = user.CustomRoleId,
+                CustomRoleName = groups.FirstOrDefault(g =>
+                    g.Id == user.CustomRoleId &&
+                    g.CustomRoleBaseId == user.Role)?.Name,
+                IsActive = user.IsActive
             }).ToList();
         }
 
-        // =========================================
-        // LIST PERMISSION GROUPS
-        // =========================================
+        // =============================================
+        // ROLES AND GROUPS
+        // =============================================
 
         public async Task<List<AccessGroupDto>> GetGroupsAsync(
             int actorId)
@@ -72,19 +109,16 @@ namespace CivicSense.Facade.Implementation
 
             var groups = await _repository.GetGroupsAsync();
 
-            return groups.Select(x => new AccessGroupDto
+            return groups.Select(g => new AccessGroupDto
             {
-                Id = x.Id,
-                Name = x.Name,
-                Tag = x.Tag,
-                DefaultRoleId = x.DefaultRoleId,
-                IsActive = x.IsActive
+                Id = g.Id,
+                Name = g.Name,
+                Tag = g.Tag,
+                DefaultRoleId = g.DefaultRoleId,
+                CustomRoleBaseId = g.CustomRoleBaseId,
+                IsActive = g.IsActive
             }).ToList();
         }
-
-        // =========================================
-        // LOAD GROUP CREATE / EDIT PAGE
-        // =========================================
 
         public async Task<GroupAdminPageDto> GetGroupPageAsync(
             int id, int actorId)
@@ -94,20 +128,19 @@ namespace CivicSense.Facade.Implementation
             if (id < 0)
                 throw new KeyNotFoundException();
 
-            var page = new GroupAdminPageDto
-            {
-                Id = id
-            };
+            var page = new GroupAdminPageDto { Id = id };
+            var catalog = await LoadCatalogAsync();
 
-            var maps = new List<PermissionGroupMap>();
+            var maps = catalog.Maps
+                .Where(x => x.PermissionGroupId == id)
+                .ToList();
 
             if (id > 0)
             {
-                var group = await _repository.GetGroupAsync(id)
+                var group = catalog.Groups
+                    .SingleOrDefault(x => x.Id == id)
                     ?? throw new KeyNotFoundException(
-                        "Permission group not found.");
-
-                maps = await _repository.GetMapsAsync(id);
+                        "Role or group not found.");
 
                 page.DefaultRoleId = group.DefaultRoleId;
 
@@ -115,43 +148,165 @@ namespace CivicSense.Facade.Implementation
                 {
                     Name = group.Name,
                     Tag = group.Tag,
+                    CustomRoleBaseId = group.CustomRoleBaseId,
                     IsActive = group.IsActive,
 
-                    PermissionIds = maps
-                        .Where(x => x.IsActive)
-                        .Select(x => x.PermissionId)
+                    PermissionIds = catalog.Permissions
+                        .Where(p => p.IsActive &&
+                            !IsProtected(p) &&
+                            maps.Any(m =>
+                                m.PermissionId == p.Id &&
+                                m.IsActive))
+                        .Select(p => p.Id)
                         .ToArray(),
 
                     Version = GroupVersion(group, maps)
                 };
             }
 
-            var permissions =
-                await _repository.GetPermissionsAsync();
-
-            page.Permissions = permissions
+            page.Permissions = catalog.Permissions
                 .Select(p => new PermissionOptionDto
                 {
                     Id = p.Id,
                     Code = p.Name,
                     Label = p.DisplayText,
                     IsActive = p.IsActive,
-
-                    IsReserved =
-                        p.Name == PermissionCodes.ManageAccess,
-
+                    IsReserved = IsProtected(p),
                     IsSelected = maps.Any(m =>
                         m.PermissionId == p.Id &&
                         m.IsActive)
-                })
-                .ToList();
+                }).ToList();
 
             return page;
         }
 
-        // =========================================
-        // LOAD USER CREATE / EDIT PAGE
-        // =========================================
+        // =============================================
+        // CREATE OR UPDATE ROLE / GROUP
+        // =============================================
+
+        public async Task<int> SaveGroupAsync(
+            int id,
+            GroupAdminInputDto dto,
+            int actorId)
+        {
+            await using var transaction =
+                await _repository.BeginWriteAsync();
+
+            await RequireManagerAsync(actorId);
+
+            FacadeValidation.Validate(dto);
+
+            if (id < 0)
+                throw new KeyNotFoundException();
+
+            string name = dto.Name.Trim();
+
+            if (name.Length < 2)
+                throw new ValidationException(
+                    "Name must contain at least 2 characters.");
+
+            if (await _repository.GroupNameExistsAsync(name, id))
+                throw new ValidationException(
+                    "This role or group name already exists.");
+
+            if (dto.CustomRoleBaseId.HasValue &&
+                dto.CustomRoleBaseId != UserRoleLookup.Resident &&
+                dto.CustomRoleBaseId != UserRoleLookup.Staff)
+            {
+                throw new ValidationException(
+                    "Invalid custom role classification.");
+            }
+
+            var catalog = await LoadCatalogAsync();
+
+            var permittedIds = catalog.Permissions
+                .Where(p => p.IsActive && !IsProtected(p))
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            var selected = ToSet(dto.PermissionIds);
+
+            RequireSubset(selected, permittedIds);
+
+            PermissionGroup group;
+            var maps = new List<PermissionGroupMap>();
+
+            if (id == 0)
+            {
+                group = new PermissionGroup
+                {
+                    Name = name,
+                    Tag = dto.Tag?.Trim(),
+                    DefaultRoleId = null,
+                    CustomRoleBaseId = dto.CustomRoleBaseId,
+                    IsActive = dto.IsActive
+                };
+
+                _repository.Add(group);
+                await _repository.SaveAsync();
+            }
+            else
+            {
+                group = await _repository.GetGroupAsync(
+                    id, tracking: true)
+                    ?? throw new KeyNotFoundException(
+                        "Role or group not found.");
+
+                maps = await _repository.GetMapsAsync(
+                    id, tracking: true);
+
+                RequireVersion(
+                    dto.Version, GroupVersion(group, maps));
+
+                if (group.CustomRoleBaseId != dto.CustomRoleBaseId)
+                {
+                    throw new ValidationException(
+                        "The type of an existing role or group cannot be changed.");
+                }
+
+                if (group.DefaultRoleId == UserRoleLookup.Admin &&
+                    !dto.IsActive)
+                {
+                    throw new ValidationException(
+                        "The default Admin role is protected.");
+                }
+
+                group.Name = name;
+                group.Tag = dto.Tag?.Trim();
+                group.IsActive = dto.IsActive;
+            }
+
+            foreach (var map in maps)
+            {
+                // Preserve protected or disabled catalogue entries.
+                if (!permittedIds.Contains(map.PermissionId))
+                    continue;
+
+                map.IsActive = selected.Contains(map.PermissionId);
+            }
+
+            foreach (int permissionId in selected)
+            {
+                if (maps.Any(x => x.PermissionId == permissionId))
+                    continue;
+
+                _repository.Add(new PermissionGroupMap
+                {
+                    PermissionGroupId = group.Id,
+                    PermissionId = permissionId,
+                    IsActive = true
+                });
+            }
+
+            await _repository.SaveAsync();
+            await transaction.CommitAsync();
+
+            return group.Id;
+        }
+
+        // =============================================
+        // LOAD USER AND EFFECTIVE PERMISSIONS
+        // =============================================
 
         public async Task<UserAdminPageDto> GetUserPageAsync(
             int id, int actorId)
@@ -161,17 +316,20 @@ namespace CivicSense.Facade.Implementation
             if (id < 0)
                 throw new KeyNotFoundException();
 
+            var catalog = await LoadCatalogAsync();
+
             var page = new UserAdminPageDto
             {
                 Id = id,
                 CanEdit = id != actorId
             };
 
+            User? user = null;
             var grants = new List<UserPermission>();
 
             if (id > 0)
             {
-                var user = await _repository.GetUserAsync(id)
+                user = await _repository.GetUserAsync(id)
                     ?? throw new KeyNotFoundException(
                         "User not found.");
 
@@ -183,18 +341,33 @@ namespace CivicSense.Facade.Implementation
                     Email = user.Email,
                     Role = user.Role,
                     IsActive = user.IsActive,
-                    Version = UserVersion(user, grants)
+                    Version = UserVersion(user, grants, catalog)
                 };
             }
 
-            var groups = await _repository.GetGroupsAsync();
+            int defaultRoleId = catalog.Groups
+                .FirstOrDefault(g =>
+                    g.DefaultRoleId == page.Form.Role)?.Id ?? 0;
 
-            var permissions =
-                await _repository.GetPermissionsAsync();
+            int selectedRoleId =
+                user?.CustomRoleId ?? defaultRoleId;
 
-            var maps = await _repository.GetMapsAsync();
+            page.Form.RoleGroupId = selectedRoleId;
 
-            // Explicit custom group membership.
+            page.Roles = catalog.Groups
+                .Where(g =>
+                    IsRole(g) &&
+                    (g.IsActive || g.Id == selectedRoleId) &&
+                    (id == 0 || BaseRole(g) == user!.Role))
+                .Select(g => new RoleOptionDto
+                {
+                    Id = g.Id,
+                    Name = RoleName(g),
+                    BaseRole = BaseRole(g)!.Value,
+                    IsActive = g.IsActive,
+                    IsCustom = g.CustomRoleBaseId.HasValue
+                }).ToList();
+
             var explicitGroups = grants
                 .Where(x =>
                     x.PermissionGroupId.HasValue &&
@@ -203,101 +376,63 @@ namespace CivicSense.Facade.Implementation
                 .Select(x => x.PermissionGroupId!.Value)
                 .ToHashSet();
 
-            page.Form.GroupIds = groups
-                .Where(x =>
-                    x.IsActive &&
-                    !x.DefaultRoleId.HasValue &&
-                    explicitGroups.Contains(x.Id))
-                .Select(x => x.Id)
-                .ToArray();
-
-            page.Groups = groups
-                .Where(g =>
-                    !g.DefaultRoleId.HasValue ||
-                    (id > 0 &&
-                     (g.DefaultRoleId == page.Form.Role ||
-                      explicitGroups.Contains(g.Id))))
+            page.Groups = catalog.Groups
+                .Where(g => !IsRole(g))
                 .Select(g => new GroupOptionDto
                 {
                     Id = g.Id,
                     Name = g.Name,
                     IsActive = g.IsActive,
-
-                    IsDefaultGroup =
-                        g.DefaultRoleId.HasValue,
-
-                    IsInherited =
-                        id > 0 &&
-                        g.IsActive &&
-                        g.DefaultRoleId == page.Form.Role,
-
-                    IsSelected =
-                        explicitGroups.Contains(g.Id)
+                    IsSelected = explicitGroups.Contains(g.Id)
                 })
                 .ToList();
 
-            var effectiveGroups = groups
-                .Where(g =>
-                    id > 0 &&
-                    g.IsActive &&
+            page.Form.GroupIds = page.Groups
+                .Where(g => g.IsActive && g.IsSelected)
+                .Select(g => g.Id)
+                .ToArray();
+
+            var effectiveGroups = catalog.Groups
+                .Where(g => g.IsActive &&
                     (
-                        g.DefaultRoleId == page.Form.Role ||
+                        g.Id == selectedRoleId &&
+                        BaseRole(g) == page.Form.Role
+                        ||
+                        !IsRole(g) &&
                         explicitGroups.Contains(g.Id)
                     ))
                 .ToList();
 
-            foreach (var permission in permissions)
+            foreach (var permission in catalog.Permissions)
             {
-                var direct = grants.FirstOrDefault(x =>
-                    x.PermissionId == permission.Id &&
-                    x.IsActive);
+                var direct = grants.FirstOrDefault(g =>
+                    g.PermissionId == permission.Id &&
+                    g.IsActive);
 
-                var inheritedFrom = effectiveGroups
-                    .Where(g => maps.Any(m =>
+                var sources = effectiveGroups
+                    .Where(g => catalog.Maps.Any(m =>
                         m.PermissionGroupId == g.Id &&
                         m.PermissionId == permission.Id &&
                         m.IsActive))
                     .Select(g => g.Name);
 
-                bool effective = false;
-
-                if (id > 0)
-                {
-                    effective =
-                        await _permissions.HasPermissionAsync(
-                            id, permission.Name);
-                }
-
-                // Management requires both the permission
-                // and the existing Admin classification.
-                if (permission.Name ==
-                        PermissionCodes.ManageAccess &&
-                    page.Form.Role != UserRoleLookup.Admin)
-                {
-                    effective = false;
-                }
+                bool allowed = id > 0 &&
+                    await _permissions.HasPermissionAsync(
+                        id, permission.Name);
 
                 page.Permissions.Add(new PermissionOptionDto
                 {
                     Id = permission.Id,
-                    Code = permission.Name,
                     Label = permission.DisplayText,
+                    Code = permission.Name,
                     IsActive = permission.IsActive,
-
-                    IsReserved =
-                        permission.Name ==
-                        PermissionCodes.ManageAccess,
-
+                    IsReserved = IsProtected(permission),
                     DirectState = direct == null
                         ? "Inherit"
-                        : direct.IsAllowed
-                            ? "Allow"
-                            : "Deny",
+                        : direct.IsAllowed ? "Allow" : "Deny",
 
-                    InheritedFrom =
-                        string.Join(", ", inheritedFrom),
-
-                    EffectiveAllowed = effective
+                    InheritedFrom = string.Join(", ", sources),
+                    EffectiveAllowed = allowed
                 });
             }
 
@@ -320,148 +455,9 @@ namespace CivicSense.Facade.Implementation
             return page;
         }
 
-        // =========================================
-        // CREATE OR UPDATE PERMISSION GROUP
-        // =========================================
-
-        public async Task<int> SaveGroupAsync(
-            int id,
-            GroupAdminInputDto dto,
-            int actorId)
-        {
-            // Recheck authorization within the transaction.
-            await using var transaction =
-                await _repository.BeginWriteAsync();
-
-            await RequireManagerAsync(actorId);
-
-            FacadeValidation.Validate(dto);
-
-            if (id < 0)
-                throw new KeyNotFoundException();
-
-            string name = dto.Name.Trim();
-
-            if (name.Length < 2)
-            {
-                throw new ValidationException(
-                    "Group name must have at least 2 characters.");
-            }
-
-            if (await _repository.GroupNameExistsAsync(name, id))
-            {
-                throw new ValidationException(
-                    "A permission group with this name already exists.");
-            }
-
-            var permissions =
-                await _repository.GetPermissionsAsync();
-
-            var allowedPermissionIds = permissions
-                .Where(p =>
-                    p.IsActive &&
-                    p.Name != PermissionCodes.ManageAccess)
-                .Select(p => p.Id)
-                .ToHashSet();
-
-            var selectedIds = ToSet(dto.PermissionIds);
-
-            RequireSubset(
-                selectedIds,
-                allowedPermissionIds,
-                "Invalid or protected permission selected.");
-
-            var protectedIds = permissions
-                .Where(p =>
-                    p.Name == PermissionCodes.ManageAccess)
-                .Select(p => p.Id)
-                .ToHashSet();
-
-            PermissionGroup group;
-
-            var maps = new List<PermissionGroupMap>();
-
-            if (id == 0)
-            {
-                group = new PermissionGroup
-                {
-                    Name = name,
-                    Tag = dto.Tag?.Trim(),
-                    IsActive = dto.IsActive,
-
-                    // Custom groups have no default role.
-                    DefaultRoleId = null
-                };
-
-                _repository.Add(group);
-
-                await _repository.SaveAsync();
-            }
-            else
-            {
-                group = await _repository.GetGroupAsync(
-                    id, tracking: true)
-                    ?? throw new KeyNotFoundException(
-                        "Permission group not found.");
-
-                maps = await _repository.GetMapsAsync(
-                    id, tracking: true);
-
-                RequireVersion(
-                    dto.Version,
-                    GroupVersion(group, maps));
-
-                if (group.DefaultRoleId ==
-                        UserRoleLookup.Admin &&
-                    !dto.IsActive)
-                {
-                    throw new ValidationException(
-                        "The default Admin group cannot be deactivated.");
-                }
-
-                group.Name = name;
-                group.Tag = dto.Tag?.Trim();
-                group.IsActive = dto.IsActive;
-            }
-
-            // Reactivate or deactivate existing mappings.
-            // Protected management mappings are untouched.
-            foreach (var map in maps)
-            {
-                if (protectedIds.Contains(map.PermissionId))
-                    continue;
-
-                map.IsActive =
-                    selectedIds.Contains(map.PermissionId);
-            }
-
-            // Add mappings that do not already exist.
-            foreach (int permissionId in selectedIds)
-            {
-                if (maps.Any(x =>
-                    x.PermissionId == permissionId))
-                {
-                    continue;
-                }
-
-                _repository.Add(new PermissionGroupMap
-                {
-                    PermissionGroupId = group.Id,
-                    PermissionId = permissionId,
-                    IsActive = true
-                });
-            }
-
-            await _repository.SaveAsync();
-
-            await transaction.CommitAsync();
-
-            return group.Id;
-        }
-
-        // =========================================
-        // CREATE OR UPDATE USER
-        // =========================================
+        // =============================================
+        // CREATE OR EDIT USER ACCOUNT
+        // =============================================
 
         public async Task<int> SaveUserAsync(
             int id,
@@ -472,129 +468,34 @@ namespace CivicSense.Facade.Implementation
                 await _repository.BeginWriteAsync();
 
             await RequireManagerAsync(actorId);
-
             FacadeValidation.Validate(dto);
 
             if (id < 0)
                 throw new KeyNotFoundException();
 
-            // Prevent accidental self-lockout.
             if (id == actorId)
-            {
                 throw new ValidationException(
                     "You cannot modify your own account here.");
-            }
 
             string fullName = dto.FullName.Trim();
-
-            string email =
-                dto.Email.Trim().ToLowerInvariant();
+            string email = dto.Email.Trim().ToLowerInvariant();
 
             if (fullName.Length < 2)
-            {
                 throw new ValidationException(
-                    "Full name must have at least 2 characters.");
-            }
-
-            if (!UserRoleLookup.IsDefined(dto.Role))
-            {
-                throw new ValidationException(
-                    "Invalid account role.");
-            }
+                    "Full name must contain at least 2 characters.");
 
             if (await _repository.EmailExistsAsync(email, id))
-            {
                 throw new ValidationException(
-                    "An account with this email already exists.");
-            }
+                    "Email already belongs to another account.");
 
-            var groups = await _repository.GetGroupsAsync();
+            var catalog = await LoadCatalogAsync();
 
-            var permissions =
-                await _repository.GetPermissionsAsync();
-
-            var allowedGroupIds = groups
-                .Where(x =>
-                    x.IsActive &&
-                    !x.DefaultRoleId.HasValue)
-                .Select(x => x.Id)
-                .ToHashSet();
-
-            var allowedPermissionIds = permissions
-                .Where(x =>
-                    x.IsActive &&
-                    x.Name != PermissionCodes.ManageAccess)
-                .Select(x => x.Id)
-                .ToHashSet();
-
-            var groupIds = ToSet(dto.GroupIds);
-            var allowIds = ToSet(dto.AllowIds);
-            var denyIds = ToSet(dto.DenyIds);
-
-            RequireSubset(
-                groupIds,
-                allowedGroupIds,
-                "Invalid or inactive permission group selected.");
-
-            RequireSubset(
-                allowIds,
-                allowedPermissionIds,
-                "Invalid or protected permission selected.");
-
-            RequireSubset(
-                denyIds,
-                allowedPermissionIds,
-                "Invalid or protected permission selected.");
-
-            if (allowIds.Overlaps(denyIds))
-            {
-                throw new ValidationException(
-                    "A permission cannot be allowed and denied simultaneously.");
-            }
-
-            User user;
-
+            User? existingUser = null;
             var grants = new List<UserPermission>();
 
-            if (id == 0)
+            if (id > 0)
             {
-                // Initial password is required for creation.
-                if (string.IsNullOrEmpty(dto.Password) ||
-                    dto.Password.Length < 12 ||
-                    dto.Password.Length > 128)
-                {
-                    throw new ValidationException(
-                        "Password must contain 12 to 128 characters.");
-                }
-
-                if (dto.Password != dto.ConfirmPassword)
-                {
-                    throw new ValidationException(
-                        "Passwords do not match.");
-                }
-
-                user = new User
-                {
-                    FullName = fullName,
-                    Email = email,
-
-                    PasswordHash =
-                        PasswordHelper.HashPassword(dto.Password),
-
-                    Role = dto.Role,
-                    IsActive = dto.IsActive,
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                _repository.Add(user);
-
-                // Generate the new user ID before assigning
-                // groups and direct permissions.
-                await _repository.SaveAsync();
-            }
-            else
-            {
-                user = await _repository.GetUserAsync(
+                existingUser = await _repository.GetUserAsync(
                     id, tracking: true)
                     ?? throw new KeyNotFoundException(
                         "User not found.");
@@ -604,146 +505,328 @@ namespace CivicSense.Facade.Implementation
 
                 RequireVersion(
                     dto.Version,
-                    UserVersion(user, grants));
+                    UserVersion(existingUser, grants, catalog));
 
-                // Existing base roles are not changed here.
-                // Role-specific business obligations may exist.
-                if (dto.Role != user.Role)
-                {
+                if (dto.Role != existingUser.Role)
                     throw new ValidationException(
-                        "Changing an existing base role is not supported here.");
-                }
+                        "Existing account classification cannot be changed.");
 
                 if (!string.IsNullOrEmpty(dto.Password) ||
                     !string.IsNullOrEmpty(dto.ConfirmPassword))
                 {
                     throw new ValidationException(
-                        "Password changes require a separate secure process.");
+                        "Password changes require a separate process.");
                 }
 
-                if (user.IsActive &&
+                if (existingUser.IsActive &&
                     !dto.IsActive &&
-                    await _repository.HasOpenWorkAsync(user.Id))
+                    await _repository.HasOpenWorkAsync(id))
                 {
                     throw new ValidationException(
-                        "This account has active work or an active service provider profile.");
+                        "This account still has active work.");
+                }
+            }
+
+            var role = dto.RoleGroupId > 0
+                ? catalog.Groups.FirstOrDefault(g =>
+                    g.Id == dto.RoleGroupId && IsRole(g))
+                : catalog.Groups.FirstOrDefault(g =>
+                    g.DefaultRoleId == dto.Role);
+
+            if (role == null)
+                throw new ValidationException(
+                    "Please select a valid role.");
+
+            byte classification = BaseRole(role)
+                ?? throw new ValidationException(
+                    "Invalid role classification.");
+
+            if (!UserRoleLookup.IsDefined(classification))
+                throw new ValidationException(
+                    "Unknown account classification.");
+
+            if (role.CustomRoleBaseId == UserRoleLookup.Admin)
+                throw new ValidationException(
+                    "Custom Admin classifications are not supported.");
+
+            if (existingUser != null &&
+                existingUser.Role != classification)
+            {
+                throw new ValidationException(
+                    "Select a role matching the existing account classification.");
+            }
+
+            int? customRoleId = role.CustomRoleBaseId.HasValue
+                ? role.Id
+                : null;
+
+            bool keepingCurrentRole =
+                existingUser != null &&
+                existingUser.Role == classification &&
+                existingUser.CustomRoleId == customRoleId;
+
+            if (!role.IsActive && !keepingCurrentRole)
+                throw new ValidationException(
+                    "An inactive role cannot be assigned.");
+
+            var groupIds = ToSet(dto.GroupIds);
+            var allowIds = ToSet(dto.AllowIds);
+            var denyIds = ToSet(dto.DenyIds);
+
+            var permittedGroups = catalog.Groups
+                .Where(g => !IsRole(g) && g.IsActive)
+                .Select(g => g.Id)
+                .ToHashSet();
+
+            var permittedPermissions = catalog.Permissions
+                .Where(p => p.IsActive && !IsProtected(p))
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            RequireSubset(groupIds, permittedGroups);
+
+            if (!dto.PreserveDirectPermissions)
+            {
+                RequireSubset(allowIds, permittedPermissions);
+                RequireSubset(denyIds, permittedPermissions);
+
+                if (allowIds.Overlaps(denyIds))
+                    throw new ValidationException(
+                        "A permission cannot be both allowed and denied.");
+            }
+
+            User user;
+
+            if (existingUser == null)
+            {
+                if (string.IsNullOrEmpty(dto.Password) ||
+                    dto.Password.Length < 12 ||
+                    dto.Password.Length > 128 ||
+                    dto.Password != dto.ConfirmPassword)
+                {
+                    throw new ValidationException(
+                        "Provide matching passwords of 12 to 128 characters.");
                 }
 
+                user = new User
+                {
+                    FullName = fullName,
+                    Email = email,
+                    PasswordHash =
+                        PasswordHelper.HashPassword(dto.Password),
+                    Role = classification,
+                    CustomRoleId = customRoleId,
+                    IsActive = dto.IsActive,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                _repository.Add(user);
+                await _repository.SaveAsync();
+            }
+            else
+            {
+                user = existingUser;
                 user.FullName = fullName;
                 user.Email = email;
+                user.CustomRoleId = customRoleId;
                 user.IsActive = dto.IsActive;
                 user.UpdatedAt = DateTime.UtcNow;
             }
 
-            var protectedIds = permissions
-                .Where(x =>
-                    x.Name == PermissionCodes.ManageAccess)
-                .Select(x => x.Id)
-                .ToHashSet();
-
-            // Update existing user assignments.
-            foreach (var grant in grants)
+            // Update optional group memberships.
+            foreach (var grant in grants.Where(g =>
+                g.PermissionGroupId.HasValue))
             {
-                if (grant.PermissionId.HasValue)
-                {
-                    int permissionId =
-                        grant.PermissionId.Value;
-
-                    if (protectedIds.Contains(permissionId))
-                        continue;
-
-                    bool allow = allowIds.Contains(permissionId);
-                    bool deny = denyIds.Contains(permissionId);
-
-                    grant.IsActive = allow || deny;
-
-                    if (grant.IsActive)
-                        grant.IsAllowed = allow;
-                }
-                else if (grant.PermissionGroupId.HasValue)
-                {
-                    grant.IsActive = groupIds.Contains(
-                        grant.PermissionGroupId.Value);
-
-                    grant.IsAllowed = true;
-                }
+                grant.IsAllowed = true;
+                grant.IsActive = groupIds.Contains(
+                    grant.PermissionGroupId!.Value);
             }
 
-            // Add new custom group memberships.
             foreach (int groupId in groupIds)
             {
-                if (grants.Any(x =>
-                    x.PermissionGroupId == groupId))
-                {
+                if (grants.Any(g =>
+                    g.PermissionGroupId == groupId))
                     continue;
-                }
 
                 _repository.Add(new UserPermission
                 {
                     UserId = user.Id,
                     PermissionGroupId = groupId,
-                    PermissionId = null,
                     IsAllowed = true,
                     IsActive = true
                 });
             }
 
-            // Add new direct permission assignments.
-            foreach (int permissionId in
-                allowIds.Concat(denyIds))
+            // Backward-compatible direct permission updates.
+            // The profile page preserves these overrides.
+            if (!dto.PreserveDirectPermissions)
             {
-                if (grants.Any(x =>
-                    x.PermissionId == permissionId))
+                foreach (int permissionId in permittedPermissions)
                 {
-                    continue;
-                }
+                    bool? allowed = allowIds.Contains(permissionId)
+                        ? true
+                        : denyIds.Contains(permissionId)
+                            ? false
+                            : null;
 
-                _repository.Add(new UserPermission
-                {
-                    UserId = user.Id,
-                    PermissionId = permissionId,
-                    PermissionGroupId = null,
-                    IsAllowed = allowIds.Contains(permissionId),
-                    IsActive = true
-                });
+                    SetDirect(
+                        user.Id,
+                        permissionId,
+                        allowed,
+                        grants);
+                }
             }
 
             await _repository.SaveAsync();
-
             await transaction.CommitAsync();
 
             return user.Id;
         }
 
-        // =========================================
-        // VALIDATION HELPERS
-        // =========================================
+        // =============================================
+        // SAVE THE INDIVIDUAL PERMISSION CHECKLIST
+        // =============================================
+
+        public async Task SaveChecklistAsync(
+            int userId,
+            PermissionChecklistDto dto,
+            int actorId)
+        {
+            await using var transaction =
+                await _repository.BeginWriteAsync();
+
+            await RequireManagerAsync(actorId);
+            FacadeValidation.Validate(dto);
+
+            if (userId <= 0)
+                throw new KeyNotFoundException();
+
+            if (userId == actorId)
+                throw new ValidationException(
+                    "You cannot modify your own permissions.");
+
+            var user = await _repository.GetUserAsync(
+                userId, tracking: true)
+                ?? throw new KeyNotFoundException(
+                    "User not found.");
+
+            if (!user.IsActive)
+                throw new ValidationException(
+                    "Reactivate this account before editing permissions.");
+
+            var grants = await _repository.GetGrantsAsync(
+                userId, tracking: true);
+
+            var catalog = await LoadCatalogAsync();
+
+            RequireVersion(
+                dto.Version,
+                UserVersion(user, grants, catalog));
+
+            var available = catalog.Permissions
+                .Where(p => p.IsActive && !IsProtected(p))
+                .ToList();
+
+            var availableIds = available
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            var selected = ToSet(dto.SelectedPermissionIds);
+            var reset = ToSet(dto.ResetPermissionIds);
+
+            RequireSubset(selected, availableIds);
+            RequireSubset(reset, availableIds);
+
+            foreach (var permission in available)
+            {
+                // Reset removes the individual override and
+                // restores inheritance from role and groups.
+                if (reset.Contains(permission.Id))
+                {
+                    SetDirect(
+                        userId, permission.Id, null, grants);
+
+                    continue;
+                }
+
+                bool current = await _permissions
+                    .HasPermissionAsync(userId, permission.Name);
+
+                bool desired = selected.Contains(permission.Id);
+
+                // Unchanged checkboxes keep their inheritance.
+                if (current == desired)
+                    continue;
+
+                // Checked = direct grant.
+                // Unchecked = direct denial.
+                SetDirect(
+                    userId, permission.Id, desired, grants);
+            }
+
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _repository.SaveAsync();
+            await transaction.CommitAsync();
+        }
+
+        private void SetDirect(
+            int userId,
+            int permissionId,
+            bool? allowed,
+            List<UserPermission> grants)
+        {
+            var grant = grants.FirstOrDefault(x =>
+                x.PermissionId == permissionId);
+
+            if (grant == null)
+            {
+                if (!allowed.HasValue)
+                    return;
+
+                grant = new UserPermission
+                {
+                    UserId = userId,
+                    PermissionId = permissionId,
+                    PermissionGroupId = null,
+                    IsAllowed = allowed.Value,
+                    IsActive = true
+                };
+
+                _repository.Add(grant);
+                grants.Add(grant);
+
+                return;
+            }
+
+            grant.IsActive = allowed.HasValue;
+
+            if (allowed.HasValue)
+                grant.IsAllowed = allowed.Value;
+        }
+
+        // =============================================
+        // VALIDATION AND STALE-FORM PROTECTION
+        // =============================================
 
         private static HashSet<int> ToSet(int[]? values)
         {
-            return (values ?? Array.Empty<int>())
-                .ToHashSet();
+            return (values ?? Array.Empty<int>()).ToHashSet();
         }
 
         private static void RequireSubset(
             HashSet<int> selected,
-            HashSet<int> permitted,
-            string message)
+            HashSet<int> allowed)
         {
-            if (!selected.IsSubsetOf(permitted))
-            {
-                throw new ValidationException(message);
-            }
+            if (!selected.IsSubsetOf(allowed))
+                throw new ValidationException(
+                    "An invalid, inactive or protected item was selected.");
         }
 
-        // =========================================
-        // STALE FORM PROTECTION
-        // =========================================
-
-        private static string Stamp(object value)
+        private static string Stamp(object data)
         {
             byte[] bytes =
-                JsonSerializer.SerializeToUtf8Bytes(value);
+                JsonSerializer.SerializeToUtf8Bytes(data);
 
             return Convert.ToHexString(
                 SHA256.HashData(bytes));
@@ -760,7 +843,7 @@ namespace CivicSense.Facade.Implementation
                     StringComparison.Ordinal))
             {
                 throw new DbUpdateConcurrencyException(
-                    "The record changed after this form was opened.");
+                    "Permissions changed after this page was opened.");
             }
         }
 
@@ -774,10 +857,10 @@ namespace CivicSense.Facade.Implementation
                 group.Name,
                 group.Tag,
                 group.DefaultRoleId,
+                group.CustomRoleBaseId,
                 group.IsActive,
 
-                Maps = maps
-                    .OrderBy(x => x.Id)
+                Maps = maps.OrderBy(x => x.Id)
                     .Select(x => new
                     {
                         x.Id,
@@ -790,7 +873,8 @@ namespace CivicSense.Facade.Implementation
 
         private static string UserVersion(
             User user,
-            List<UserPermission> grants)
+            List<UserPermission> grants,
+            Catalog catalog)
         {
             return Stamp(new
             {
@@ -798,6 +882,7 @@ namespace CivicSense.Facade.Implementation
                 user.FullName,
                 user.Email,
                 user.Role,
+                user.CustomRoleId,
                 user.IsActive,
 
                 Grants = grants
@@ -809,8 +894,37 @@ namespace CivicSense.Facade.Implementation
                         x.PermissionGroupId,
                         x.IsAllowed,
                         x.IsActive
-                    })
-                    .ToArray()
+                    }).ToArray(),
+
+                Groups = catalog.Groups
+                    .OrderBy(x => x.Id)
+                    .Select(x => new
+                    {
+                        x.Id,
+                        x.Name,
+                        x.DefaultRoleId,
+                        x.CustomRoleBaseId,
+                        x.IsActive
+                    }).ToArray(),
+
+                Maps = catalog.Maps
+                    .OrderBy(x => x.Id)
+                    .Select(x => new
+                    {
+                        x.Id,
+                        x.PermissionGroupId,
+                        x.PermissionId,
+                        x.IsActive
+                    }).ToArray(),
+
+                Permissions = catalog.Permissions
+                    .OrderBy(x => x.Id)
+                    .Select(x => new
+                    {
+                        x.Id,
+                        x.Name,
+                        x.IsActive
+                    }).ToArray()
             });
         }
     }

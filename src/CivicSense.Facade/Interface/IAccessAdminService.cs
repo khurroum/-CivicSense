@@ -4,11 +4,9 @@ namespace CivicSense.Facade.Interface
 {
     public interface IAccessAdminService
     {
-        Task<List<AccessUserDto>> GetUsersAsync(
-            int actorId);
+        Task<List<AccessUserDto>> GetUsersAsync(int actorId);
 
-        Task<List<AccessGroupDto>> GetGroupsAsync(
-            int actorId);
+        Task<List<AccessGroupDto>> GetGroupsAsync(int actorId);
 
         Task<GroupAdminPageDto> GetGroupPageAsync(
             int id, int actorId);
@@ -24,6 +22,11 @@ namespace CivicSense.Facade.Interface
         Task<int> SaveUserAsync(
             int id,
             UserAdminInputDto dto,
+            int actorId);
+
+        Task SaveChecklistAsync(
+            int userId,
+            PermissionChecklistDto dto,
             int actorId);
     }
 }

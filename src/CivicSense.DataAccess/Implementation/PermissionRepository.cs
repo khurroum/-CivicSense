@@ -1,5 +1,5 @@
-﻿
-using CivicSense.DataAccess.Interface;
+﻿using CivicSense.DataAccess.Interface;
+using CivicSense.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace CivicSense.DataAccess.Implementation
@@ -16,9 +16,6 @@ namespace CivicSense.DataAccess.Implementation
         public Task<bool> HasPermissionAsync(
             int userId, string permissionCode)
         {
-            // Evaluates effective permissions in one SQL query.
-            // An active individual deny overrides all grants.
-
             return _context.Permissions
                 .AsNoTracking()
                 .AnyAsync(p =>
@@ -27,8 +24,16 @@ namespace CivicSense.DataAccess.Implementation
 
                     _context.Users.Any(u =>
                         u.Id == userId &&
-                        u.IsActive) &&
+                        u.IsActive &&
+                        (
+                            p.Name != PermissionCodes.ManageAccess ||
+                            (
+                                u.Role == UserRoleLookup.Admin &&
+                                u.CustomRoleId == null
+                            )
+                        )) &&
 
+                    // Individual denial overrides every grant.
                     !_context.UserPermissions.Any(up =>
                         up.UserId == userId &&
                         up.PermissionId == p.Id &&
@@ -36,7 +41,7 @@ namespace CivicSense.DataAccess.Implementation
                         !up.IsAllowed) &&
 
                     (
-                        // Direct permission grant.
+                        // Direct permission.
                         _context.UserPermissions.Any(up =>
                             up.UserId == userId &&
                             up.PermissionId == p.Id &&
@@ -45,7 +50,6 @@ namespace CivicSense.DataAccess.Implementation
 
                         ||
 
-                        // Permission inherited from a group.
                         _context.PermissionGroupMaps.Any(m =>
                             m.PermissionId == p.Id &&
                             m.IsActive &&
@@ -55,20 +59,35 @@ namespace CivicSense.DataAccess.Implementation
                                 g.IsActive &&
 
                                 (
-                                    // Default role group.
+                                    // Built-in role inheritance.
                                     _context.Users.Any(u =>
                                         u.Id == userId &&
                                         u.IsActive &&
+                                        u.CustomRoleId == null &&
                                         g.DefaultRoleId == u.Role)
 
                                     ||
 
-                                    // Explicit user group membership.
-                                    _context.UserPermissions.Any(up =>
-                                        up.UserId == userId &&
-                                        up.PermissionGroupId == g.Id &&
-                                        up.IsActive &&
-                                        up.IsAllowed)
+                                    // Selected custom role.
+                                    _context.Users.Any(u =>
+                                        u.Id == userId &&
+                                        u.IsActive &&
+                                        u.CustomRoleId == g.Id &&
+                                        g.CustomRoleBaseId == u.Role)
+
+                                    ||
+
+                                    // Optional permission groups.
+                                    (
+                                        g.DefaultRoleId == null &&
+                                        g.CustomRoleBaseId == null &&
+
+                                        _context.UserPermissions.Any(up =>
+                                            up.UserId == userId &&
+                                            up.PermissionGroupId == g.Id &&
+                                            up.IsActive &&
+                                            up.IsAllowed)
+                                    )
                                 )
                             )
                         )
