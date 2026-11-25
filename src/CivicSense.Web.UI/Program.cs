@@ -13,20 +13,17 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// MVC and antiforgery protection
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(
         new AutoValidateAntiforgeryTokenAttribute());
 });
 
-// Global exception handling
 builder.Services.AddProblemDetails();
 
 builder.Services.AddExceptionHandler<
     GlobalExceptionHandler>();
 
-// SQL Server
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
@@ -35,10 +32,13 @@ var connectionString = builder.Configuration
 builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseSqlServer(connectionString));
 
-// DataAccess services
 builder.Services.AddDataAccessServices();
+builder.Services.AddScoped<
+    IIssueWorkflowQueryRepository,
+    IssueWorkflowQueryRepository>();
+builder.Services.AddScoped<
+    IssueWorkflowQueryRepository>();
 
-// Existing Facade services
 builder.Services.AddScoped<
     ICategoryService, CategoryService>();
 
@@ -75,7 +75,6 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IAccountService, AccountService>();
 
-// Dynamic permission foundation
 builder.Services.AddScoped<
     IPermissionRepository, PermissionRepository>();
 
@@ -83,36 +82,33 @@ builder.Services.AddScoped<
     IPermissionService, PermissionService>();
 
 builder.Services.AddScoped<
-    IAuthorizationHandler, PermissionAuthorizationHandler>();
-
-// NEW: Access administration
-builder.Services.AddScoped<
     IAccessAdminRepository, AccessAdminRepository>();
 
 builder.Services.AddScoped<
     IAccessAdminService, AccessAdminService>();
 
-// Cookie validation
+// NEW: Submission moderation service.
+builder.Services.AddScoped<
+    IIssueModerationService, IssueModerationService>();
+
+builder.Services.AddScoped<
+    IAuthorizationHandler, PermissionAuthorizationHandler>();
+
 builder.Services.AddScoped<CustomCookieEvents>();
 
-// Cookie authentication
 builder.Services
     .AddAuthentication(
         CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.Cookie.Name = "CivicSense.Auth";
-
         options.Cookie.HttpOnly = true;
-
         options.Cookie.SecurePolicy =
             CookieSecurePolicy.Always;
-
         options.Cookie.SameSite =
             SameSiteMode.Lax;
 
-        options.LoginPath =
-            "/Account/Login";
+        options.LoginPath = "/Account/Login";
 
         options.AccessDeniedPath =
             "/Account/AccessDenied";
@@ -126,7 +122,6 @@ builder.Services
             typeof(CustomCookieEvents);
     });
 
-// Authorization policies
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(
@@ -134,24 +129,31 @@ builder.Services.AddAuthorization(options =>
         policy =>
         {
             policy.RequireAuthenticatedUser();
-
             policy.AddRequirements(
                 new PermissionRequirement(
                     PermissionCodes.ManageCategories));
         });
 
-    // NEW: Protected access management.
     options.AddPolicy(
         PermissionCodes.ManageAccess,
         policy =>
         {
             policy.RequireAuthenticatedUser();
-
             policy.RequireRole("Admin");
-
             policy.AddRequirements(
                 new PermissionRequirement(
                     PermissionCodes.ManageAccess));
+        });
+
+    options.AddPolicy(
+        PermissionCodes.ModerateIssues,
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+            policy.RequireRole("Admin");
+            policy.AddRequirements(
+                new PermissionRequirement(
+                    PermissionCodes.ModerateIssues));
         });
 
     options.FallbackPolicy =
@@ -160,7 +162,6 @@ builder.Services.AddAuthorization(options =>
             .Build();
 });
 
-// Antiforgery configuration
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
@@ -176,13 +177,11 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
 
 app.UseRouting();
 
 app.UseAuthentication();
-
 app.UseAuthorization();
 
 app.MapControllerRoute(

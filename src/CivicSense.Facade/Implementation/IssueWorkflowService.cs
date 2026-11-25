@@ -3,8 +3,9 @@ using System.ComponentModel.DataAnnotations;
 using CivicSense.DataAccess;
 using CivicSense.DataAccess.Interface;
 using CivicSense.Entities;
-using CivicSense.Facade.Interface;
 using CivicSense.Facade.DTOs;
+using CivicSense.Facade.Interface;
+using Microsoft.EntityFrameworkCore;
 
 namespace CivicSense.Facade.Implementation
 {
@@ -16,7 +17,6 @@ namespace CivicSense.Facade.Implementation
         private readonly IIssueAssignmentRepository _assignments;
         private readonly IIssueStatusHistoryRepository _history;
         private readonly INotificationRepository _notifications;
-        private readonly IIssueWorkflowQueryRepository _queries;
 
         public IssueWorkflowService(
             ApplicationDbContext context,
@@ -25,7 +25,7 @@ namespace CivicSense.Facade.Implementation
             IIssueAssignmentRepository assignments,
             IIssueStatusHistoryRepository history,
             INotificationRepository notifications,
-            IIssueWorkflowQueryRepository queries)
+            DataAccess.Implementation.IssueWorkflowQueryRepository issueWorkflowQueryRepository)
         {
             _context = context;
             _issues = issues;
@@ -33,85 +33,192 @@ namespace CivicSense.Facade.Implementation
             _assignments = assignments;
             _history = history;
             _notifications = notifications;
-            _queries = queries;
         }
 
-        public async Task<List<WorkflowQueueItemDto>> GetAdminQueueAsync(int adminId)
+        // ==========================================
+        // ADMIN QUEUE
+        // ==========================================
+        public async Task<List<WorkflowQueueItemDto>>
+            GetAdminQueueAsync(int adminId)
         {
-            await FacadeValidation.RequireAdminAsync(_users, adminId);
-            var issues = await _queries.GetAdminQueueAsync();
-            return issues.Select(issue => new WorkflowQueueItemDto
-            {
-                IssueId = issue.Id,
-                Title = issue.Title,
-                CategoryName = issue.Category?.Name ?? "Unknown category",
-                ReporterName = issue.Reporter?.FullName ?? "Unknown reporter",
-                Status = issue.Status,
-                Priority = issue.Priority,
-                ReportedAt = issue.CreatedAt
-            }).ToList();
+            await FacadeValidation.RequireAdminAsync(
+                _users, adminId);
+
+            var issues = await _context.Issues
+                .AsNoTracking()
+                .Include(x => x.Reporter)
+                .Include(x => x.Category)
+                .Where(x =>
+                    !x.IsArchived &&
+                    x.IssueType ==
+                        IssueTypeLookup.PublicCivic &&
+                    x.ModerationStatus ==
+                        IssueModerationStatusLookup.Approved &&
+                    (
+                        x.Status == IssueStatusLookup.Reported ||
+                        x.Status == IssueStatusLookup.UnderReview ||
+                        x.Status ==
+                            IssueStatusLookup.NeedsInformation ||
+                        x.Status == IssueStatusLookup.Reopened
+                    ))
+                .OrderBy(x => x.CreatedAt)
+                .ToListAsync();
+
+            return issues.Select(x =>
+                new WorkflowQueueItemDto
+                {
+                    IssueId = x.Id,
+                    Title = x.Title,
+                    CategoryName = x.Category.Name,
+                    ReporterName = x.Reporter.FullName,
+                    Status = x.Status,
+                    Priority = x.Priority,
+                    ReportedAt = x.CreatedAt
+                }).ToList();
         }
 
-        public async Task<List<WorkflowStaffOptionDto>> GetActiveStaffAsync(int adminId)
+        // ==========================================
+        // ACTIVE STAFF OPTIONS
+        // ==========================================
+        public async Task<List<WorkflowStaffOptionDto>>
+            GetActiveStaffAsync(int adminId)
         {
-            await FacadeValidation.RequireAdminAsync(_users, adminId);
-            var staff = await _queries.GetActiveStaffAsync();
-            return staff.Select(user => new WorkflowStaffOptionDto
-            {
-                Id = user.Id,
-                FullName = user.FullName
-            }).ToList();
+            await FacadeValidation.RequireAdminAsync(
+                _users, adminId);
+
+            return await _context.Users
+                .AsNoTracking()
+                .Where(x =>
+                    x.IsActive &&
+                    x.Role == UserRoleLookup.Staff)
+                .OrderBy(x => x.FullName)
+                .Select(x => new WorkflowStaffOptionDto
+                {
+                    Id = x.Id,
+                    FullName = x.FullName
+                })
+                .ToListAsync();
         }
 
-        public async Task<List<WorkflowAssignmentDto>> GetMyAssignmentsAsync(int staffId)
+        // ==========================================
+        // STAFF ASSIGNMENTS
+        // ==========================================
+        public async Task<List<WorkflowAssignmentDto>>
+            GetMyAssignmentsAsync(int staffId)
         {
-            var staff = await FacadeValidation.GetActiveUserAsync(_users, staffId);
+            var staff = await FacadeValidation
+                .GetActiveUserAsync(_users, staffId);
+
             if (staff.Role != UserRoleLookup.Staff)
-                throw new UnauthorizedAccessException("Staff access is required.");
-
-            var assignments = await _queries.GetActiveAssignmentsForStaffAsync(staffId);
-            return assignments.Select(assignment => new WorkflowAssignmentDto
             {
-                AssignmentId = assignment.Id,
-                IssueId = assignment.Issue.Id,
-                Title = assignment.Issue.Title,
-                Description = assignment.Issue.Description,
-                Address = assignment.Issue.Address,
-                CategoryName = assignment.Issue.Category?.Name ?? "Unknown category",
-                Status = assignment.Issue.Status,
-                Priority = assignment.Issue.Priority,
-                AssignedAt = assignment.AssignedAt,
-                ExpectedCompletionAt = assignment.ExpectedCompletionAt,
-                AssignmentNote = assignment.AssignmentNote
-            }).ToList();
-        }
-
-        public async Task<List<WorkflowHistoryDto>> GetHistoryAsync(int issueId, int actorId)
-        {
-            var user = await FacadeValidation.GetActiveUserAsync(_users, actorId);
-            var issue = await GetCivicIssueAsync(issueId);
-            if (user.Role != UserRoleLookup.Admin)
-            {
-                if (user.Role != UserRoleLookup.Staff)
-                    throw new UnauthorizedAccessException("Workflow history requires staff access.");
-                await RequireAssignedStaffAsync(issue.Id, user.Id);
+                throw new UnauthorizedAccessException(
+                    "Staff access is required.");
             }
 
-            var histories = await _queries.GetHistoryByIssueAsync(issue.Id);
-            return histories.Select(history => new WorkflowHistoryDto
-            {
-                Id = history.Id,
-                IssueId = history.IssueId,
-                OldStatus = history.OldStatus,
-                NewStatus = history.NewStatus,
-                ChangedByName = history.ChangedBy?.FullName ?? "Unknown user",
-                Note = history.Note,
-                ChangedAt = history.ChangedAt
-            }).ToList();
+            var assignments = await _context.IssueAssignments
+                .AsNoTracking()
+                .Include(x => x.Issue)
+                    .ThenInclude(x => x.Category)
+                .Where(x =>
+                    x.StaffId == staffId &&
+                    x.IsActive &&
+                    !x.Issue.IsArchived &&
+                    x.Issue.IssueType ==
+                        IssueTypeLookup.PublicCivic &&
+                    x.Issue.ModerationStatus ==
+                        IssueModerationStatusLookup.Approved)
+                .OrderByDescending(x => x.AssignedAt)
+                .ToListAsync();
+
+            return assignments.Select(x =>
+                new WorkflowAssignmentDto
+                {
+                    AssignmentId = x.Id,
+                    IssueId = x.IssueId,
+                    Title = x.Issue.Title,
+                    Description = x.Issue.Description,
+                    Address = x.Issue.Address,
+                    CategoryName = x.Issue.Category.Name,
+                    Status = x.Issue.Status,
+                    Priority = x.Issue.Priority,
+                    AssignedAt = x.AssignedAt,
+                    ExpectedCompletionAt =
+                        x.ExpectedCompletionAt,
+                    AssignmentNote = x.AssignmentNote
+                }).ToList();
         }
 
+        // ==========================================
+        // WORKFLOW HISTORY
+        // ==========================================
+        public async Task<List<WorkflowHistoryDto>>
+            GetHistoryAsync(int issueId, int actorId)
+        {
+            var actor = await FacadeValidation
+                .GetActiveUserAsync(_users, actorId);
+
+            var issue = await _issues.GetByIdAsync(issueId);
+
+            if (issue == null || issue.IsArchived)
+            {
+                throw new KeyNotFoundException(
+                    "Issue not found.");
+            }
+
+            bool owner = issue.ReporterId == actor.Id;
+
+            bool admin =
+                actor.Role == UserRoleLookup.Admin &&
+                issue.IssueType == IssueTypeLookup.PublicCivic;
+
+            bool assignedStaff = false;
+
+            if (actor.Role == UserRoleLookup.Staff &&
+                issue.IssueType == IssueTypeLookup.PublicCivic &&
+                issue.ModerationStatus ==
+                    IssueModerationStatusLookup.Approved)
+            {
+                var assignment = await _assignments
+                    .GetActiveByIssueAsync(issueId);
+
+                assignedStaff =
+                    assignment?.StaffId == actor.Id;
+            }
+
+            if (!owner && !admin && !assignedStaff)
+            {
+                throw new UnauthorizedAccessException(
+                    "You cannot view this issue history.");
+            }
+
+            var history = await _context.IssueStatusHistories
+                .AsNoTracking()
+                .Include(x => x.ChangedBy)
+                .Where(x => x.IssueId == issueId)
+                .OrderBy(x => x.ChangedAt)
+                .ThenBy(x => x.Id)
+                .ToListAsync();
+
+            return history.Select(x =>
+                new WorkflowHistoryDto
+                {
+                    Id = x.Id,
+                    IssueId = x.IssueId,
+                    OldStatus = x.OldStatus,
+                    NewStatus = x.NewStatus,
+                    ChangedByName =
+                        x.ChangedBy.FullName,
+                    Note = x.Note,
+                    ChangedAt = x.ChangedAt
+                }).ToList();
+        }
+
+        // ==========================================
+        // ADMIN STARTS NORMAL REVIEW
+        // ==========================================
         public async Task ReviewAsync(
-            int issueId, int adminId)
+            int issueId,
+            int adminId)
         {
             await FacadeValidation.RequireAdminAsync(
                 _users, adminId);
@@ -120,7 +227,8 @@ namespace CivicSense.Facade.Implementation
 
             bool allowed =
                 issue.Status == IssueStatusLookup.Reported ||
-                issue.Status == IssueStatusLookup.NeedsInformation ||
+                issue.Status ==
+                    IssueStatusLookup.NeedsInformation ||
                 issue.Status == IssueStatusLookup.Reopened;
 
             if (!allowed)
@@ -142,13 +250,18 @@ namespace CivicSense.Facade.Implementation
                 issue.ReporterId,
                 issue.Id,
                 "Issue under review",
-                "Your report is being reviewed.");
+                "Your approved civic issue is being reviewed.");
 
             await transaction.CommitAsync();
         }
 
+        // ==========================================
+        // ADMIN ASSIGNS STAFF
+        // ==========================================
         public async Task AssignAsync(
-            int issueId, int staffId, int adminId)
+            int issueId,
+            int staffId,
+            int adminId)
         {
             await FacadeValidation.RequireAdminAsync(
                 _users, adminId);
@@ -159,7 +272,7 @@ namespace CivicSense.Facade.Implementation
             if (staff.Role != UserRoleLookup.Staff)
             {
                 throw new ValidationException(
-                    "Selected user is not staff.");
+                    "Selected account is not Staff.");
             }
 
             var issue = await GetCivicIssueAsync(issueId);
@@ -209,13 +322,17 @@ namespace CivicSense.Facade.Implementation
                 issue.ReporterId,
                 issue.Id,
                 "Issue assigned",
-                "Your civic issue has been assigned to staff.");
+                "Your issue has been assigned to staff.");
 
             await transaction.CommitAsync();
         }
 
+        // ==========================================
+        // STAFF STARTS WORK
+        // ==========================================
         public async Task StartWorkAsync(
-            int issueId, int staffId)
+            int issueId,
+            int staffId)
         {
             var staff = await FacadeValidation
                 .GetActiveUserAsync(_users, staffId);
@@ -228,8 +345,7 @@ namespace CivicSense.Facade.Implementation
 
             var issue = await GetCivicIssueAsync(issueId);
 
-            await RequireAssignedStaffAsync(
-                issueId, staffId);
+            await RequireAssignedStaffAsync(issueId, staffId);
 
             if (issue.Status != IssueStatusLookup.Assigned)
             {
@@ -250,13 +366,17 @@ namespace CivicSense.Facade.Implementation
                 issue.ReporterId,
                 issue.Id,
                 "Work started",
-                "Work has started on your issue.");
+                "Work has started on your civic issue.");
 
             await transaction.CommitAsync();
         }
 
+        // ==========================================
+        // STAFF RESOLVES ISSUE
+        // ==========================================
         public async Task ResolveAsync(
-            int issueId, int staffId)
+            int issueId,
+            int staffId)
         {
             var staff = await FacadeValidation
                 .GetActiveUserAsync(_users, staffId);
@@ -269,8 +389,7 @@ namespace CivicSense.Facade.Implementation
 
             var issue = await GetCivicIssueAsync(issueId);
 
-            await RequireAssignedStaffAsync(
-                issueId, staffId);
+            await RequireAssignedStaffAsync(issueId, staffId);
 
             if (issue.Status != IssueStatusLookup.InProgress)
             {
@@ -298,8 +417,13 @@ namespace CivicSense.Facade.Implementation
             await transaction.CommitAsync();
         }
 
+        // ==========================================
+        // ADMIN REJECTS ISSUE DURING REVIEW
+        // ==========================================
         public async Task RejectAsync(
-            int issueId, int adminId, string reason)
+            int issueId,
+            int adminId,
+            string reason)
         {
             await FacadeValidation.RequireAdminAsync(
                 _users, adminId);
@@ -308,7 +432,8 @@ namespace CivicSense.Facade.Implementation
                 reason.Trim().Length > 1000)
             {
                 throw new ValidationException(
-                    "A rejection reason of 1 to 1000 characters is required.");
+                    "A rejection reason of 1 to 1000 characters " +
+                    "is required.");
             }
 
             var issue = await GetCivicIssueAsync(issueId);
@@ -319,6 +444,8 @@ namespace CivicSense.Facade.Implementation
                     "Only issues under review can be rejected.");
             }
 
+            string cleanReason = reason.Trim();
+
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
@@ -326,23 +453,25 @@ namespace CivicSense.Facade.Implementation
                 issue,
                 IssueStatusLookup.Rejected,
                 adminId,
-                reason.Trim());
+                cleanReason);
 
+            // The rejection reason is provided to the
+            // reporter, preserving Step 8.4.1.
             await AddNotificationAsync(
                 issue.ReporterId,
                 issue.Id,
                 "Issue review completed",
-                "Your issue was rejected. Reason: " + reason.Trim());
+                "Your issue was rejected. Reason: " +
+                cleanReason);
 
             await transaction.CommitAsync();
         }
 
-        private async Task<Issue> GetCivicIssueAsync(
-            int issueId)
+        // ==========================================
+        // CENTRAL APPROVAL GATE
+        // ==========================================
+        private async Task<Issue> GetCivicIssueAsync(int issueId)
         {
-            if (issueId <= 0)
-                throw new KeyNotFoundException("Valid issue ID is required.");
-
             var issue = await _issues.GetByIdAsync(issueId);
 
             if (issue == null ||
@@ -350,14 +479,27 @@ namespace CivicSense.Facade.Implementation
                 issue.IssueType != IssueTypeLookup.PublicCivic)
             {
                 throw new KeyNotFoundException(
-                    "Active civic issue not found.");
+                    "Active public civic issue not found.");
+            }
+
+            // Critical: all workflow operations use this.
+            if (issue.ModerationStatus !=
+                IssueModerationStatusLookup.Approved)
+            {
+                throw new ValidationException(
+                    "This submission has not been approved. " +
+                    "It cannot enter the normal issue workflow.");
             }
 
             return issue;
         }
 
+        // ==========================================
+        // VERIFY ASSIGNED STAFF
+        // ==========================================
         private async Task RequireAssignedStaffAsync(
-            int issueId, int staffId)
+            int issueId,
+            int staffId)
         {
             var assignment = await _assignments
                 .GetActiveByIssueAsync(issueId);
@@ -369,13 +511,16 @@ namespace CivicSense.Facade.Implementation
             }
         }
 
+        // ==========================================
+        // SAVE STATUS AND HISTORY
+        // ==========================================
         private async Task SaveStatusAsync(
             Issue issue,
             byte newStatus,
             int actorId,
             string note)
         {
-            var previousStatus = issue.Status;
+            byte previousStatus = issue.Status;
 
             if (previousStatus == newStatus)
             {
@@ -383,15 +528,32 @@ namespace CivicSense.Facade.Implementation
                     "Issue is already in this status.");
             }
 
-            if (string.IsNullOrWhiteSpace(note) || note.Length > 1000)
-                throw new ValidationException("A valid workflow note is required.");
+            // Support repositories that return a
+            // detached entity.
+            var entry = _context.Entry(issue);
+
+            if (entry.State == EntityState.Detached)
+            {
+                _context.Issues.Attach(issue);
+            }
+
+            if (issue.RowVersion == null ||
+                issue.RowVersion.Length != 8)
+            {
+                throw new DbUpdateConcurrencyException(
+                    "Invalid issue version. Reload the issue.");
+            }
+
+            _context.Entry(issue)
+                .Property(x => x.RowVersion)
+                .OriginalValue = issue.RowVersion.ToArray();
 
             issue.Status = newStatus;
             issue.UpdatedAt = DateTime.UtcNow;
 
             await _issues.UpdateAsync(issue);
 
-            var history = new IssueStatusHistory
+            await _history.AddAsync(new IssueStatusHistory
             {
                 IssueId = issue.Id,
                 OldStatus = previousStatus,
@@ -399,18 +561,19 @@ namespace CivicSense.Facade.Implementation
                 ChangedById = actorId,
                 Note = note,
                 ChangedAt = DateTime.UtcNow
-            };
-
-            await _history.AddAsync(history);
+            });
         }
 
+        // ==========================================
+        // SEND NOTIFICATION
+        // ==========================================
         private async Task AddNotificationAsync(
             int userId,
             int issueId,
             string title,
             string message)
         {
-            var notification = new Notification
+            await _notifications.AddAsync(new Notification
             {
                 UserId = userId,
                 IssueId = issueId,
@@ -419,9 +582,7 @@ namespace CivicSense.Facade.Implementation
                 NotificationType = "IssueStatus",
                 IsRead = false,
                 CreatedAt = DateTime.UtcNow
-            };
-
-            await _notifications.AddAsync(notification);
+            });
         }
     }
 }

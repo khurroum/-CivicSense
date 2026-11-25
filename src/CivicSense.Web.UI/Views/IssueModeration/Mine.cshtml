@@ -1,0 +1,114 @@
+﻿@model List<CivicSense.Facade.DTOs.MyIssueModerationDto>
+@using CivicSense.Entities
+
+@{
+    ViewData["Title"] = "My Submission Status";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+        align-items-start flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2>My Submission Status</h2>
+
+            <p class="text-muted">
+                Track approval decisions for your civic reports.
+            </p>
+        </div>
+
+        <a asp-controller="Issue"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+            My Issues
+        </a>
+
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            You have not submitted a public civic issue yet.
+        </div>
+    }
+
+    @foreach (var item in Model)
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-3">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between
+                    align-items-start gap-3 flex-wrap">
+
+                    <div>
+
+                        <h5>@item.Title</h5>
+
+                        <p class="text-muted small mb-2">
+                            Issue #@item.IssueId
+                            &middot;
+                            @item.SubmittedAt.ToLocalTime()
+                        </p>
+
+                    </div>
+
+                    @if (item.Status ==
+                        IssueModerationStatusLookup.Approved)
+                    {
+                        <span class="badge bg-success">
+                            Approved
+                        </span>
+                    }
+                    else if (item.Status ==
+                        IssueModerationStatusLookup.Rejected)
+                    {
+                        <span class="badge bg-danger">
+                            Rejected
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark">
+                            Pending Approval
+                        </span>
+                    }
+
+                </div>
+
+                @if (item.Status ==
+                    IssueModerationStatusLookup.Rejected)
+                {
+                    <div class="alert alert-danger mt-3">
+
+                        <strong>Reason for rejection</strong>
+
+                        <p class="mb-0 mt-2"
+                           style="white-space: pre-wrap;">
+                            @item.RejectionReason
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="Issue"
+                       asp-action="Edit"
+                       asp-route-id="@item.IssueId"
+                       class="btn btn-primary btn-sm">
+                        Correct and Resubmit
+                    </a>
+                }
+
+                <a asp-controller="Issue"
+                   asp-action="Details"
+                   asp-route-id="@item.IssueId"
+                   class="btn btn-outline-secondary btn-sm">
+                    View Issue
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>

@@ -202,6 +202,19 @@ namespace CivicSense.DataAccess.Migrations
                         .HasPrecision(9, 6)
                         .HasColumnType("decimal(9,6)");
 
+                    b.Property<DateTime?>("ModeratedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ModeratedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ModerationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte>("ModerationStatus")
+                        .HasColumnType("tinyint");
+
                     b.Property<byte>("Priority")
                         .HasColumnType("tinyint");
 
@@ -232,6 +245,10 @@ namespace CivicSense.DataAccess.Migrations
 
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("ModeratedById");
+
+                    b.HasIndex("ModerationStatus");
+
                     b.HasIndex("Priority");
 
                     b.HasIndex("ReporterId");
@@ -242,6 +259,8 @@ namespace CivicSense.DataAccess.Migrations
 
                     b.ToTable("Issues", t =>
                         {
+                            t.HasCheckConstraint("CK_Issues_ApprovalBeforeWork", "[IssueType] <> 1 OR [ModerationStatus] = 1 OR [Status] = 1");
+
                             t.HasCheckConstraint("CK_Issues_Latitude", "[Latitude] IS NULL OR [Latitude] BETWEEN -90 AND 90");
 
                             t.HasCheckConstraint("CK_Issues_Longitude", "[Longitude] IS NULL OR [Longitude] BETWEEN -180 AND 180");
@@ -406,6 +425,74 @@ namespace CivicSense.DataAccess.Migrations
                     b.HasIndex("UploadedById");
 
                     b.ToTable("IssueImages");
+                });
+
+            modelBuilder.Entity("CivicSense.Entities.IssueModerationAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ChangedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IssueId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("NewStatus")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte?>("OldStatus")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedById");
+
+                    b.HasIndex("IssueId", "ChangedAt");
+
+                    b.ToTable("IssueModerationAudits", (string)null);
+                });
+
+            modelBuilder.Entity("CivicSense.Entities.IssueModerationStatusLookup", b =>
+                {
+                    b.Property<byte>("Id")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IssueModerationStatuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (byte)0,
+                            Name = "Pending Approval"
+                        },
+                        new
+                        {
+                            Id = (byte)1,
+                            Name = "Approved"
+                        },
+                        new
+                        {
+                            Id = (byte)2,
+                            Name = "Rejected"
+                        });
                 });
 
             modelBuilder.Entity("CivicSense.Entities.IssuePriorityLookup", b =>
@@ -776,6 +863,13 @@ namespace CivicSense.DataAccess.Migrations
                             DisplayText = "Manage users and permissions",
                             IsActive = true,
                             Name = "Access.Manage"
+                        },
+                        new
+                        {
+                            Id = -101,
+                            DisplayText = "Approve or reject submissions",
+                            IsActive = true,
+                            Name = "Issues.Moderate"
                         });
                 });
 
@@ -885,6 +979,13 @@ namespace CivicSense.DataAccess.Migrations
                             IsActive = true,
                             PermissionGroupId = 3,
                             PermissionId = -100
+                        },
+                        new
+                        {
+                            Id = -101,
+                            IsActive = true,
+                            PermissionGroupId = 3,
+                            PermissionId = -101
                         });
                 });
 
@@ -1110,17 +1211,12 @@ namespace CivicSense.DataAccess.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CustomRoleId");
-
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.HasIndex("Role");
 
-                    b.ToTable("Users", t =>
-                        {
-                            t.HasCheckConstraint("CK_Users_CustomRole", "[CustomRoleId] IS NULL OR [Role] IN (1, 2)");
-                        });
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("CivicSense.Entities.UserPermission", b =>
@@ -1269,6 +1365,17 @@ namespace CivicSense.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("CivicSense.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ModeratedById")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("CivicSense.Entities.IssueModerationStatusLookup", null)
+                        .WithMany()
+                        .HasForeignKey("ModerationStatus")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
                     b.HasOne("CivicSense.Entities.IssuePriorityLookup", null)
                         .WithMany()
                         .HasForeignKey("Priority")
@@ -1374,6 +1481,23 @@ namespace CivicSense.DataAccess.Migrations
                     b.Navigation("Issue");
 
                     b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("CivicSense.Entities.IssueModerationAudit", b =>
+                {
+                    b.HasOne("CivicSense.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("CivicSense.Entities.Issue", "Issue")
+                        .WithMany("ModerationAudits")
+                        .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Issue");
                 });
 
             modelBuilder.Entity("CivicSense.Entities.IssueStatusHistory", b =>
@@ -1522,11 +1646,6 @@ namespace CivicSense.DataAccess.Migrations
 
             modelBuilder.Entity("CivicSense.Entities.User", b =>
                 {
-                    b.HasOne("CivicSense.Entities.PermissionGroup", null)
-                        .WithMany()
-                        .HasForeignKey("CustomRoleId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
                     b.HasOne("CivicSense.Entities.UserRoleLookup", null)
                         .WithMany()
                         .HasForeignKey("Role")
@@ -1571,6 +1690,8 @@ namespace CivicSense.DataAccess.Migrations
                     b.Navigation("Feedbacks");
 
                     b.Navigation("Images");
+
+                    b.Navigation("ModerationAudits");
 
                     b.Navigation("ServiceRequests");
 

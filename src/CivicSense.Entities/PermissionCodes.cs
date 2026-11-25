@@ -7,5 +7,8 @@
 
         public const string ManageAccess =
             "Access.Manage";
+
+        public const string ModerateIssues =
+            "Issues.Moderate";
     }
 }

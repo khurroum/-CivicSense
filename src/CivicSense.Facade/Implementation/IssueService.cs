@@ -1,6 +1,5 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
 using CivicSense.DataAccess;
 using CivicSense.DataAccess.Interface;
 using CivicSense.Entities;
@@ -35,8 +34,12 @@ namespace CivicSense.Facade.Implementation
             _context = context;
         }
 
+        // ==========================================
+        // CREATE ISSUE
+        // ==========================================
         public async Task<IssueDto> CreateAsync(
-            IssueCreateDto dto, int actorId)
+            IssueCreateDto dto,
+            int actorId)
         {
             var user = await FacadeValidation
                 .GetActiveUserAsync(_users, actorId);
@@ -56,13 +59,16 @@ namespace CivicSense.Facade.Implementation
                 dto.Latitude,
                 dto.Longitude);
 
-            if (!IssueTypeLookup.IsDefined(dto.IssueType))
+            if (dto.IssueType != IssueTypeLookup.PublicCivic &&
+                dto.IssueType != IssueTypeLookup.PersonalPrivate)
             {
                 throw new ValidationException(
                     "Invalid issue type.");
             }
 
             await ValidateCategoryAsync(dto.CategoryId);
+
+            var now = DateTime.UtcNow;
 
             var issue = new Issue
             {
@@ -76,33 +82,60 @@ namespace CivicSense.Facade.Implementation
                 IssueType = dto.IssueType,
                 Status = IssueStatusLookup.Reported,
                 Priority = IssuePriorityLookup.Medium,
+
+                // A new public report must be approved
+                // before entering the review queue.
+                ModerationStatus =
+                    IssueModerationStatusLookup.Pending,
+
+                ModerationReason = null,
+                ModeratedById = null,
+                ModeratedAt = null,
+
                 IsArchived = false,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = now
             };
 
-            // Issue and initial history are saved together.
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
             await _issues.AddAsync(issue);
 
-            var statusHistory = new IssueStatusHistory
+            await _history.AddAsync(new IssueStatusHistory
             {
                 IssueId = issue.Id,
                 OldStatus = null,
                 NewStatus = IssueStatusLookup.Reported,
                 ChangedById = user.Id,
                 Note = "Issue reported by resident.",
-                ChangedAt = DateTime.UtcNow
-            };
+                ChangedAt = now
+            });
 
-            await _history.AddAsync(statusHistory);
+            if (issue.IssueType == IssueTypeLookup.PublicCivic)
+            {
+                _context.Set<IssueModerationAudit>().Add(
+                    new IssueModerationAudit
+                    {
+                        IssueId = issue.Id,
+                        OldStatus = null,
+                        NewStatus =
+                            IssueModerationStatusLookup.Pending,
+                        ChangedById = user.Id,
+                        Note = "Submission awaiting approval.",
+                        ChangedAt = now
+                    });
+
+                await _context.SaveChangesAsync();
+            }
 
             await transaction.CommitAsync();
 
             return Map(issue);
         }
 
+        // ==========================================
+        // GET MY ISSUES
+        // ==========================================
         public async Task<List<IssueDto>> GetMyIssuesAsync(
             int actorId)
         {
@@ -115,8 +148,12 @@ namespace CivicSense.Facade.Implementation
             return issues.Select(Map).ToList();
         }
 
+        // ==========================================
+        // GET ISSUE DETAILS
+        // ==========================================
         public async Task<IssueDto?> GetByIdAsync(
-            int issueId, int actorId)
+            int issueId,
+            int actorId)
         {
             var user = await FacadeValidation
                 .GetActiveUserAsync(_users, actorId);
@@ -124,50 +161,66 @@ namespace CivicSense.Facade.Implementation
             var issue = await _issues.GetByIdAsync(issueId);
 
             if (issue == null || issue.IsArchived)
-            {
                 return null;
-            }
 
-            // Reporter can view their own report.
-            if (issue.ReporterId == user.Id)
+            bool isOwner = issue.ReporterId == user.Id;
+
+            if (isOwner)
             {
-                var result = Map(issue);
+                var dto = Map(issue);
 
-                // Only the rejection explanation is disclosed, not the
-                // rest of the status history or any internal comments.
+                // Only the owner receives the saved
+                // workflow rejection explanation.
                 if (issue.Status == IssueStatusLookup.Rejected)
                 {
-                    result.RejectionReason = await _issues
-                        .GetRejectionReasonForOwnerAsync(issue.Id, user.Id);
+                    dto.RejectionReason =
+                        await _context.IssueStatusHistories
+                            .AsNoTracking()
+                            .Where(h =>
+                                h.IssueId == issueId &&
+                                h.Issue.ReporterId == actorId &&
+                                h.NewStatus ==
+                                    IssueStatusLookup.Rejected)
+                            .OrderByDescending(h => h.ChangedAt)
+                            .ThenByDescending(h => h.Id)
+                            .Select(h => h.Note)
+                            .FirstOrDefaultAsync();
                 }
 
-                return result;
+                return dto;
             }
 
-            // Admin can view public civic reports.
-            if (user.Role == UserRoleLookup.Admin &&
-                issue.IssueType == IssueTypeLookup.PublicCivic)
+            if (issue.IssueType ==
+                IssueTypeLookup.PersonalPrivate)
             {
-                return Map(issue);
+                throw new UnauthorizedAccessException(
+                    "Private issues cannot be viewed by other users.");
             }
 
-            // Assigned staff can view public civic issues.
+            // Admin may inspect public civic submissions,
+            // including those awaiting approval.
+            if (user.Role == UserRoleLookup.Admin)
+                return Map(issue);
+
+            // Assigned Staff may view approved civic issues.
             if (user.Role == UserRoleLookup.Staff &&
-                issue.IssueType == IssueTypeLookup.PublicCivic)
+                issue.ModerationStatus ==
+                    IssueModerationStatusLookup.Approved)
             {
                 var assignment = await _assignments
                     .GetActiveByIssueAsync(issueId);
 
                 if (assignment?.StaffId == user.Id)
-                {
                     return Map(issue);
-                }
             }
 
             throw new UnauthorizedAccessException(
                 "You cannot access this issue.");
         }
 
+        // ==========================================
+        // UPDATE / RESUBMIT ISSUE
+        // ==========================================
         public async Task<bool> UpdateAsync(
             int issueId,
             IssueUpdateDto dto,
@@ -191,20 +244,17 @@ namespace CivicSense.Facade.Implementation
                 dto.Latitude,
                 dto.Longitude);
 
-            // Validate the submitted concurrency token.
             if (dto.RowVersion == null ||
                 dto.RowVersion.Length != 8)
             {
                 throw new ValidationException(
-                    "Invalid issue version. Please reload the issue.");
+                    "Invalid issue version. Reload the issue.");
             }
 
             var issue = await _issues.GetByIdAsync(issueId);
 
             if (issue == null || issue.IsArchived)
-            {
                 return false;
-            }
 
             if (issue.ReporterId != user.Id)
             {
@@ -212,6 +262,8 @@ namespace CivicSense.Facade.Implementation
                     "Only the reporter can edit this issue.");
             }
 
+            // Editing is allowed before normal work begins.
+            // A rejected submission still has Reported status.
             if (issue.Status != IssueStatusLookup.Reported &&
                 issue.Status != IssueStatusLookup.NeedsInformation)
             {
@@ -219,21 +271,16 @@ namespace CivicSense.Facade.Implementation
                     "This issue cannot be edited in its current status.");
             }
 
-            // First concurrency check:
-            // Compare the browser's original version with
-            // the latest version retrieved from SQL Server.
             if (issue.RowVersion == null ||
                 !issue.RowVersion.SequenceEqual(dto.RowVersion))
             {
                 throw new DbUpdateConcurrencyException(
-                    "This issue was modified by another user. " +
-                    "Please reload the latest version.");
+                    "Another user modified this issue. " +
+                    "Reload the latest version.");
             }
 
             await ValidateCategoryAsync(dto.CategoryId);
 
-            // Ensure the entity is tracked by this DbContext.
-            // This also supports repositories using AsNoTracking.
             var entry = _context.Entry(issue);
 
             if (entry.State == EntityState.Detached)
@@ -241,30 +288,99 @@ namespace CivicSense.Facade.Implementation
                 _context.Issues.Attach(issue);
             }
 
-            // Tell EF Core which original version the browser
-            // submitted. SQL Server checks this during UPDATE.
             _context.Entry(issue)
                 .Property(x => x.RowVersion)
                 .OriginalValue = dto.RowVersion.ToArray();
 
-            // Update only permitted properties.
+            var now = DateTime.UtcNow;
+
+            byte previousStatus = issue.Status;
+            byte previousModeration = issue.ModerationStatus;
+
+            bool publicIssue =
+                issue.IssueType == IssueTypeLookup.PublicCivic;
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            // Update only resident-editable properties.
             issue.Title = dto.Title.Trim();
             issue.Description = dto.Description.Trim();
             issue.Address = dto.Address.Trim();
             issue.CategoryId = dto.CategoryId;
             issue.Latitude = dto.Latitude;
             issue.Longitude = dto.Longitude;
-            issue.UpdatedAt = DateTime.UtcNow;
+            issue.UpdatedAt = now;
 
-            // Second concurrency check occurs during SaveChangesAsync
-            // inside the repository implementation.
+            if (publicIssue)
+            {
+                // An editable public issue must be
+                // reviewed again after modification.
+                issue.ModerationStatus =
+                    IssueModerationStatusLookup.Pending;
+
+                issue.ModerationReason = null;
+                issue.ModeratedById = null;
+                issue.ModeratedAt = null;
+
+                // The database requires an unapproved
+                // public submission to have Reported status.
+                if (previousStatus ==
+                    IssueStatusLookup.NeedsInformation)
+                {
+                    issue.Status = IssueStatusLookup.Reported;
+                }
+
+                if (previousModeration !=
+                    IssueModerationStatusLookup.Pending)
+                {
+                    _context.Set<IssueModerationAudit>().Add(
+                        new IssueModerationAudit
+                        {
+                            IssueId = issue.Id,
+                            OldStatus = previousModeration,
+                            NewStatus =
+                                IssueModerationStatusLookup.Pending,
+                            ChangedById = user.Id,
+                            Note = "Issue edited and resubmitted.",
+                            ChangedAt = now
+                        });
+                }
+
+                if (previousStatus != issue.Status)
+                {
+                    _context.IssueStatusHistories.Add(
+                        new IssueStatusHistory
+                        {
+                            IssueId = issue.Id,
+                            OldStatus = previousStatus,
+                            NewStatus = issue.Status,
+                            ChangedById = user.Id,
+                            Note = "Issue updated and resubmitted.",
+                            ChangedAt = now
+                        });
+                }
+            }
+
+            // Repository save retains the SQL Server
+            // row-version concurrency check.
             await _issues.UpdateAsync(issue);
+
+            // Save moderation/status audit records
+            // within the same transaction.
+            await _context.SaveChangesAsync();
+
+            await transaction.CommitAsync();
 
             return true;
         }
 
+        // ==========================================
+        // ARCHIVE ISSUE
+        // ==========================================
         public async Task<bool> ArchiveAsync(
-            int issueId, int actorId)
+            int issueId,
+            int actorId)
         {
             var user = await FacadeValidation
                 .GetActiveUserAsync(_users, actorId);
@@ -278,9 +394,7 @@ namespace CivicSense.Facade.Implementation
             var issue = await _issues.GetByIdAsync(issueId);
 
             if (issue == null || issue.IsArchived)
-            {
                 return false;
-            }
 
             if (issue.ReporterId != user.Id)
             {
@@ -288,11 +402,19 @@ namespace CivicSense.Facade.Implementation
                     "Only the reporter can archive this issue.");
             }
 
-            if (issue.Status != IssueStatusLookup.Resolved &&
-                issue.Status != IssueStatusLookup.Rejected)
+            bool workflowCompleted =
+                issue.Status == IssueStatusLookup.Resolved ||
+                issue.Status == IssueStatusLookup.Rejected;
+
+            bool submissionRejected =
+                issue.IssueType == IssueTypeLookup.PublicCivic &&
+                issue.ModerationStatus ==
+                    IssueModerationStatusLookup.Rejected;
+
+            if (!workflowCompleted && !submissionRejected)
             {
                 throw new ValidationException(
-                    "Only resolved or rejected reports can be archived.");
+                    "Only completed or rejected reports can be archived.");
             }
 
             issue.IsArchived = true;
@@ -303,6 +425,9 @@ namespace CivicSense.Facade.Implementation
             return true;
         }
 
+        // ==========================================
+        // VALIDATION
+        // ==========================================
         private async Task ValidateCategoryAsync(int categoryId)
         {
             var category = await _categories
@@ -347,8 +472,25 @@ namespace CivicSense.Facade.Implementation
                 throw new ValidationException(
                     "Latitude and longitude must both be supplied.");
             }
+
+            if (latitude.HasValue &&
+                (latitude.Value < -90 || latitude.Value > 90))
+            {
+                throw new ValidationException(
+                    "Invalid latitude.");
+            }
+
+            if (longitude.HasValue &&
+                (longitude.Value < -180 || longitude.Value > 180))
+            {
+                throw new ValidationException(
+                    "Invalid longitude.");
+            }
         }
 
+        // ==========================================
+        // ENTITY TO DTO
+        // ==========================================
         private static IssueDto Map(Issue issue)
         {
             return new IssueDto
@@ -365,8 +507,6 @@ namespace CivicSense.Facade.Implementation
                 Status = issue.Status,
                 Priority = issue.Priority,
                 CreatedAt = issue.CreatedAt,
-
-                // Return the current SQL Server concurrency token.
                 RowVersion = issue.RowVersion?.ToArray()
                     ?? Array.Empty<byte>()
             };

@@ -10,6 +10,10 @@
         User.FindFirstValue(ClaimTypes.NameIdentifier),
         out int actorId);
 
+    bool isResident = User.IsInRole("Resident");
+    bool isStaff = User.IsInRole("Staff");
+    bool isAdmin = User.IsInRole("Admin");
+
     bool canManageCategories =
         hasUserId &&
         await Permissions.HasPermissionAsync(
@@ -18,192 +22,336 @@
 
     bool canManageAccess =
         hasUserId &&
-        User.IsInRole("Admin") &&
+        isAdmin &&
         await Permissions.HasPermissionAsync(
             actorId,
             PermissionCodes.ManageAccess);
+
+    bool canModerateIssues =
+        hasUserId &&
+        isAdmin &&
+        await Permissions.HasPermissionAsync(
+            actorId,
+            PermissionCodes.ModerateIssues);
 }
 
-<h2>CivicSense Dashboard</h2>
+<div class="container py-4">
 
-<hr />
+    <div class="mb-4">
+        <h2 class="fw-bold">
+            CivicSense Dashboard
+        </h2>
 
-<div class="card mb-4">
-
-    <div class="card-body">
-
-        <h5>Welcome, @ViewBag.FullName</h5>
-
-        <p>
-            <strong>User ID:</strong>
-            @ViewBag.UserId
+        <p class="text-muted">
+            Welcome to CivicSense AI.
         </p>
-
-        <p>
-            <strong>Account Classification:</strong>
-            @ViewBag.Role
-        </p>
-
-        <p class="text-success mb-0">
-            Authentication successful.
-        </p>
-
     </div>
 
-</div>
-
-<h4>Quick Actions</h4>
-
-<div class="d-flex flex-wrap gap-2 mb-4">
-
-    @if (User.IsInRole("Resident"))
+    @if (TempData["SuccessMessage"] != null)
     {
-        <a asp-controller="Issue"
-           asp-action="Index"
-           class="btn btn-primary">
-            My Issues
-        </a>
-
-        <a asp-controller="Issue"
-           asp-action="Create"
-           class="btn btn-success">
-            Report New Issue
-        </a>
-    }
-
-    @if (User.IsInRole("Admin"))
-    {
-        <a asp-controller="IssueWorkflow"
-           asp-action="AdminQueue"
-           class="btn btn-primary">
-            Civic Issue Review Queue
-        </a>
-    }
-
-    @if (User.IsInRole("Staff"))
-    {
-        <a asp-controller="IssueWorkflow"
-           asp-action="MyAssignments"
-           class="btn btn-primary">
-            My Assigned Issues
-        </a>
-    }
-
-    <a asp-controller="Category"
-       asp-action="Index"
-       class="btn btn-outline-secondary">
-
-        @(canManageCategories
-            ? "Manage Categories"
-            : "Browse Categories")
-
-    </a>
-
-    <a asp-controller="Notification"
-       asp-action="Index"
-       class="btn btn-outline-primary">
-        My Notifications
-    </a>
-
-</div>
-
-@if (canManageAccess)
-{
-    <hr />
-
-    <h4>Access Administration</h4>
-
-    <div class="row">
-
-        <div class="col-lg-4 mb-3">
-
-            <div class="card h-100 shadow-sm rounded-4">
-
-                <div class="card-body">
-
-                    <h5>Manage Users</h5>
-
-                    <p class="text-muted">
-                        View registered users, create accounts,
-                        assign roles and edit permissions.
-                    </p>
-
-                    <a asp-controller="AccessAdmin"
-                       asp-action="Users"
-                       class="btn btn-primary">
-                        Manage Users
-                    </a>
-
-                </div>
-
-            </div>
-
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
         </div>
+    }
 
-        <div class="col-lg-4 mb-3">
-
-            <div class="card h-100 shadow-sm rounded-4">
-
-                <div class="card-body">
-
-                    <h5>Manage Roles</h5>
-
-                    <p class="text-muted">
-                        Create custom roles and configure
-                        their default permission checklists.
-                    </p>
-
-                    <a asp-controller="AccessAdmin"
-                       asp-action="Roles"
-                       class="btn btn-primary">
-                        Manage Roles
-                    </a>
-
-                </div>
-
-            </div>
-
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
         </div>
+    }
 
-        <div class="col-lg-4 mb-3">
+    <!-- ACCOUNT INFORMATION -->
 
-            <div class="card h-100 shadow-sm rounded-4">
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
 
-                <div class="card-body">
+        <div class="card-body p-4">
 
-                    <h5>Permission Groups</h5>
+            <h5 class="fw-semibold">
+                Welcome, @ViewBag.FullName
+            </h5>
 
-                    <p class="text-muted">
-                        Configure optional groups containing
-                        additional permissions.
-                    </p>
+            <div class="row g-3 mt-2">
 
-                    <a asp-controller="AccessAdmin"
-                       asp-action="Groups"
-                       class="btn btn-primary">
-                        Manage Groups
-                    </a>
+                <div class="col-md-6">
+                    <strong>User ID:</strong>
+                    @ViewBag.UserId
+                </div>
 
+                <div class="col-md-6">
+                    <strong>Account Classification:</strong>
+                    @ViewBag.Role
                 </div>
 
             </div>
+
+            <p class="text-success mt-3 mb-0">
+                Authentication successful.
+            </p>
 
         </div>
 
     </div>
-}
 
-<hr />
+    <!-- RESIDENT ACTIONS -->
+    @if (isResident)
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
 
-<form asp-controller="Account"
-      asp-action="Logout"
-      method="post">
+            <div class="card-body p-4">
 
-    @Html.AntiForgeryToken()
+                <h5 class="fw-bold mb-3">
+                    Resident Services
+                </h5>
 
-    <button type="submit"
-            class="btn btn-outline-danger">
-        Logout
-    </button>
+                <p class="text-muted">
+                    Submit public civic issues and track
+                    their approval and resolution status.
+                </p>
 
-</form>
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a asp-controller="Issue"
+                       asp-action="Create"
+                       class="btn btn-success">
+                        Report New Issue
+                    </a>
+
+                    <a asp-controller="Issue"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        My Issues
+                    </a>
+
+                    <a asp-controller="IssueModeration"
+                       asp-action="Mine"
+                       class="btn btn-outline-primary">
+                        My Submission Status
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <!-- ADMIN ACTIONS -->
+    @if (isAdmin)
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-3">
+                    Civic Issue Administration
+                </h5>
+
+                <p class="text-muted">
+                    Verify submitted public civic issues
+                    before they enter the normal review workflow.
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    @if (canModerateIssues)
+                    {
+                        <a asp-controller="IssueModeration"
+                           asp-action="Pending"
+                           class="btn btn-warning">
+                            Submission Approval Queue
+                        </a>
+                    }
+
+                    <a asp-controller="IssueWorkflow"
+                       asp-action="AdminQueue"
+                       class="btn btn-primary">
+                        Normal Issue Review Queue
+                    </a>
+
+                </div>
+
+                <div class="alert alert-info mt-3 mb-0">
+                    Public issues must be approved before
+                    administrators can review and assign them.
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <!-- STAFF ACTIONS -->
+    @if (isStaff)
+    {
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-3">
+                    Staff Workspace
+                </h5>
+
+                <p class="text-muted">
+                    View your assigned public civic issues
+                    and update their progress.
+                </p>
+
+                <a asp-controller="IssueWorkflow"
+                   asp-action="MyAssignments"
+                   class="btn btn-primary">
+                    My Assigned Issues
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+    <!-- SHARED ACTIONS -->
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">
+                Quick Actions
+            </h5>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a asp-controller="Category"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    @(canManageCategories
+                        ? "Manage Categories"
+                        : "Browse Categories")
+
+                </a>
+
+                <a asp-controller="Notification"
+                   asp-action="Index"
+                   class="btn btn-outline-primary">
+                    My Notifications
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ACCESS MANAGEMENT -->
+    @if (canManageAccess)
+    {
+        <div class="mb-3">
+            <h4 class="fw-bold">
+                Access Administration
+            </h4>
+
+            <p class="text-muted">
+                Manage users, custom roles and permission groups.
+            </p>
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-body p-4">
+
+                        <h5>Manage Users</h5>
+
+                        <p class="text-muted">
+                            View registered accounts, create
+                            users and edit individual permissions.
+                        </p>
+
+                        <a asp-controller="AccessAdmin"
+                           asp-action="Users"
+                           class="btn btn-primary">
+                            Manage Users
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-body p-4">
+
+                        <h5>Manage Roles</h5>
+
+                        <p class="text-muted">
+                            Create custom roles and configure
+                            their default permissions.
+                        </p>
+
+                        <a asp-controller="AccessAdmin"
+                           asp-action="Roles"
+                           class="btn btn-primary">
+                            Manage Roles
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                    <div class="card-body p-4">
+
+                        <h5>Permission Groups</h5>
+
+                        <p class="text-muted">
+                            Create optional groups with
+                            additional access privileges.
+                        </p>
+
+                        <a asp-controller="AccessAdmin"
+                           asp-action="Groups"
+                           class="btn btn-primary">
+                            Manage Groups
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <!-- LOGOUT -->
+
+    <div class="mt-4 pt-3 border-top">
+
+        <form asp-controller="Account"
+              asp-action="Logout"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-outline-danger">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

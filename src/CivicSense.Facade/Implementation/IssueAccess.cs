@@ -1,5 +1,4 @@
-﻿
-using CivicSense.DataAccess.Interface;
+﻿using CivicSense.DataAccess.Interface;
 using CivicSense.Entities;
 
 namespace CivicSense.Facade.Implementation
@@ -8,11 +7,16 @@ namespace CivicSense.Facade.Implementation
     {
         public static bool IsPublished(Issue issue)
         {
-            return issue.IssueType == IssueTypeLookup.PublicCivic &&
+            return issue.IssueType ==
+                    IssueTypeLookup.PublicCivic &&
+                issue.ModerationStatus ==
+                    IssueModerationStatusLookup.Approved &&
                 !issue.IsArchived &&
-                (issue.Status == IssueStatusLookup.Assigned ||
-                 issue.Status == IssueStatusLookup.InProgress ||
-                 issue.Status == IssueStatusLookup.Resolved);
+                (
+                    issue.Status == IssueStatusLookup.Assigned ||
+                    issue.Status == IssueStatusLookup.InProgress ||
+                    issue.Status == IssueStatusLookup.Resolved
+                );
         }
 
         public static async Task<Issue> RequireVisibleAsync(
@@ -33,35 +37,46 @@ namespace CivicSense.Facade.Implementation
                     "Issue not found.");
             }
 
-            // Owners may view their own reports.
+            // The reporter may view their own issue.
             if (issue.ReporterId == user.Id)
+            {
                 return issue;
+            }
 
-            // A private report belongs only to its reporter.
-            if (issue.IssueType == IssueTypeLookup.PersonalPrivate)
+            // Private issues are never visible to others.
+            if (issue.IssueType ==
+                IssueTypeLookup.PersonalPrivate)
             {
                 throw new UnauthorizedAccessException(
                     "You cannot access this private issue.");
             }
 
-            // Admins may review civic issues.
+            // Administrators may inspect civic reports.
             if (user.Role == UserRoleLookup.Admin)
+            {
                 return issue;
+            }
 
-            // Assigned staff may access their civic issue.
-            if (user.Role == UserRoleLookup.Staff)
+            // Assigned Staff may access approved issues.
+            if (user.Role == UserRoleLookup.Staff &&
+                issue.ModerationStatus ==
+                    IssueModerationStatusLookup.Approved)
             {
                 var assignment = await assignments
                     .GetActiveByIssueAsync(issueId);
 
                 if (assignment?.StaffId == user.Id)
+                {
                     return issue;
+                }
             }
 
-            // Published civic issues can be viewed by
-            // other authenticated community members.
+            // Community visibility still follows
+            // the existing publication rules.
             if (IsPublished(issue))
+            {
                 return issue;
+            }
 
             throw new UnauthorizedAccessException(
                 "This issue is not publicly available.");

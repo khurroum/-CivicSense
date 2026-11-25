@@ -10,6 +10,7 @@ namespace CivicSense.DataAccess
             modelBuilder.Entity<Permission>(entity =>
             {
                 entity.ToTable("Permissions");
+
                 entity.HasKey(x => x.Id);
 
                 entity.Property(x => x.Name)
@@ -20,7 +21,8 @@ namespace CivicSense.DataAccess
                     .HasMaxLength(250)
                     .IsRequired();
 
-                entity.HasIndex(x => x.Name).IsUnique();
+                entity.HasIndex(x => x.Name)
+                    .IsUnique();
 
                 entity.HasOne<Permission>()
                     .WithMany()
@@ -40,6 +42,13 @@ namespace CivicSense.DataAccess
                         Id = -100,
                         Name = PermissionCodes.ManageAccess,
                         DisplayText = "Manage users and permissions",
+                        IsActive = true
+                    },
+                    new Permission
+                    {
+                        Id = -101,
+                        Name = PermissionCodes.ModerateIssues,
+                        DisplayText = "Approve or reject submissions",
                         IsActive = true
                     });
             });
@@ -63,7 +72,8 @@ namespace CivicSense.DataAccess
                 entity.Property(x => x.Tag)
                     .HasMaxLength(500);
 
-                entity.HasIndex(x => x.Name).IsUnique();
+                entity.HasIndex(x => x.Name)
+                    .IsUnique();
 
                 entity.HasIndex(x => x.DefaultRoleId)
                     .IsUnique()
@@ -97,58 +107,6 @@ namespace CivicSense.DataAccess
                         Id = 3,
                         Name = "Default Admin",
                         DefaultRoleId = UserRoleLookup.Admin
-                    });
-            });
-
-            // User can select one custom role.
-            modelBuilder.Entity<User>(entity =>
-            {
-                entity.HasOne<PermissionGroup>()
-                    .WithMany()
-                    .HasForeignKey(x => x.CustomRoleId)
-                    .OnDelete(DeleteBehavior.NoAction);
-
-                entity.ToTable(table =>
-                    table.HasCheckConstraint(
-                        "CK_Users_CustomRole",
-                        "[CustomRoleId] IS NULL OR [Role] IN (1, 2)"));
-            });
-
-            modelBuilder.Entity<PermissionGroupMap>(entity =>
-            {
-                entity.ToTable("PermissionGroupMaps");
-                entity.HasKey(x => x.Id);
-
-                entity.HasIndex(x => new
-                {
-                    x.PermissionGroupId,
-                    x.PermissionId
-                }).IsUnique();
-
-                entity.HasOne<PermissionGroup>()
-                    .WithMany()
-                    .HasForeignKey(x => x.PermissionGroupId)
-                    .OnDelete(DeleteBehavior.NoAction);
-
-                entity.HasOne<Permission>()
-                    .WithMany()
-                    .HasForeignKey(x => x.PermissionId)
-                    .OnDelete(DeleteBehavior.NoAction);
-
-                entity.HasData(
-                    new PermissionGroupMap
-                    {
-                        Id = 1,
-                        PermissionGroupId = 3,
-                        PermissionId = 1,
-                        IsActive = true
-                    },
-                    new PermissionGroupMap
-                    {
-                        Id = -100,
-                        PermissionGroupId = 3,
-                        PermissionId = -100,
-                        IsActive = true
                     });
             });
 
@@ -196,6 +154,55 @@ namespace CivicSense.DataAccess
                 .IsUnique()
                 .HasFilter("[PermissionGroupId] IS NOT NULL");
             });
+
+            modelBuilder.Entity<PermissionGroupMap>(entity =>
+            {
+                entity.ToTable("PermissionGroupMaps");
+
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => new
+                {
+                    x.PermissionGroupId,
+                    x.PermissionId
+                }).IsUnique();
+
+                entity.HasOne<PermissionGroup>()
+                    .WithMany()
+                    .HasForeignKey(x => x.PermissionGroupId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne<Permission>()
+                    .WithMany()
+                    .HasForeignKey(x => x.PermissionId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasData(
+                    new PermissionGroupMap
+                    {
+                        Id = 1,
+                        PermissionGroupId = 3,
+                        PermissionId = 1,
+                        IsActive = true
+                    },
+                    new PermissionGroupMap
+                    {
+                        Id = -100,
+                        PermissionGroupId = 3,
+                        PermissionId = -100,
+                        IsActive = true
+                    },
+                    new PermissionGroupMap
+                    {
+                        Id = -101,
+                        PermissionGroupId = 3,
+                        PermissionId = -101,
+                        IsActive = true
+                    });
+            });
+
+            // Configure the submission-approval entities.
+            IssueModerationModelConfiguration.Configure(modelBuilder);
         }
     }
 }

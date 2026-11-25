@@ -1,7 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace CivicSense.Entities
 {
@@ -34,6 +31,16 @@ namespace CivicSense.Entities
         public byte Priority { get; set; }
             = IssuePriorityLookup.Medium;
 
+        // Separate submission approval status.
+        public byte ModerationStatus { get; set; }
+            = IssueModerationStatusLookup.Pending;
+
+        public string? ModerationReason { get; set; }
+
+        public int? ModeratedById { get; set; }
+
+        public DateTime? ModeratedAt { get; set; }
+
         public bool IsArchived { get; set; } = false;
 
         public DateTime CreatedAt { get; set; }
@@ -43,13 +50,10 @@ namespace CivicSense.Entities
 
         public DateTime? ResolvedAt { get; set; }
 
-        // SQL Server concurrency protection.
-        // Generated and updated automatically by the database.
         [Timestamp]
         public byte[] RowVersion { get; set; }
             = Array.Empty<byte>();
 
-        // Navigation Properties
         public virtual ICollection<IssueImage> Images
         { get; set; } = new List<IssueImage>();
 
@@ -73,5 +77,8 @@ namespace CivicSense.Entities
 
         public virtual ICollection<ServiceRequest> ServiceRequests
         { get; set; } = new List<ServiceRequest>();
+
+        public virtual ICollection<IssueModerationAudit> ModerationAudits
+        { get; set; } = new List<IssueModerationAudit>();
     }
 }
