@@ -1,138 +1,1234 @@
-﻿@model CivicSense.Facade.DTOs.IssueDto
-@using System.Security.Claims
+﻿@model CivicSense.Web.UI.Models.IssueDetailsViewModel
 @using CivicSense.Entities
 
 @{
     ViewData["Title"] = "Issue Details";
 
-    bool isOwner =
-        User.FindFirstValue(ClaimTypes.NameIdentifier)
-        == Model.ReporterId.ToString();
+    var issue = Model.Issue;
 
-    bool canEdit =
-        isOwner &&
-        (Model.Status == IssueStatusLookup.Reported ||
-         Model.Status == IssueStatusLookup.NeedsInformation);
+    bool moderationRejected =
+        Model.IsPublic &&
+        Model.ModerationStatus ==
+            IssueModerationStatusLookup.Rejected;
 
-    bool canArchive =
-        isOwner &&
-        (Model.Status == IssueStatusLookup.Resolved ||
-         Model.Status == IssueStatusLookup.Rejected);
-}
+    bool moderationPending =
+        Model.IsPublic &&
+        Model.ModerationStatus ==
+            IssueModerationStatusLookup.Pending;
 
-<h2>@Model.Title</h2>
+    bool isOperationallyRejected =
+        issue.Status == IssueStatusLookup.Rejected;
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
-    </div>
-}
+    bool showProgress =
+        Model.IsPublic &&
+        !moderationRejected &&
+        !isOperationallyRejected;
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
-
-<dl class="row">
-    <dt class="col-sm-3">Issue ID</dt>
-    <dd class="col-sm-9">@Model.Id</dd>
-
-    <dt class="col-sm-3">Description</dt>
-    <dd class="col-sm-9">@Model.Description</dd>
-
-    <dt class="col-sm-3">Address</dt>
-    <dd class="col-sm-9">@Model.Address</dd>
-
-    <dt class="col-sm-3">Issue Type</dt>
-    <dd class="col-sm-9">@Model.IssueTypeName</dd>
-
-    <dt class="col-sm-3">Status</dt>
-    <dd class="col-sm-9">@Model.StatusName</dd>
-
-    <dt class="col-sm-3">Priority</dt>
-    <dd class="col-sm-9">@Model.PriorityName</dd>
-
-    <dt class="col-sm-3">Category ID</dt>
-    <dd class="col-sm-9">@Model.CategoryId</dd>
-
-    <dt class="col-sm-3">Reported On</dt>
-    <dd class="col-sm-9">
-        @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
-    </dd>
-
-    @if (Model.Latitude.HasValue &&
-         Model.Longitude.HasValue)
+    var stages = new[]
     {
-        <dt class="col-sm-3">Location</dt>
-        <dd class="col-sm-9">
-            @Model.Latitude, @Model.Longitude
-        </dd>
+        new { Number = 1, Title = "Reported",
+              Detail = "Issue received" },
+
+        new { Number = 2, Title = "Under Review",
+              Detail = "Operational assessment" },
+
+        new { Number = 3, Title = "Assigned",
+              Detail = "Staff assigned" },
+
+        new { Number = 4, Title = "In Progress",
+              Detail = "Work underway" },
+
+        new { Number = 5, Title = "Resolved",
+              Detail = "Completion recorded" }
+    };
+}
+
+<div class="id-page">
+
+    <!-- ===================================
+         PAGE HEADER
+    ==================================== -->
+
+    <header class="id-page-header">
+
+        <div class="id-page-intro">
+
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="id-back-link">
+                ← Back to Dashboard
+            </a>
+
+            <div class="id-eyebrow">
+                CIVICSENSE / ISSUE WORKSPACE
+            </div>
+
+            <div class="id-identifier">
+                ISSUE #@issue.Id
+            </div>
+
+            <h1>@issue.Title</h1>
+
+            <p>
+                Review this report, its current statuses,
+                location, and available actions.
+            </p>
+
+        </div>
+
+        <div class="id-header-buttons">
+
+            @if (Model.IsOwner)
+            {
+                <a asp-controller="Issue"
+                   asp-action="Index"
+                   class="id-btn id-btn-outline">
+                    ← My Issues
+                </a>
+            }
+            else if (Model.IsAdmin)
+            {
+                <a asp-controller="IssueWorkflow"
+                   asp-action="AdminQueue"
+                   class="id-btn id-btn-outline">
+                    ← Admin Queue
+                </a>
+            }
+            else if (Model.IsStaff)
+            {
+                <a asp-controller="IssueWorkflow"
+                   asp-action="MyAssignments"
+                   class="id-btn id-btn-outline">
+                    ← My Assignments
+                </a>
+            }
+
+            @if (Model.CanEdit)
+            {
+                <a asp-controller="Issue"
+                   asp-action="Edit"
+                   asp-route-id="@issue.Id"
+                   class="id-btn id-btn-primary">
+                    ✎ @(Model.CanResubmit
+                                            ? "Correct & Resubmit"
+                                            : "Edit Report")
+                </a>
+            }
+
+        </div>
+
+    </header>
+
+
+    <!-- ALERTS -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="id-alert id-alert-success" role="status">
+            <strong>✓ Success</strong>
+            <p>@TempData["SuccessMessage"]</p>
+        </div>
     }
-</dl>
 
-@if (isOwner && Model.Status == IssueStatusLookup.Rejected)
-{
-    <div class="alert alert-danger" role="status">
-        <h5>Rejection Reason</h5>
-        @if (string.IsNullOrWhiteSpace(Model.RejectionReason))
-        {
-            <p class="mb-0">No rejection reason was recorded. Please contact the administration for clarification.</p>
-        }
-        else
-        {
-            <p class="mb-0" style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model.RejectionReason</p>
-        }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="id-alert id-alert-error" role="alert">
+            <strong>Action unsuccessful</strong>
+            <p>@TempData["ErrorMessage"]</p>
+        </div>
+    }
+
+
+    <!-- ===================================
+         ISSUE TITLE / CATEGORY BANNER
+    ==================================== -->
+
+    <section class="id-overview">
+
+        <div class="id-overview-left">
+
+            <div class="id-overview-caption">
+                CIVIC REPORT OVERVIEW
+            </div>
+
+            <h2>@issue.Title</h2>
+
+            <p>
+                Submitted on
+                @issue.CreatedAt.ToString("dd MMM yyyy")
+                · Issue #@issue.Id
+            </p>
+
+            <div class="id-overview-tags">
+
+                @if (Model.IsPublic)
+                {
+                    <span class="id-overview-tag">
+                        ◇ Public Civic
+                    </span>
+                }
+                else
+                {
+                    <span class="id-overview-tag">
+                        ♧ Personal / Private
+                    </span>
+                }
+
+                <span class="id-overview-tag">
+                    ▥ @Model.CategoryName
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="id-overview-right">
+
+            <span>ISSUE PRIORITY</span>
+
+            <strong class="id-badge @Model.PriorityBadgeClass">
+                @issue.PriorityName
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- ===================================
+         TWO DIFFERENT STATUS CARDS
+    ==================================== -->
+
+    <div class="id-status-grid">
+
+        <section class="id-status-card">
+
+            <div class="id-status-icon id-status-icon-approval">
+                ◷
+            </div>
+
+            <div class="id-status-content">
+
+                <span>SUBMISSION APPROVAL</span>
+
+                <h2>Verification Status</h2>
+
+                <div class="id-status-badge-row">
+
+                    <span class="id-badge @Model.ModerationBadgeClass">
+                        <span class="id-badge-dot"></span>
+                        @Model.ModerationLabel
+                    </span>
+
+                </div>
+
+                @if (!Model.IsPublic)
+                {
+                    <p>
+                        Private reports don't enter
+                        public submission moderation.
+                    </p>
+                }
+                else if (moderationPending)
+                {
+                    <p>
+                        Awaiting Admin verification.
+                        Operational review hasn't started.
+                    </p>
+                }
+                else if (moderationRejected)
+                {
+                    <p>
+                        The public submission was rejected.
+                        The owner can correct and resubmit it.
+                    </p>
+                }
+                else if (Model.ModerationStatus ==
+                    IssueModerationStatusLookup.Approved)
+                {
+                    <p>
+                        Approved for normal civic operations.
+                        Approval doesn't mean resolution.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        The approval state is currently unavailable.
+                    </p>
+                }
+
+            </div>
+
+        </section>
+
+
+        <section class="id-status-card">
+
+            <div class="id-status-icon id-status-icon-workflow">
+                ↗
+            </div>
+
+            <div class="id-status-content">
+
+                <span>OPERATIONAL PROGRESS</span>
+
+                <h2>Workflow Status</h2>
+
+                <div class="id-status-badge-row">
+
+                    <span class="id-badge @Model.WorkflowBadgeClass">
+                        <span class="id-badge-dot"></span>
+                        @Model.WorkflowLabel
+                    </span>
+
+                </div>
+
+                @if (issue.Status == IssueStatusLookup.Reported)
+                {
+                    <p>
+                        The report has been recorded.
+                        The next step depends on the issue
+                        type and its approval decision.
+                    </p>
+                }
+                else if (issue.Status == IssueStatusLookup.NeedsInformation)
+                {
+                    <p>
+                        More information is needed before
+                        normal processing can continue.
+                    </p>
+                }
+                else if (issue.Status == IssueStatusLookup.Rejected)
+                {
+                    <p>
+                        This issue was rejected during
+                        the operational workflow.
+                    </p>
+                }
+                else if (issue.Status == IssueStatusLookup.Resolved)
+                {
+                    <p>
+                        This issue has been marked resolved
+                        in the operational workflow.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        This status represents the current
+                        stage of the civic workflow.
+                    </p>
+                }
+
+            </div>
+
+        </section>
+
     </div>
-}
 
-<hr />
-<h4>Issue Discussion</h4>
-<p class="text-muted">View comments and, if authorized, add regular comments or internal notes.</p>
-<a asp-controller="IssueComment" asp-action="Index" asp-route-issueId="@Model.Id"
-   class="btn btn-outline-primary mb-3">View Comments</a>
-<hr />
 
-@if (canEdit)
-{
-    <a asp-action="Edit"
-       asp-route-id="@Model.Id"
-       class="btn btn-warning">
-        Edit Issue
-    </a>
-}
+    <!-- REJECTION NOTICES -->
+    @if (moderationRejected &&
+            (Model.IsOwner || Model.CanModerate))
+    {
+        <div class="id-decision-box id-decision-rejected">
 
-@if (canArchive)
-{
-    <form asp-action="Archive"
-          asp-route-id="@Model.Id"
-          method="post"
-          class="d-inline">
+            <span class="id-decision-symbol">!</span>
 
-        @Html.AntiForgeryToken()
+            <div>
 
-        <button type="submit"
-                class="btn btn-danger"
-                onclick="return confirm('Archive this issue?');">
-            Archive Issue
-        </button>
-    </form>
-}
+                <h2>Submission Rejected</h2>
 
-@if (User.IsInRole("Resident"))
-{
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Back to My Issues
-    </a>
-}
-else
-{
-    <a asp-controller="Dashboard"
-       asp-action="Index"
-       class="btn btn-secondary">
-        Back to Dashboard
-    </a>
+                @if (!string.IsNullOrWhiteSpace(
+                    Model.ModerationReason))
+                {
+                    <p>@Model.ModerationReason</p>
+                }
+                else
+                {
+                    <p>
+                        No submission rejection explanation
+                        is available here.
+                    </p>
+                }
+
+                @if (Model.CanResubmit)
+                {
+                    <a asp-controller="Issue"
+                       asp-action="Edit"
+                       asp-route-id="@issue.Id">
+                        Correct &amp; Resubmit →
+                    </a>
+                }
+
+            </div>
+
+        </div>
+    }
+
+
+    @if (isOperationallyRejected &&
+        (Model.IsOwner || Model.IsAdmin))
+    {
+        <div class="id-decision-box id-decision-rejected">
+
+            <span class="id-decision-symbol">!</span>
+
+            <div>
+
+                <h2>Operational Rejection</h2>
+
+                @if (!string.IsNullOrWhiteSpace(
+                    Model.WorkflowRejectionReason))
+                {
+                    <p>@Model.WorkflowRejectionReason</p>
+                }
+                else
+                {
+                    <p>
+                        No operational rejection
+                        explanation was recorded.
+                    </p>
+                }
+
+            </div>
+
+        </div>
+    }
+
+
+    @if (issue.Status == IssueStatusLookup.NeedsInformation)
+    {
+        <div class="id-decision-box id-decision-info">
+
+            <span class="id-decision-symbol">i</span>
+
+            <div>
+
+                <h2>Additional Information Needed</h2>
+
+                <p>
+                    This issue requires clarification.
+                    Review the current report and any
+                    related discussion before updating it.
+                </p>
+
+                @if (Model.CanEdit)
+                {
+                    <a asp-controller="Issue"
+                       asp-action="Edit"
+                       asp-route-id="@issue.Id">
+                        Edit Issue →
+                    </a>
+                }
+
+            </div>
+
+        </div>
+    }
+
+
+    <!-- ===================================
+         MAIN CONTENT + RIGHT SIDEBAR
+    ==================================== -->
+
+    <div class="id-main-grid">
+
+        <div class="id-main-column">
+
+            <!-- REPORT DETAILS -->
+
+            <section class="id-panel">
+
+                <div class="id-panel-heading">
+
+                    <div>
+
+                        <span class="id-section-label">
+                            REPORT INFORMATION
+                        </span>
+
+                        <h2>Issue Description</h2>
+
+                        <p>
+                            Information supplied in
+                            the original or updated report.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="id-description">
+                    @issue.Description
+                </div>
+
+            </section>
+
+
+            <!-- LOCATION -->
+
+            <section class="id-panel">
+
+                <div class="id-panel-heading">
+
+                    <div>
+
+                        <span class="id-section-label">
+                            REPORTED LOCATION
+                        </span>
+
+                        <h2>Location Details</h2>
+
+                        <p>
+                            Where this issue was reported.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="id-location-body">
+
+                    <div class="id-location-address">
+
+                        <span class="id-location-icon">⌖</span>
+
+                        <div>
+
+                            <small>ADDRESS / LANDMARK</small>
+
+                            <strong>@issue.Address</strong>
+
+                        </div>
+
+                    </div>
+
+                    @if (issue.Latitude.HasValue &&
+                         issue.Longitude.HasValue)
+                    {
+                        <div class="id-coordinates">
+
+                            <div>
+
+                                <small>LATITUDE</small>
+
+                                <strong>
+                                    @issue.Latitude.Value.ToString(
+                                        "0.######",
+                                        System.Globalization.CultureInfo.InvariantCulture)
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <small>LONGITUDE</small>
+
+                                <strong>
+                                    @issue.Longitude.Value.ToString(
+                                        "0.######",
+                                        System.Globalization.CultureInfo.InvariantCulture)
+                                </strong>
+
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="id-location-note">
+                            No GPS coordinates were supplied
+                            with this report.
+                        </p>
+                    }
+
+                </div>
+
+            </section>
+
+
+            <!-- WORKFLOW PROGRESS -->
+
+            <section class="id-panel">
+
+                <div class="id-panel-heading">
+
+                    <div>
+
+                        <span class="id-section-label">
+                            CIVIC PROCESS
+                        </span>
+
+                        <h2>Workflow Progress</h2>
+
+                        <p>
+                            The current operational stage
+                            of this issue.
+                        </p>
+
+                    </div>
+
+                    @if (Model.CanViewWorkflowHistory)
+                    {
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="History"
+                           asp-route-id="@issue.Id"
+                           class="id-panel-link">
+                            Full History ↗
+                        </a>
+                    }
+
+                </div>
+
+
+                <div class="id-workflow-body">
+
+                    @if (!Model.IsPublic)
+                    {
+                        <div class="id-workflow-message">
+
+                            <strong>Personal / Private report</strong>
+
+                            <p>
+                                Private issues are tracked
+                                separately from public civic
+                                operations. They don't enter
+                                Admin civic approval, assignment
+                                or public publication workflows.
+                            </p>
+
+                        </div>
+                    }
+                    else if (moderationRejected)
+                    {
+                        <div class="id-workflow-message">
+
+                            <strong>
+                                Approval required before
+                                operations can continue
+                            </strong>
+
+                            <p>
+                                This submission has been
+                                rejected during verification.
+                                The owner may correct and
+                                resubmit it for a new decision.
+                            </p>
+
+                        </div>
+                    }
+                    else if (isOperationallyRejected)
+                    {
+                        <div class="id-workflow-message">
+
+                            <strong>
+                                Operational workflow stopped
+                            </strong>
+
+                            <p>
+                                This public issue was rejected
+                                during normal operational review.
+                                Review the decision information
+                                above when it is available.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        @if (moderationPending)
+                        {
+                            <div class="id-workflow-message">
+
+                                <strong>
+                                    Waiting for Admin approval
+                                </strong>
+
+                                <p>
+                                    The issue is recorded,
+                                    but it cannot move into
+                                    normal civic review until
+                                    its submission is approved.
+                                </p>
+
+                            </div>
+                        }
+
+                        @if (Model.IsWorkflowInterrupted)
+                        {
+                            <div class="id-workflow-message">
+
+                                <strong>
+                                    Current workflow:
+                                    @Model.WorkflowLabel
+                                </strong>
+
+                                <p>
+                                    The ordinary process has
+                                    paused or changed. The
+                                    current workflow status
+                                    above remains authoritative.
+                                </p>
+
+                            </div>
+                        }
+
+                        <ol class="id-progress-steps">
+
+                            @foreach (var stage in stages)
+                            {
+                                string stateClass =
+                                    stage.Number < Model.ProgressStep
+                                        ? "id-step-complete"
+                                        : stage.Number == Model.ProgressStep
+                                            ? "id-step-current"
+                                            : "id-step-future";
+
+                                <li class="id-progress-step @stateClass">
+
+                                    <span class="id-step-marker">
+
+                                        @(stage.Number < Model.ProgressStep
+                                            ? "✓"
+                                            : stage.Number.ToString("00"))
+
+                                    </span>
+
+                                    <div>
+
+                                        <strong>
+                                            @stage.Title
+                                        </strong>
+
+                                        <small>
+                                            @stage.Detail
+                                        </small>
+
+                                    </div>
+
+                                </li>
+                            }
+
+                        </ol>
+
+                        <p class="id-progress-disclaimer">
+                            This diagram summarizes the
+                            normal workflow. The current
+                            status and recorded events are
+                            authoritative.
+                        </p>
+                    }
+
+                </div>
+
+            </section>
+
+
+            <!-- WORKFLOW EVENT LIST -->
+
+            <section class="id-panel">
+
+                <div class="id-panel-heading">
+
+                    <div>
+
+                        <span class="id-section-label">
+                            RECORDED EVENTS
+                        </span>
+
+                        <h2>Recent Status Activity</h2>
+
+                        <p>
+                            Latest operational status
+                            changes for this issue.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                @if (Model.RecentWorkflow.Count == 0)
+                {
+                    <div class="id-empty">
+
+                        <span class="id-empty-icon">◷</span>
+
+                        <h3>No recorded status events</h3>
+
+                        <p>
+                            Operational changes will
+                            appear here when available.
+                        </p>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="id-activity-list">
+
+                        @foreach (var history in Model.RecentWorkflow)
+                        {
+                            <div class="id-activity-item">
+
+                                <span class="id-activity-marker">
+                                </span>
+
+                                <div>
+
+                                    <strong>
+                                        @history.StatusLabel
+                                    </strong>
+
+                                    <time datetime="@history.ChangedAt.ToString("O")">
+                                        @history.ChangedAt.ToString(
+                                            "dd MMM yyyy · HH:mm")
+                                        UTC
+                                    </time>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+                }
+
+            </section>
+
+
+            <!-- DISCUSSION PREVIEW -->
+
+            <section class="id-panel">
+
+                <div class="id-panel-heading">
+
+                    <div>
+
+                        <span class="id-section-label">
+                            ISSUE COMMUNICATION
+                        </span>
+
+                        <h2>Discussion</h2>
+
+                        <p>
+                            @Model.TotalComments comments
+                            visible to your account.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="IssueComment"
+                       asp-action="Index"
+                       asp-route-issueId="@issue.Id"
+                       class="id-panel-link">
+                        Open Discussion ↗
+                    </a>
+
+                </div>
+
+
+                @if (Model.RecentComments.Count == 0)
+                {
+                    <div class="id-empty">
+
+                        <span class="id-empty-icon">✉</span>
+
+                        <h3>No visible comments yet</h3>
+
+                        <p>
+                            The discussion will appear
+                            here once comments are added.
+                        </p>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="id-comment-list">
+
+                        @foreach (var comment in Model.RecentComments)
+                        {
+                            <article class="id-comment">
+
+                                <span class="id-comment-avatar">
+                                    @((comment.AuthorId ==
+                                        issue.ReporterId)
+                                        ? "R" : "C")
+                                </span>
+
+                                <div class="id-comment-content">
+
+                                    <div class="id-comment-meta">
+
+                                        <strong>
+                                            @(comment.AuthorId ==
+                                                issue.ReporterId
+                                                ? "Report Owner"
+                                                : $"User #{comment.AuthorId}")
+                                        </strong>
+
+                                        @if (comment.IsInternal)
+                                        {
+                                            <span class="id-badge id-badge-amber">
+                                                Internal Note
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="id-badge id-badge-neutral">
+                                                Comment
+                                            </span>
+                                        }
+
+                                    </div>
+
+                                    <p>@comment.Content</p>
+
+                                    <time datetime="@comment.CreatedAt.ToString("O")">
+                                        @comment.CreatedAt.ToString(
+                                            "dd MMM yyyy · HH:mm")
+                                        UTC
+                                    </time>
+
+                                </div>
+
+                            </article>
+                        }
+
+                    </div>
+                }
+
+
+                <div class="id-panel-footer">
+
+                    <a asp-controller="IssueComment"
+                       asp-action="Index"
+                       asp-route-issueId="@issue.Id"
+                       class="id-btn id-btn-outline">
+                        View All / Add Comment ↗
+                    </a>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- ===================================
+             ISSUE INFORMATION SIDEBAR
+        ==================================== -->
+
+        <aside class="id-side-column"
+               aria-label="Issue information and actions">
+
+            <!-- QUICK INFORMATION -->
+
+            <section class="id-panel">
+
+                <div class="id-panel-heading">
+
+                    <div>
+
+                        <span class="id-section-label">
+                            QUICK REFERENCE
+                        </span>
+
+                        <h2>Report Information</h2>
+
+                    </div>
+
+                </div>
+
+                <div class="id-metadata">
+
+                    <div class="id-meta-row">
+                        <span>Issue ID</span>
+                        <strong>#@issue.Id</strong>
+                    </div>
+
+                    <div class="id-meta-row">
+                        <span>Category</span>
+                        <strong>@Model.CategoryName</strong>
+                    </div>
+
+                    <div class="id-meta-row">
+                        <span>Reported By</span>
+                        <strong>
+                            @(Model.IsOwner
+                                ? "You"
+                                : Model.ReporterName)
+                        </strong>
+                    </div>
+
+                    <div class="id-meta-row">
+                        <span>Issue Type</span>
+                        <strong>
+                            @(Model.IsPublic
+                                ? "Public Civic"
+                                : "Personal / Private")
+                        </strong>
+                    </div>
+
+                    <div class="id-meta-row">
+                        <span>Priority</span>
+                        <strong>@issue.PriorityName</strong>
+                    </div>
+
+                    <div class="id-meta-row">
+                        <span>Reported At</span>
+                        <strong>
+                            @issue.CreatedAt.ToString(
+                                "dd MMM yyyy, HH:mm")
+                            UTC
+                        </strong>
+                    </div>
+
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <div class="id-meta-row">
+                            <span>Last Updated</span>
+                            <strong>
+                                @Model.UpdatedAt.Value.ToString(
+                                    "dd MMM yyyy, HH:mm")
+                                UTC
+                            </strong>
+                        </div>
+                    }
+
+                    @if (Model.ModeratedAt.HasValue)
+                    {
+                        <div class="id-meta-row">
+                            <span>Approval Decision</span>
+                            <strong>
+                                @Model.ModeratedAt.Value.ToString(
+                                    "dd MMM yyyy, HH:mm")
+                                UTC
+                            </strong>
+                        </div>
+                    }
+
+                    @if (Model.ResolvedAt.HasValue)
+                    {
+                        <div class="id-meta-row">
+                            <span>Resolved At</span>
+                            <strong>
+                                @Model.ResolvedAt.Value.ToString(
+                                    "dd MMM yyyy, HH:mm")
+                                UTC
+                            </strong>
+                        </div>
+                    }
+
+                </div>
+
+            </section>
+
+
+            <!-- ROLE-SPECIFIC ACTIONS -->
+
+            <section class="id-panel">
+
+                <div class="id-panel-heading">
+
+                    <div>
+
+                        <span class="id-section-label">
+                            AVAILABLE OPERATIONS
+                        </span>
+
+                        <h2>Issue Actions</h2>
+
+                        <p>
+                            Actions depend on your role
+                            and the issue's current status.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="id-side-actions">
+
+                    @if (Model.CanEdit)
+                    {
+                        <a asp-controller="Issue"
+                           asp-action="Edit"
+                           asp-route-id="@issue.Id"
+                           class="id-btn id-btn-primary">
+
+                            ✎ @(Model.CanResubmit
+                                                            ? "Correct & Resubmit"
+                                                            : "Edit Issue")
+
+                        </a>
+                    }
+
+                    @if (Model.IsOwner && Model.IsPublic)
+                    {
+                        <a asp-controller="IssueModeration"
+                           asp-action="Mine"
+                           class="id-btn id-btn-outline">
+                            ◷ My Submission Status
+                        </a>
+                    }
+
+                    @if (Model.IsAdmin && Model.IsPublic)
+                    {
+                        @if (Model.CanModerate && moderationPending)
+                        {
+                            <a asp-controller="IssueModeration"
+                               asp-action="Pending"
+                               class="id-btn id-btn-primary">
+                                ◇ Open Approval Queue
+                            </a>
+                        }
+
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="AdminQueue"
+                           class="id-btn id-btn-outline">
+                            ▤ Open Operational Queue
+                        </a>
+                    }
+
+                    @if (Model.CanStartWork)
+                    {
+                        <form asp-controller="IssueWorkflow"
+                              asp-action="StartWork"
+                              asp-route-id="@issue.Id"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="id-btn id-btn-primary">
+                                ↗ Start Work
+                            </button>
+
+                        </form>
+                    }
+
+                    @if (Model.CanResolve)
+                    {
+                        <form asp-controller="IssueWorkflow"
+                              asp-action="Resolve"
+                              asp-route-id="@issue.Id"
+                              method="post"
+                              onsubmit="return confirm('Mark this issue as resolved?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="id-btn id-btn-green">
+                                ✓ Mark Resolved
+                            </button>
+
+                        </form>
+                    }
+
+                    @if (Model.IsStaff)
+                    {
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="MyAssignments"
+                           class="id-btn id-btn-outline">
+                            ▤ My Assignments
+                        </a>
+                    }
+
+                    <a asp-controller="IssueComment"
+                       asp-action="Index"
+                       asp-route-issueId="@issue.Id"
+                       class="id-btn id-btn-outline">
+                        ✉ Open Discussion
+                    </a>
+
+                    @if (Model.CanViewWorkflowHistory)
+                    {
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="History"
+                           asp-route-id="@issue.Id"
+                           class="id-btn id-btn-outline">
+                            ◷ Workflow History
+                        </a>
+                    }
+
+                    @if (Model.CanArchive)
+                    {
+                        <form asp-controller="Issue"
+                              asp-action="Archive"
+                              asp-route-id="@issue.Id"
+                              method="post"
+                              onsubmit="return confirm('Archive this report? It will be removed from your active issue list.');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="id-btn id-btn-danger-outline">
+                                ▣ Archive Issue
+                            </button>
+
+                        </form>
+                    }
+
+                    <a asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="id-btn id-btn-secondary">
+                        ← Back to Dashboard
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- PRIVACY AND ACCESS -->
+
+            <section class="id-privacy-panel">
+
+                <div class="id-privacy-icon">✦</div>
+
+                <h2>
+                    @(Model.IsPublic
+                        ? "Public Civic Report"
+                        : "Personal / Private Report")
+                </h2>
+
+                @if (Model.IsPublic)
+                {
+                    <p>
+                        Civic report access depends on
+                        approval, operational status,
+                        assignment and the system's
+                        publication rules.
+                    </p>
+
+                    <p>
+                        Approval alone does not publish
+                        this report to the community.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        This report is owner-restricted.
+                        It is excluded from public
+                        moderation, civic assignment
+                        and community publication.
+                    </p>
+                }
+
+            </section>
+
+        </aside>
+
+    </div>
+
+</div>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/issue-details.css"
+          asp-append-version="true" />
 }

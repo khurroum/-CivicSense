@@ -13,18 +13,6 @@ namespace CivicSense.DataAccess.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Users_PermissionGroups_CustomRoleId",
-                table: "Users");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Users_CustomRoleId",
-                table: "Users");
-
-            migrationBuilder.DropCheckConstraint(
-                name: "CK_Users_CustomRole",
-                table: "Users");
-
             migrationBuilder.AddColumn<DateTime>(
                 name: "ModeratedAt",
                 table: "Issues",
@@ -100,6 +88,12 @@ namespace CivicSense.DataAccess.Migrations
                     { (byte)1, "Approved" },
                     { (byte)2, "Rejected" }
                 });
+            migrationBuilder.Sql(
+    """
+    UPDATE dbo.Issues
+    SET ModerationStatus = 1
+    WHERE IssueType = 1;
+    """);
 
             migrationBuilder.InsertData(
                 table: "Permissions",
@@ -205,23 +199,6 @@ namespace CivicSense.DataAccess.Migrations
             migrationBuilder.DropColumn(
                 name: "ModerationStatus",
                 table: "Issues");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Users_CustomRoleId",
-                table: "Users",
-                column: "CustomRoleId");
-
-            migrationBuilder.AddCheckConstraint(
-                name: "CK_Users_CustomRole",
-                table: "Users",
-                sql: "[CustomRoleId] IS NULL OR [Role] IN (1, 2)");
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_Users_PermissionGroups_CustomRoleId",
-                table: "Users",
-                column: "CustomRoleId",
-                principalTable: "PermissionGroups",
-                principalColumn: "Id");
         }
     }
 }

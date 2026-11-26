@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CivicSense.DataAccess.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261125095435_AddIssueSubmissionModeration")]
+    [Migration("20261125102613_AddIssueSubmissionModeration")]
     partial class AddIssueSubmissionModeration
     {
         /// <inheritdoc />
@@ -1214,12 +1214,17 @@ namespace CivicSense.DataAccess.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomRoleId");
+
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.HasIndex("Role");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_CustomRole", "[CustomRoleId] IS NULL OR [Role] IN (1, 2)");
+                        });
                 });
 
             modelBuilder.Entity("CivicSense.Entities.UserPermission", b =>
@@ -1649,6 +1654,11 @@ namespace CivicSense.DataAccess.Migrations
 
             modelBuilder.Entity("CivicSense.Entities.User", b =>
                 {
+                    b.HasOne("CivicSense.Entities.PermissionGroup", null)
+                        .WithMany()
+                        .HasForeignKey("CustomRoleId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("CivicSense.Entities.UserRoleLookup", null)
                         .WithMany()
                         .HasForeignKey("Role")

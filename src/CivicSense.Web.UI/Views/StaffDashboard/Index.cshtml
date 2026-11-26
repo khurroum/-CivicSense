@@ -1,0 +1,1254 @@
+﻿@model CivicSense.Web.UI.Models.StaffDashboardViewModel
+@using CivicSense.Entities
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Staff Dashboard";
+
+    string avatarLetter =
+        string.IsNullOrWhiteSpace(Model.FullName)
+            ? "S"
+            : Model.FullName.Trim()[0]
+                .ToString().ToUpperInvariant();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>Staff Dashboard — CivicSense AI</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/css/staff-dashboard.css"
+          asp-append-version="true" />
+</head>
+
+<body class="sd-body">
+
+    <div class="sd-app">
+
+        <!-- ==============================
+         STAFF SIDEBAR
+    =============================== -->
+
+        <aside class="sd-sidebar">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="sd-brand">
+
+                <span class="sd-brand-mark">C</span>
+
+                <span class="sd-brand-copy">
+                    <strong>CivicSense <em>AI</em></strong>
+                    <small>FIELD OPERATIONS</small>
+                </span>
+
+            </a>
+
+            <div class="sd-sidebar-content">
+
+                <div class="sd-workspace-label">
+                    <span class="sd-online-dot"></span>
+                    STAFF WORKSPACE
+                </div>
+
+                <div class="sd-nav-section">
+
+                    <div class="sd-nav-heading">
+                        FIELD OPERATIONS
+                    </div>
+
+                    <a asp-controller="StaffDashboard"
+                       asp-action="Index"
+                       class="sd-nav-link sd-nav-active"
+                       aria-current="page">
+                        <span class="sd-nav-icon">▦</span>
+                        Dashboard
+                    </a>
+
+                    <a asp-controller="IssueWorkflow"
+                       asp-action="MyAssignments"
+                       class="sd-nav-link">
+
+                        <span class="sd-nav-icon">▤</span>
+                        My Assignments
+
+                        <span class="sd-nav-count">
+                            @Model.ActiveCount
+                        </span>
+
+                    </a>
+
+                    <a href="#staff-activity"
+                       class="sd-nav-link">
+                        <span class="sd-nav-icon">◷</span>
+                        Work Activity
+                    </a>
+
+                    <a href="#resolved-work"
+                       class="sd-nav-link">
+                        <span class="sd-nav-icon">✓</span>
+                        Resolved Work
+                    </a>
+
+                </div>
+
+                <div class="sd-nav-section">
+
+                    <div class="sd-nav-heading">
+                        ACCOUNT &amp; UPDATES
+                    </div>
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       class="sd-nav-link">
+
+                        <span class="sd-nav-icon">✉</span>
+                        Notifications
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="sd-nav-count sd-nav-unread">
+                                @Model.UnreadNotifications
+                            </span>
+                        }
+
+                    </a>
+
+                    <a asp-controller="Category"
+                       asp-action="Index"
+                       class="sd-nav-link">
+                        <span class="sd-nav-icon">◇</span>
+                        Browse Categories
+                    </a>
+
+                    <a asp-controller="Home"
+                       asp-action="Privacy"
+                       class="sd-nav-link">
+                        <span class="sd-nav-icon">♧</span>
+                        Privacy &amp; Safety
+                    </a>
+
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="sd-nav-link">
+                        <span class="sd-nav-icon">⌂</span>
+                        Landing Page
+                    </a>
+
+                </div>
+
+                <div class="sd-scope-box">
+
+                    <div class="sd-scope-icon">✦</div>
+
+                    <strong>Field Operations Rule</strong>
+
+                    <p>
+                        Start work only on issues assigned
+                        to you. Resolve an issue only after
+                        its status becomes In Progress.
+                    </p>
+
+                    <span>
+                        ASSIGNED → IN PROGRESS → RESOLVED
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="sd-sidebar-footer">
+
+                <div class="sd-account">
+
+                    <div class="sd-avatar">
+                        @avatarLetter
+                    </div>
+
+                    <div class="sd-account-copy">
+
+                        <strong>@Model.FullName</strong>
+
+                        <small>
+                            Staff · ID @Model.UserId
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="sd-logout">
+                        <span aria-hidden="true">↪</span>
+                        Sign Out
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ==============================
+         MAIN APPLICATION
+    =============================== -->
+
+        <div class="sd-main">
+
+            <!-- TOP BAR -->
+
+            <header class="sd-topbar">
+
+                <div class="sd-topbar-left">
+
+                    <details class="sd-mobile-menu">
+
+                        <summary aria-label="Open Staff navigation">
+                            ☰
+                        </summary>
+
+                        <nav aria-label="Mobile Staff navigation">
+
+                            <a asp-controller="StaffDashboard"
+                               asp-action="Index">
+                                Dashboard
+                            </a>
+
+                            <a asp-controller="IssueWorkflow"
+                               asp-action="MyAssignments">
+                                My Assignments
+                            </a>
+
+                            <a href="#staff-activity">
+                                Work Activity
+                            </a>
+
+                            <a href="#resolved-work">
+                                Resolved Work
+                            </a>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index">
+                                Notifications
+                            </a>
+
+                            <a asp-controller="Home"
+                               asp-action="Index">
+                                Landing Page
+                            </a>
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit">
+                                    Sign Out
+                                </button>
+
+                            </form>
+
+                        </nav>
+
+                    </details>
+
+                    <div class="sd-breadcrumb">
+
+                        <span>Field Operations</span>
+                        <span>/</span>
+                        <strong>Dashboard</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="sd-topbar-actions">
+
+                    <span class="sd-role-pill">
+                        <span></span>
+                        Staff
+                    </span>
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       class="sd-bell"
+                       aria-label="Open notifications">
+
+                        ✉
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="sd-bell-count">
+                                @Model.UnreadNotifications
+                            </span>
+                        }
+
+                    </a>
+
+                    <span class="sd-top-avatar"
+                          title="@Model.FullName">
+                        @avatarLetter
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <main class="sd-content">
+
+                <!-- NOTIFICATIONS / MESSAGES -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="sd-alert sd-alert-success"
+                         role="status">
+                        ✓ @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="sd-alert sd-alert-error"
+                         role="alert">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+
+                <!-- PAGE HEADER -->
+
+                <div class="sd-page-header">
+
+                    <div>
+
+                        <span class="sd-eyebrow">
+                            CIVICSENSE FIELD OPERATIONS
+                        </span>
+
+                        <h1>Staff Dashboard</h1>
+
+                        <p>
+                            Manage your assigned public civic issues
+                            and track your work.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="IssueWorkflow"
+                       asp-action="MyAssignments"
+                       class="sd-btn sd-btn-primary">
+
+                        Open My Assignments
+                        <span aria-hidden="true">↗</span>
+
+                    </a>
+
+                </div>
+
+
+                <!-- WELCOME HERO -->
+
+                <section class="sd-hero">
+
+                    <div class="sd-hero-copy">
+
+                        <span class="sd-hero-eyebrow">
+                            YOUR FIELD WORKSPACE
+                        </span>
+
+                        <h2>
+                            Welcome back,
+                            <span>@Model.FullName.</span>
+                        </h2>
+
+                        <p>
+                            Focus on the civic issues assigned
+                            to you. Start pending tasks,
+                            update work progress, and record
+                            completed resolutions.
+                        </p>
+
+                        <div class="sd-hero-actions">
+
+                            <a href="#current-assignments"
+                               class="sd-btn sd-btn-white">
+                                View Active Work ↗
+                            </a>
+
+                            <a href="#staff-activity"
+                               class="sd-hero-link">
+                                Recent Activity →
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <div class="sd-hero-workflow">
+
+                        <div class="sd-workflow-title">
+                            YOUR WORKFLOW
+                        </div>
+
+                        <div class="sd-workflow-step">
+
+                            <span class="sd-workflow-number">01</span>
+
+                            <div>
+                                <strong>Assigned</strong>
+                                <small>Review your assigned issue</small>
+                            </div>
+
+                        </div>
+
+                        <div class="sd-workflow-step">
+
+                            <span class="sd-workflow-number">02</span>
+
+                            <div>
+                                <strong>In Progress</strong>
+                                <small>Start and perform the work</small>
+                            </div>
+
+                        </div>
+
+                        <div class="sd-workflow-step">
+
+                            <span class="sd-workflow-number">03</span>
+
+                            <div>
+                                <strong>Resolved</strong>
+                                <small>Record work completion</small>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- LIVE SUMMARY CARDS -->
+
+                <section aria-label="My assignment statistics"
+                         class="sd-stats">
+
+                    <div class="sd-stat-card">
+
+                        <div class="sd-stat-head">
+
+                            <span class="sd-stat-icon sd-stat-blue">
+                                ▤
+                            </span>
+
+                            <span class="sd-stat-tag">
+                                MY WORK
+                            </span>
+
+                        </div>
+
+                        <div class="sd-stat-value">
+                            @Model.ActiveCount
+                        </div>
+
+                        <h3>Active Assignments</h3>
+
+                        <p>Assigned or in-progress work</p>
+
+                    </div>
+
+
+                    <div class="sd-stat-card">
+
+                        <div class="sd-stat-head">
+
+                            <span class="sd-stat-icon sd-stat-amber">
+                                ◷
+                            </span>
+
+                            <span class="sd-stat-tag">
+                                AWAITING START
+                            </span>
+
+                        </div>
+
+                        <div class="sd-stat-value">
+                            @Model.AwaitingStartCount
+                        </div>
+
+                        <h3>Newly Assigned</h3>
+
+                        <p>Work not started yet</p>
+
+                    </div>
+
+
+                    <div class="sd-stat-card">
+
+                        <div class="sd-stat-head">
+
+                            <span class="sd-stat-icon sd-stat-cyan">
+                                ↗
+                            </span>
+
+                            <span class="sd-stat-tag">
+                                FIELD WORK
+                            </span>
+
+                        </div>
+
+                        <div class="sd-stat-value">
+                            @Model.InProgressCount
+                        </div>
+
+                        <h3>In Progress</h3>
+
+                        <p>Work currently underway</p>
+
+                    </div>
+
+
+                    <div class="sd-stat-card">
+
+                        <div class="sd-stat-head">
+
+                            <span class="sd-stat-icon sd-stat-green">
+                                ✓
+                            </span>
+
+                            <span class="sd-stat-tag">
+                                COMPLETED
+                            </span>
+
+                        </div>
+
+                        <div class="sd-stat-value">
+                            @Model.ResolvedCount
+                        </div>
+
+                        <h3>Resolved</h3>
+
+                        <p>Resolved linked assignments</p>
+
+                    </div>
+
+
+                    <div class="sd-stat-card">
+
+                        <div class="sd-stat-head">
+
+                            <span class="sd-stat-icon sd-stat-red">
+                                !
+                            </span>
+
+                            <span class="sd-stat-tag">
+                                HIGH PRIORITY
+                            </span>
+
+                        </div>
+
+                        <div class="sd-stat-value">
+                            @Model.UrgentCount
+                        </div>
+
+                        <h3>Priority Tasks</h3>
+
+                        <p>High and Critical active issues</p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- PRIORITY TASKS + ACTIVITY -->
+
+                <div class="sd-primary-grid">
+
+                    <section class="sd-panel">
+
+                        <div class="sd-panel-header">
+
+                            <div>
+
+                                <span class="sd-section-label">
+                                    IMPORTANT ASSIGNMENTS
+                                </span>
+
+                                <h2>Priority Assigned Issues</h2>
+
+                                <p>
+                                    High and Critical priority
+                                    cases assigned to you.
+                                </p>
+
+                            </div>
+
+                            <a asp-controller="IssueWorkflow"
+                               asp-action="MyAssignments"
+                               class="sd-panel-link">
+                                All Assignments ↗
+                            </a>
+
+                        </div>
+
+                        @if (Model.PriorityAssignments.Count == 0)
+                        {
+                            <div class="sd-empty">
+
+                                <span class="sd-empty-icon">✓</span>
+
+                                <h3>No urgent assigned issues</h3>
+
+                                <p>
+                                    You currently have no High
+                                    or Critical priority work.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="sd-priority-list">
+
+                                @foreach (var task in Model.PriorityAssignments)
+                                {
+                                    string priorityClass =
+                                        task.Priority == IssuePriorityLookup.Critical
+                                            ? "sd-badge-red"
+                                            : "sd-badge-amber";
+
+                                    <article class="sd-priority-item">
+
+                                        <div class="sd-priority-heading">
+
+                                            <div>
+
+                                                <span class="sd-issue-id">
+                                                    ISSUE #@task.IssueId
+                                                </span>
+
+                                                <h3>@task.Title</h3>
+
+                                            </div>
+
+                                            <span class="sd-badge @priorityClass">
+                                                @task.PriorityName
+                                            </span>
+
+                                        </div>
+
+                                        <div class="sd-priority-meta">
+
+                                            <span>
+                                                ◇ @task.CategoryName
+                                            </span>
+
+                                            <span>
+                                                ⌖ @task.Address
+                                            </span>
+
+                                        </div>
+
+                                        <div class="sd-priority-footer">
+
+                                            <div class="sd-task-status">
+
+                                                @if (task.Status ==
+                                                    IssueStatusLookup.Assigned)
+                                                {
+                                                    <span class="sd-badge sd-badge-indigo">
+                                                        Assigned
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="sd-badge sd-badge-cyan">
+                                                        In Progress
+                                                    </span>
+                                                }
+
+                                                @if (task.ExpectedCompletionAt.HasValue)
+                                                {
+                                                    <small>
+                                                        Target:
+                                                        @task.ExpectedCompletionAt.Value.ToString("dd MMM yyyy")
+                                                    </small>
+                                                }
+                                            </div>
+
+                                            <div class="sd-task-buttons">
+
+                                                <a asp-controller="Issue"
+                                                   asp-action="Details"
+                                                   asp-route-id="@task.IssueId"
+                                                   class="sd-btn sd-btn-subtle">
+                                                    Details
+                                                </a>
+
+                                                @if (task.Status ==
+                                                    IssueStatusLookup.Assigned)
+                                                {
+                                                    <form asp-controller="StaffDashboard"
+                                                          asp-action="StartWork"
+                                                          asp-route-id="@task.IssueId"
+                                                          method="post">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <button type="submit"
+                                                                class="sd-btn sd-btn-primary">
+                                                            Start Work
+                                                        </button>
+
+                                                    </form>
+                                                }
+                                                else if (task.Status ==
+                                                    IssueStatusLookup.InProgress)
+                                                {
+                                                    <form asp-controller="StaffDashboard"
+                                                          asp-action="Resolve"
+                                                          asp-route-id="@task.IssueId"
+                                                          method="post"
+                                                          onsubmit="return confirm('Mark this issue as resolved?');">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <button type="submit"
+                                                                class="sd-btn sd-btn-green">
+                                                            Mark Resolved
+                                                        </button>
+
+                                                    </form>
+                                                }
+
+                                            </div>
+
+                                        </div>
+
+                                    </article>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <!-- RECENT WORK HISTORY -->
+
+                    <section class="sd-panel" id="staff-activity">
+
+                        <div class="sd-panel-header">
+
+                            <div>
+
+                                <span class="sd-section-label">
+                                    WORKFLOW EVENTS
+                                </span>
+
+                                <h2>Recent Activity</h2>
+
+                                <p>
+                                    Recent status changes for
+                                    your assigned cases.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        @if (Model.RecentActivity.Count == 0)
+                        {
+                            <div class="sd-empty">
+
+                                <span class="sd-empty-icon">◷</span>
+
+                                <h3>No activity recorded</h3>
+
+                                <p>
+                                    Assignment and work events
+                                    will appear here.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="sd-timeline">
+
+                                @foreach (var item in Model.RecentActivity)
+                                {
+                                    string activityClass =
+                                        item.NewStatus == IssueStatusLookup.Resolved
+                                            ? "sd-timeline-green"
+                                            : item.NewStatus == IssueStatusLookup.InProgress
+                                                ? "sd-timeline-cyan"
+                                                : "sd-timeline-indigo";
+
+                                    <div class="sd-timeline-item">
+
+                                        <span class="sd-timeline-marker @activityClass">
+                                        </span>
+
+                                        <div class="sd-timeline-body">
+
+                                            <strong>
+                                                @IssueStatusLookup.NameOf(item.NewStatus)
+                                            </strong>
+
+                                            <a asp-controller="IssueWorkflow"
+                                               asp-action="History"
+                                               asp-route-id="@item.IssueId">
+
+                                                Issue #@item.IssueId —
+                                                @item.IssueTitle
+
+                                            </a>
+
+                                            <p>
+                                                Updated by @item.ChangedByName
+                                            </p>
+
+                                            @if (!string.IsNullOrWhiteSpace(item.Note))
+                                            {
+                                                <p class="sd-timeline-note">
+                                                    @item.Note
+                                                </p>
+                                            }
+
+                                            <time datetime="@item.ChangedAt.ToString("O")">
+                                                @item.ChangedAt.ToString("dd MMM yyyy · HH:mm")
+                                                UTC
+                                            </time>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+                </div>
+
+
+                <!-- CURRENT ASSIGNMENT SNAPSHOT -->
+
+                <section class="sd-panel sd-assignment-panel"
+                         id="current-assignments">
+
+                    <div class="sd-panel-header">
+
+                        <div>
+
+                            <span class="sd-section-label">
+                                MY ASSIGNMENT QUEUE
+                            </span>
+
+                            <h2>Current Assigned Issues</h2>
+
+                            <p>
+                                Only active, approved Public Civic
+                                issues assigned to your account.
+                            </p>
+
+                        </div>
+
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="MyAssignments"
+                           class="sd-panel-link">
+                            Open Full List ↗
+                        </a>
+
+                    </div>
+
+
+                    @if (Model.CurrentAssignments.Count == 0)
+                    {
+                        <div class="sd-empty">
+
+                            <span class="sd-empty-icon">▤</span>
+
+                            <h3>You're all caught up</h3>
+
+                            <p>
+                                You don't have any active
+                                civic assignments right now.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="sd-table-scroll">
+
+                            <table class="sd-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>ISSUE</th>
+                                        <th>PRIORITY</th>
+                                        <th>STATUS</th>
+                                        <th>TARGET DATE</th>
+                                        <th>ACTIONS</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var assignment in Model.CurrentAssignments)
+                                    {
+                                        string priorityClass =
+                                            assignment.Priority switch
+                                            {
+                                                IssuePriorityLookup.Critical =>
+                                                    "sd-badge-red",
+
+                                                IssuePriorityLookup.High =>
+                                                    "sd-badge-amber",
+
+                                                IssuePriorityLookup.Medium =>
+                                                    "sd-badge-blue",
+
+                                                _ => "sd-badge-gray"
+                                            };
+
+                                        string statusClass =
+                                            assignment.Status == IssueStatusLookup.InProgress
+                                                ? "sd-badge-cyan"
+                                                : "sd-badge-indigo";
+
+                                        <tr>
+
+                                            <td>
+
+                                                <div class="sd-table-title">
+                                                    @assignment.Title
+                                                </div>
+
+                                                <div class="sd-table-meta">
+                                                    #@assignment.IssueId
+                                                    · @assignment.CategoryName
+                                                </div>
+
+                                                <div class="sd-table-location">
+                                                    @assignment.Address
+                                                </div>
+
+                                            </td>
+
+                                            <td>
+                                                <span class="sd-badge @priorityClass">
+                                                    @assignment.PriorityName
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="sd-badge @statusClass">
+                                                    @assignment.StatusName
+                                                </span>
+                                            </td>
+
+                                            <td class="sd-date-cell">
+
+                                                @if (assignment.ExpectedCompletionAt.HasValue)
+                                                {
+                                                    @assignment.ExpectedCompletionAt.Value.ToString("dd MMM yyyy")
+                                                }
+                                                else
+                                                {
+                                                    <span>Not set</span>
+                                                }
+
+                                            </td>
+
+                                            <td>
+
+                                                <div class="sd-table-actions">
+
+                                                    <a asp-controller="Issue"
+                                                       asp-action="Details"
+                                                       asp-route-id="@assignment.IssueId"
+                                                       class="sd-inline-link">
+                                                        Details
+                                                    </a>
+
+                                                    <a asp-controller="IssueWorkflow"
+                                                       asp-action="History"
+                                                       asp-route-id="@assignment.IssueId"
+                                                       class="sd-inline-link">
+                                                        History
+                                                    </a>
+
+                                                    @if (assignment.Status ==
+                                                        IssueStatusLookup.Assigned)
+                                                    {
+                                                        <form asp-controller="StaffDashboard"
+                                                              asp-action="StartWork"
+                                                              asp-route-id="@assignment.IssueId"
+                                                              method="post">
+
+                                                            @Html.AntiForgeryToken()
+
+                                                            <button type="submit"
+                                                                    class="sd-small-action">
+                                                                Start Work
+                                                            </button>
+
+                                                        </form>
+                                                    }
+                                                    else if (assignment.Status ==
+                                                        IssueStatusLookup.InProgress)
+                                                    {
+                                                        <form asp-controller="StaffDashboard"
+                                                              asp-action="Resolve"
+                                                              asp-route-id="@assignment.IssueId"
+                                                              method="post"
+                                                              onsubmit="return confirm('Confirm this issue has been resolved?');">
+
+                                                            @Html.AntiForgeryToken()
+
+                                                            <button type="submit"
+                                                                    class="sd-small-action sd-small-green">
+                                                                Mark Resolved
+                                                            </button>
+
+                                                        </form>
+                                                    }
+
+                                                </div>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+
+                </section>
+
+
+                <!-- RECENTLY RESOLVED + NOTIFICATIONS -->
+
+                <div class="sd-bottom-grid">
+
+                    <section class="sd-panel" id="resolved-work">
+
+                        <div class="sd-panel-header">
+
+                            <div>
+
+                                <span class="sd-section-label">
+                                    COMPLETED WORK
+                                </span>
+
+                                <h2>Resolved Issues</h2>
+
+                                <p>
+                                    Resolved cases still linked
+                                    to your active assignment records.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        @if (Model.RecentlyResolved.Count == 0)
+                        {
+                            <div class="sd-empty sd-empty-compact">
+
+                                <span class="sd-empty-icon">✓</span>
+
+                                <h3>No resolved cases yet</h3>
+
+                                <p>
+                                    Resolved linked assignments
+                                    will appear here.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="sd-resolved-list">
+
+                                @foreach (var item in Model.RecentlyResolved)
+                                {
+                                    <div class="sd-resolved-item">
+
+                                        <span class="sd-resolved-icon">
+                                            ✓
+                                        </span>
+
+                                        <div>
+
+                                            <strong>@item.Title</strong>
+
+                                            <small>
+                                                #@item.IssueId
+                                                · @item.CategoryName
+                                            </small>
+
+                                        </div>
+
+                                        <a asp-controller="IssueWorkflow"
+                                           asp-action="History"
+                                           asp-route-id="@item.IssueId"
+                                           class="sd-inline-link">
+                                            History ↗
+                                        </a>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <section class="sd-panel">
+
+                        <div class="sd-panel-header">
+
+                            <div>
+
+                                <span class="sd-section-label">
+                                    PERSONAL UPDATES
+                                </span>
+
+                                <h2>Notifications</h2>
+
+                                <p>
+                                    Assignment and workflow
+                                    messages for your account.
+                                </p>
+
+                            </div>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index"
+                               class="sd-panel-link">
+                                View All ↗
+                            </a>
+
+                        </div>
+
+                        @if (Model.RecentNotifications.Count == 0)
+                        {
+                            <div class="sd-empty sd-empty-compact">
+
+                                <span class="sd-empty-icon">✉</span>
+
+                                <h3>No notifications</h3>
+
+                                <p>
+                                    Your personal notifications
+                                    will appear here.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="sd-notification-list">
+
+                                @foreach (var notification in Model.RecentNotifications)
+                                {
+                                    <div class="sd-notification-item">
+
+                                        <span class="sd-notification-icon">
+                                            ✉
+                                        </span>
+
+                                        <div class="sd-notification-copy">
+
+                                            <div class="sd-notification-title">
+
+                                                <strong>
+                                                    @notification.Title
+                                                </strong>
+
+                                                @if (!notification.IsRead)
+                                                {
+                                                    <span class="sd-new-pill">
+                                                        NEW
+                                                    </span>
+                                                }
+
+                                            </div>
+
+                                            <p>
+                                                @notification.Message
+                                            </p>
+
+                                            <time datetime="@notification.CreatedAt.ToString("O")">
+                                                @notification.CreatedAt.ToString("dd MMM yyyy · HH:mm")
+                                                UTC
+                                            </time>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+                </div>
+
+
+                <footer class="sd-footer">
+
+                    <span>
+                        © @DateTime.UtcNow.Year CivicSense AI
+                    </span>
+
+                    <span>
+                        Staff Field Operations Workspace
+                    </span>
+
+                </footer>
+
+            </main>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

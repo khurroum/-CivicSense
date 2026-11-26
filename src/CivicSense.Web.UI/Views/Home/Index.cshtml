@@ -1,8 +1,1057 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    Layout = null;
+    ViewData["Title"] = "CivicSense AI - Community Reporting";
+
+    bool signedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <meta name="description"
+          content="CivicSense AI helps residents report public civic issues, track submission approval, and follow issue progress." />
+
+    <title>CivicSense AI — Better Communities, Together</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/css/landing.css"
+          asp-append-version="true" />
+</head>
+
+<body class="cs-landing" id="top">
+
+    <!-- ==========================================
+         NAVIGATION
+    =========================================== -->
+
+    <header class="cs-header">
+        <div class="cs-container cs-nav">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="cs-brand"
+               aria-label="CivicSense AI home">
+
+                <span class="cs-brand-mark">C</span>
+
+                <span class="cs-brand-name">
+                    CivicSense <strong>AI</strong>
+                    <small>BETTER COMMUNITIES, TOGETHER</small>
+                </span>
+
+            </a>
+
+            <nav class="cs-desktop-links"
+                 aria-label="Main navigation">
+
+                <a href="#about">About</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#categories">Categories</a>
+                <a href="#privacy-rules">Privacy &amp; Rules</a>
+
+            </nav>
+
+            <div class="cs-header-actions">
+
+                @if (signedIn)
+                {
+                    <a asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="cs-btn cs-btn-primary cs-header-cta">
+                        My Dashboard
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="cs-login-link">
+                        Log In
+                    </a>
+
+                    <a asp-controller="Account"
+                       asp-action="Register"
+                       class="cs-btn cs-btn-primary cs-header-cta">
+                        Get Started
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                }
+
+            </div>
+
+            <details class="cs-mobile-menu">
+
+                <summary aria-label="Toggle mobile navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </summary>
+
+                <nav aria-label="Mobile navigation">
+                    <a href="#about">About CivicSense</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#categories">Issue Categories</a>
+                    <a href="#privacy-rules">Privacy &amp; Rules</a>
+
+                    @if (signedIn)
+                    {
+                        <a asp-controller="Dashboard"
+                           asp-action="Index">
+                            My Dashboard
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account"
+                           asp-action="Login">
+                            Log In
+                        </a>
+                        <a asp-controller="Account"
+                           asp-action="Register">
+                            Create Resident Account
+                        </a>
+                    }
+                </nav>
+
+            </details>
+
+        </div>
+    </header>
+
+
+    <main id="main-content">
+
+        <!-- ==========================================
+             HERO SECTION
+        =========================================== -->
+
+        <section class="cs-hero">
+
+            <div class="cs-container cs-hero-grid">
+
+                <div class="cs-hero-copy">
+
+                    <span class="cs-eyebrow">
+                        <span class="cs-live-dot"></span>
+                        CIVIC REPORTING, MADE CLEARER
+                    </span>
+
+                    <h1>
+                        Better streets.
+                        <br />
+                        Stronger
+                        <em>communities.</em>
+                    </h1>
+
+                    <p class="cs-hero-lead">
+                        Turn everyday neighborhood observations
+                        into transparent, verified action.
+                        Report civic problems, follow their progress,
+                        and stay informed from submission
+                        to resolution.
+                    </p>
+
+                    <div class="cs-hero-actions">
+
+                        @if (signedIn)
+                        {
+                            <a asp-controller="Dashboard"
+                               asp-action="Index"
+                               class="cs-btn cs-btn-primary cs-btn-large">
+                                Open My Dashboard
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="cs-btn cs-btn-primary cs-btn-large">
+                                Report Your First Issue
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        }
+
+                        <a href="#how-it-works"
+                           class="cs-btn cs-btn-outline cs-btn-large">
+                            How It Works
+                            <span aria-hidden="true">↓</span>
+                        </a>
+
+                    </div>
+
+                    <div class="cs-hero-trust">
+
+                        <span>
+                            <span class="cs-check">✓</span>
+                            Free public reporting
+                        </span>
+
+                        <span>
+                            <span class="cs-check">✓</span>
+                            Admin-verified submissions
+                        </span>
+
+                        <span>
+                            <span class="cs-check">✓</span>
+                            Transparent progress
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATUS PREVIEW: INFORMATIVE, NOT FAKE DATA -->
+
+                <div class="cs-hero-visual">
+
+                    <div class="cs-visual-backdrop"></div>
+
+                    <div class="cs-workflow-card">
+
+                        <div class="cs-workflow-header">
+
+                            <div>
+                                <span class="cs-workflow-kicker">
+                                    CIVICSENSE PROCESS
+                                </span>
+
+                                <h2>Every report has a clear path.</h2>
+                            </div>
+
+                            <div class="cs-workflow-symbol"
+                                 aria-hidden="true">
+                                ↗
+                            </div>
+
+                        </div>
+
+                        <div class="cs-workflow-note">
+                            Two separate stages keep verification
+                            and actual work progress transparent.
+                        </div>
+
+                        <div class="cs-workflow-divider"></div>
+
+                        <div class="cs-workflow-label">
+                            <span class="cs-step-icon cs-icon-amber">01</span>
+                            SUBMISSION VERIFICATION
+                        </div>
+
+                        <div class="cs-mini-flow">
+
+                            <span class="cs-status cs-status-pending">
+                                <span class="cs-status-dot"></span>
+                                Pending Approval
+                            </span>
+
+                            <span class="cs-flow-arrow">→</span>
+
+                            <span class="cs-status cs-status-approved">
+                                <span class="cs-status-dot"></span>
+                                Approved
+                            </span>
+
+                        </div>
+
+                        <p class="cs-flow-description">
+                            An authorized Admin checks public reports
+                            before they enter operational review.
+                            Rejected reports include a reason.
+                        </p>
+
+                        <div class="cs-workflow-divider"></div>
+
+                        <div class="cs-workflow-label">
+                            <span class="cs-step-icon cs-icon-blue">02</span>
+                            OPERATIONAL PROGRESS
+                        </div>
+
+                        <div class="cs-progress-track">
+
+                            <div class="cs-progress-item">
+                                <span class="cs-progress-marker"></span>
+                                <div>
+                                    <strong>Under Review</strong>
+                                    <small>Admin assesses the issue</small>
+                                </div>
+                            </div>
+
+                            <div class="cs-progress-item">
+                                <span class="cs-progress-marker"></span>
+                                <div>
+                                    <strong>Assigned</strong>
+                                    <small>Staff receives the task</small>
+                                </div>
+                            </div>
+
+                            <div class="cs-progress-item">
+                                <span class="cs-progress-marker"></span>
+                                <div>
+                                    <strong>In Progress</strong>
+                                    <small>Work is underway</small>
+                                </div>
+                            </div>
+
+                            <div class="cs-progress-item cs-progress-last">
+                                <span class="cs-progress-marker"></span>
+                                <div>
+                                    <strong>Resolved</strong>
+                                    <small>Outcome recorded</small>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="cs-workflow-footer">
+                            <span class="cs-mini-shield">✦</span>
+                            Accountable actions. Traceable history.
+                        </div>
+
+                    </div>
+
+                    <div class="cs-floating-note">
+
+                        <span class="cs-floating-note-icon">✓</span>
+
+                        <span>
+                            <strong>Privacy comes first</strong>
+                            <small>
+                                Private reports stay separate
+                                from public civic workflows.
+                            </small>
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="cs-container">
+                <div class="cs-hero-bottom">
+                    <span>BUILT AROUND EVERYDAY COMMUNITY NEEDS</span>
+                    <span aria-hidden="true">↓ EXPLORE CIVICSENSE</span>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             ABOUT
+        =========================================== -->
+
+        <section id="about" class="cs-section cs-about">
+
+            <div class="cs-container">
+
+                <div class="cs-section-intro cs-intro-two-column">
+
+                    <div>
+
+                        <span class="cs-section-label">
+                            01 / WHY CIVICSENSE
+                        </span>
+
+                        <h2>
+                            Small problems deserve
+                            <em>clear attention.</em>
+                        </h2>
+
+                    </div>
+
+                    <div class="cs-section-side-copy">
+
+                        <p>
+                            A broken streetlight, a blocked drain,
+                            an unsafe road or uncollected waste can
+                            affect an entire neighborhood.
+                            Residents need more than a place to
+                            post complaints — they need a clear
+                            process to follow.
+                        </p>
+
+                        <p>
+                            CivicSense AI connects issue reporting,
+                            Admin verification, operational review
+                            and Staff progress in one structured
+                            system.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="cs-value-grid">
+
+                    <article class="cs-value-card">
+
+                        <span class="cs-value-icon">◎</span>
+
+                        <span class="cs-value-number">01</span>
+
+                        <h3>Report with clarity</h3>
+
+                        <p>
+                            Describe a civic problem, select its
+                            category and provide the location
+                            so the report has useful context.
+                        </p>
+
+                    </article>
+
+                    <article class="cs-value-card">
+
+                        <span class="cs-value-icon">◇</span>
+
+                        <span class="cs-value-number">02</span>
+
+                        <h3>Verify before review</h3>
+
+                        <p>
+                            New public civic submissions must pass
+                            Admin approval before entering the
+                            normal issue review queue.
+                        </p>
+
+                    </article>
+
+                    <article class="cs-value-card">
+
+                        <span class="cs-value-icon">↗</span>
+
+                        <span class="cs-value-number">03</span>
+
+                        <h3>Follow real progress</h3>
+
+                        <p>
+                            Approved reports move through review,
+                            assignment, active work and resolution
+                            with recorded status changes.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             HOW IT WORKS
+        =========================================== -->
+
+        <section id="how-it-works"
+                 class="cs-section cs-how-section">
+
+            <div class="cs-container">
+
+                <div class="cs-section-intro cs-centered">
+
+                    <span class="cs-section-label">
+                        02 / HOW IT WORKS
+                    </span>
+
+                    <h2>
+                        From observation to
+                        <em>resolution.</em>
+                    </h2>
+
+                    <p>
+                        A clear four-step journey keeps Residents,
+                        Admins and Staff informed about who
+                        is responsible at each stage.
+                    </p>
+
+                </div>
+
+
+                <div class="cs-process-grid">
+
+                    <article class="cs-process-card">
+
+                        <div class="cs-process-top">
+                            <span class="cs-process-number">01</span>
+                            <span class="cs-process-arrow">↗</span>
+                        </div>
+
+                        <div class="cs-process-illustration">
+                            <span>✎</span>
+                        </div>
+
+                        <h3>Submit your report</h3>
+
+                        <p>
+                            Sign in as a Resident and submit a
+                            public civic issue with its title,
+                            description, category and location.
+                        </p>
+
+                        <span class="cs-process-tag">
+                            Resident
+                        </span>
+
+                    </article>
+
+                    <article class="cs-process-card">
+
+                        <div class="cs-process-top">
+                            <span class="cs-process-number">02</span>
+                            <span class="cs-process-arrow">↗</span>
+                        </div>
+
+                        <div class="cs-process-illustration">
+                            <span>✓</span>
+                        </div>
+
+                        <h3>Admin verification</h3>
+
+                        <p>
+                            An authorized Admin approves the
+                            submission or rejects it with a reason
+                            so the Resident can correct it.
+                        </p>
+
+                        <span class="cs-process-tag">
+                            Approval stage
+                        </span>
+
+                    </article>
+
+                    <article class="cs-process-card">
+
+                        <div class="cs-process-top">
+                            <span class="cs-process-number">03</span>
+                            <span class="cs-process-arrow">↗</span>
+                        </div>
+
+                        <div class="cs-process-illustration">
+                            <span>▤</span>
+                        </div>
+
+                        <h3>Review &amp; assign</h3>
+
+                        <p>
+                            Approved issues enter normal review.
+                            An Admin assesses the report and
+                            assigns eligible work to Staff.
+                        </p>
+
+                        <span class="cs-process-tag">
+                            Admin &amp; Staff
+                        </span>
+
+                    </article>
+
+                    <article class="cs-process-card">
+
+                        <div class="cs-process-top">
+                            <span class="cs-process-number">04</span>
+                            <span class="cs-process-arrow">✓</span>
+                        </div>
+
+                        <div class="cs-process-illustration">
+                            <span>★</span>
+                        </div>
+
+                        <h3>Resolve &amp; track</h3>
+
+                        <p>
+                            Assigned Staff records work progress
+                            and resolution. Residents can
+                            follow the outcome and receive updates.
+                        </p>
+
+                        <span class="cs-process-tag">
+                            Transparent outcome
+                        </span>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             USER ROLES
+        =========================================== -->
+
+        <section class="cs-section cs-roles-section">
+
+            <div class="cs-container">
+
+                <div class="cs-section-intro cs-intro-two-column">
+
+                    <div>
+
+                        <span class="cs-section-label">
+                            03 / CONNECTED WORKSPACES
+                        </span>
+
+                        <h2>
+                            One platform.
+                            <em>Clear responsibilities.</em>
+                        </h2>
+
+                    </div>
+
+                    <div class="cs-section-side-copy">
+                        <p>
+                            Different users see the tools relevant
+                            to their responsibilities. CivicSense
+                            separates reporting, approval,
+                            operational work and system access.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="cs-roles-grid">
+
+                    <article class="cs-role-card">
+                        <div class="cs-role-symbol">◉</div>
+                        <h3>Resident</h3>
+                        <p>
+                            Report neighborhood issues, check
+                            approval decisions, follow progress
+                            and review your own issue history.
+                        </p>
+                        <span class="cs-role-label">
+                            REPORT &amp; TRACK
+                        </span>
+                    </article>
+
+                    <article class="cs-role-card">
+                        <div class="cs-role-symbol">◇</div>
+                        <h3>Administrator</h3>
+                        <p>
+                            Verify submissions, manage civic
+                            review and assignments, and administer
+                            authorized users and permissions.
+                        </p>
+                        <span class="cs-role-label">
+                            REVIEW &amp; MANAGE
+                        </span>
+                    </article>
+
+                    <article class="cs-role-card">
+                        <div class="cs-role-symbol">⚒</div>
+                        <h3>Staff</h3>
+                        <p>
+                            Work on assigned reports, update
+                            status and record resolution
+                            through an accountable workflow.
+                        </p>
+                        <span class="cs-role-label">
+                            TAKE ACTION
+                        </span>
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             CATEGORIES
+        =========================================== -->
+
+        <section id="categories"
+                 class="cs-section cs-categories-section">
+
+            <div class="cs-container">
+
+                <div class="cs-section-intro cs-centered">
+
+                    <span class="cs-section-label">
+                        04 / COMMON CIVIC CONCERNS
+                    </span>
+
+                    <h2>
+                        Every neighborhood
+                        <em>has a story.</em>
+                    </h2>
+
+                    <p>
+                        These examples show the kinds of
+                        shared community problems that may
+                        be reported through CivicSense.
+                    </p>
+
+                </div>
+
+
+                <div class="cs-category-grid">
+
+                    <article class="cs-category-card">
+                        <div class="cs-category-icon cs-cat-road">
+                            🛣️
+                        </div>
+                        <h3>Roads &amp; Potholes</h3>
+                        <p>
+                            Damaged streets, potholes
+                            and unsafe road surfaces.
+                        </p>
+                        <span>PUBLIC INFRASTRUCTURE</span>
+                    </article>
+
+                    <article class="cs-category-card">
+                        <div class="cs-category-icon cs-cat-light">
+                            💡
+                        </div>
+                        <h3>Street Lighting</h3>
+                        <p>
+                            Faulty lights, dark roads
+                            and unsafe crossings.
+                        </p>
+                        <span>PUBLIC SAFETY</span>
+                    </article>
+
+                    <article class="cs-category-card">
+                        <div class="cs-category-icon cs-cat-water">
+                            🌧️
+                        </div>
+                        <h3>Drainage &amp; Waterlogging</h3>
+                        <p>
+                            Blocked drains, flooding
+                            and standing rainwater.
+                        </p>
+                        <span>WATER MANAGEMENT</span>
+                    </article>
+
+                    <article class="cs-category-card">
+                        <div class="cs-category-icon cs-cat-waste">
+                            ♻
+                        </div>
+                        <h3>Waste Management</h3>
+                        <p>
+                            Overflowing bins, waste piles
+                            and missed collections.
+                        </p>
+                        <span>NEIGHBORHOOD CLEANLINESS</span>
+                    </article>
+
+                    <article class="cs-category-card">
+                        <div class="cs-category-icon cs-cat-supply">
+                            💧
+                        </div>
+                        <h3>Water Supply</h3>
+                        <p>
+                            Water outages, pipe leaks
+                            and supply-related concerns.
+                        </p>
+                        <span>ESSENTIAL SERVICES</span>
+                    </article>
+
+                    <article class="cs-category-card">
+                        <div class="cs-category-icon cs-cat-community">
+                            🏛
+                        </div>
+                        <h3>Public Facilities</h3>
+                        <p>
+                            Damaged park equipment,
+                            walkways and shared spaces.
+                        </p>
+                        <span>COMMUNITY SPACES</span>
+                    </article>
+
+                </div>
+
+                <p class="cs-category-disclaimer">
+                    These are illustrative categories.
+                    The available reporting categories are
+                    managed inside the CivicSense application.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             PRIVACY & TRUST
+        =========================================== -->
+
+        <section id="privacy-rules"
+                 class="cs-section cs-trust-section">
+
+            <div class="cs-container cs-trust-grid">
+
+                <div>
+
+                    <span class="cs-section-label">
+                        05 / PRIVACY &amp; TRUST
+                    </span>
+
+                    <h2>
+                        Public accountability.
+                        <em>Private by design.</em>
+                    </h2>
+
+                    <p class="cs-trust-lead">
+                        Not every issue belongs in a public
+                        community discussion. CivicSense AI
+                        distinguishes public civic reports from
+                        personal and private problems.
+                    </p>
+
+                    <a asp-controller="Home"
+                       asp-action="Privacy"
+                       class="cs-text-link">
+                        Read Privacy Information
+                        <span aria-hidden="true">↗</span>
+                    </a>
+
+                </div>
+
+
+                <div class="cs-trust-list">
+
+                    <div class="cs-trust-row">
+                        <span class="cs-trust-check">✓</span>
+                        <div>
+                            <h3>Public reports require approval</h3>
+                            <p>
+                                Pending and rejected public
+                                submissions do not appear
+                                in the community feed.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="cs-trust-row">
+                        <span class="cs-trust-check">✓</span>
+                        <div>
+                            <h3>Private issues remain private</h3>
+                            <p>
+                                Personal or household reports
+                                remain restricted rather than
+                                entering normal civic review.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="cs-trust-row">
+                        <span class="cs-trust-check">✓</span>
+                        <div>
+                            <h3>Actions are permission-based</h3>
+                            <p>
+                                Users have different access
+                                according to their role,
+                                permissions and resource ownership.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="cs-trust-row">
+                        <span class="cs-trust-check">✓</span>
+                        <div>
+                            <h3>Decisions have a history</h3>
+                            <p>
+                                Moderation and issue workflow
+                                changes are recorded for
+                                authorized tracking and review.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="cs-container">
+
+                <div class="cs-prototype-notice">
+                    <strong>Academic prototype.</strong>
+                    CivicSense AI demonstrates a structured
+                    community reporting process. It is not
+                    an emergency response service.
+                    For immediate danger, contact the
+                    appropriate emergency authorities.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==========================================
+             FINAL CALL TO ACTION
+        =========================================== -->
+
+        <section class="cs-final-cta">
+
+            <div class="cs-container cs-final-inner">
+
+                <div>
+
+                    <span class="cs-cta-eyebrow">
+                        YOUR COMMUNITY. YOUR VOICE.
+                    </span>
+
+                    <h2>
+                        A better neighborhood
+                        starts with being heard.
+                    </h2>
+
+                    <p>
+                        Join CivicSense AI to submit public
+                        civic reports, follow approval decisions
+                        and track authorized progress.
+                    </p>
+
+                </div>
+
+                <div class="cs-final-actions">
+
+                    @if (signedIn)
+                    {
+                        <a asp-controller="Dashboard"
+                           asp-action="Index"
+                           class="cs-btn cs-btn-white cs-btn-large">
+                            Open Dashboard ↗
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account"
+                           asp-action="Register"
+                           class="cs-btn cs-btn-white cs-btn-large">
+                            Create Resident Account ↗
+                        </a>
+
+                        <a asp-controller="Account"
+                           asp-action="Login"
+                           class="cs-btn cs-btn-translucent">
+                            Already registered? Log In
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==========================================
+         FOOTER
+    =========================================== -->
+
+    <footer class="cs-footer">
+
+        <div class="cs-container">
+
+            <div class="cs-footer-main">
+
+                <div class="cs-footer-brand">
+
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="cs-brand cs-brand-footer">
+                        <span class="cs-brand-mark">C</span>
+                        <span class="cs-brand-name">
+                            CivicSense <strong>AI</strong>
+                            <small>
+                                BETTER COMMUNITIES, TOGETHER
+                            </small>
+                        </span>
+                    </a>
+
+                    <p>
+                        Transparent civic reporting,
+                        verified submissions and clear
+                        issue progress for communities.
+                    </p>
+
+                </div>
+
+                <div class="cs-footer-column">
+                    <h3>Explore</h3>
+                    <a href="#about">About</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#categories">Categories</a>
+                </div>
+
+                <div class="cs-footer-column">
+                    <h3>Account</h3>
+
+                    @if (signedIn)
+                    {
+                        <a asp-controller="Dashboard"
+                           asp-action="Index">
+                            Dashboard
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account"
+                           asp-action="Login">
+                            Log In
+                        </a>
+
+                        <a asp-controller="Account"
+                           asp-action="Register">
+                            Register
+                        </a>
+                    }
+                </div>
+
+                <div class="cs-footer-column">
+                    <h3>Information</h3>
+                    <a asp-controller="Home"
+                       asp-action="Privacy">
+                        Privacy
+                    </a>
+                    <a href="#privacy-rules">Trust &amp; Safety</a>
+                </div>
+
+            </div>
+
+            <div class="cs-footer-bottom">
+
+                <span>
+                    © @DateTime.UtcNow.Year CivicSense AI.
+                    All rights reserved.
+                </span>
+
+                <span>
+                    Designed for transparent community action.
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

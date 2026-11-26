@@ -1,79 +1,815 @@
-﻿@model List<CivicSense.Facade.DTOs.IssueDto>
+﻿@model CivicSense.Web.UI.Models.MyIssuesViewModel
+@using CivicSense.Entities
 
 @{
     ViewData["Title"] = "My Issues";
 }
 
-<h2>My Reported Issues</h2>
+<div class="mi-page">
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
-    </div>
-}
+    <!-- ===============================
+         PAGE HEADER
+    ================================ -->
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
+    <header class="mi-header">
 
-<p>
-    <a asp-action="Create"
-       class="btn btn-primary">
-        Report New Issue
-    </a>
-</p>
+        <div>
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="mi-back">
+                ← Back to Dashboard
+            </a>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Type</th>
-            <th>Status</th>
-            <th>Priority</th>
-            <th>Reported On</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var issue in Model)
+            <div class="mi-eyebrow">
+                RESIDENT WORKSPACE / MY REPORTS
+            </div>
+
+            <h1>My Issues</h1>
+
+            <p>
+                All your active reports in one place.
+                Review submission decisions, track progress
+                and manage reports that need your attention.
+            </p>
+        </div>
+
+        <div class="mi-header-actions">
+
+            <a asp-controller="IssueModeration"
+               asp-action="Mine"
+               class="mi-btn mi-btn-outline">
+                <span aria-hidden="true">◷</span>
+                Submission Status
+            </a>
+
+            <a asp-controller="Issue"
+               asp-action="Create"
+               class="mi-btn mi-btn-primary">
+                <span aria-hidden="true">＋</span>
+                Report New Issue
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- SERVER FEEDBACK -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="mi-alert mi-alert-success" role="status">
+            <strong>✓ Success</strong>
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="mi-alert mi-alert-error" role="alert">
+            <strong>Action unsuccessful</strong>
+            <span>@TempData["ErrorMessage"]</span>
+        </div>
+    }
+
+
+    <!-- ===============================
+         LIVE SUMMARY
+    ================================ -->
+
+    <section class="mi-stats"
+             aria-label="Your report statistics">
+
+        <div class="mi-stat">
+            <div class="mi-stat-top">
+                <span class="mi-stat-icon mi-icon-slate">▤</span>
+                <span class="mi-stat-caption">ALL REPORTS</span>
+            </div>
+            <strong class="mi-stat-value">
+                @Model.TotalCount
+            </strong>
+            <h2>Active Reports</h2>
+            <p>
+                @Model.PublicCount public ·
+                @Model.PrivateCount private
+            </p>
+        </div>
+
+        <div class="mi-stat">
+            <div class="mi-stat-top">
+                <span class="mi-stat-icon mi-icon-amber">◷</span>
+                <span class="mi-stat-caption">VERIFICATION</span>
+            </div>
+            <strong class="mi-stat-value">
+                @Model.PendingApprovalCount
+            </strong>
+            <h2>Pending Approval</h2>
+            <p>Public submissions awaiting review</p>
+        </div>
+
+        <div class="mi-stat">
+            <div class="mi-stat-top">
+                <span class="mi-stat-icon mi-icon-blue">↗</span>
+                <span class="mi-stat-caption">FIELD WORK</span>
+            </div>
+            <strong class="mi-stat-value">
+                @Model.ActiveWorkCount
+            </strong>
+            <h2>Active Work</h2>
+            <p>Approved, assigned or in progress</p>
+        </div>
+
+        <div class="mi-stat">
+            <div class="mi-stat-top">
+                <span class="mi-stat-icon mi-icon-green">✓</span>
+                <span class="mi-stat-caption">COMPLETED</span>
+            </div>
+            <strong class="mi-stat-value">
+                @Model.ResolvedCount
+            </strong>
+            <h2>Resolved</h2>
+            <p>Reports marked resolved</p>
+        </div>
+
+        <div class="mi-stat">
+            <div class="mi-stat-top">
+                <span class="mi-stat-icon mi-icon-red">!</span>
+                <span class="mi-stat-caption">ACTION REQUIRED</span>
+            </div>
+            <strong class="mi-stat-value">
+                @Model.NeedsAttentionCount
+            </strong>
+            <h2>Needs Attention</h2>
+            <p>Corrections or additional information</p>
+        </div>
+
+    </section>
+
+
+    <!-- ===============================
+         MAIN ISSUE LIST
+    ================================ -->
+
+    <section class="mi-panel"
+             aria-labelledby="mi-list-title">
+
+        <div class="mi-panel-header">
+
+            <div>
+                <span class="mi-section-label">
+                    YOUR REPORTING ACTIVITY
+                </span>
+
+                <h2 id="mi-list-title">Reported Issues</h2>
+
+                <p>
+                    View both the submission decision
+                    and operational status for each issue.
+                </p>
+            </div>
+
+            <span class="mi-total-badge">
+                @Model.TotalCount reports
+            </span>
+
+        </div>
+
+
+        @if (Model.Reports.Count == 0)
         {
-            <tr>
-                <td>@issue.Title</td>
-                <td>@issue.IssueTypeName</td>
-                <td>@issue.StatusName</td>
-                <td>@issue.PriorityName</td>
-                <td>
-                    @issue.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
-                </td>
-                <td>
-                    <a asp-action="Details"
-                       asp-route-id="@issue.Id"
-                       class="btn btn-sm btn-info">
-                        Details
-                    </a>
+            <div class="mi-empty">
 
-                    @if (issue.Status ==
-                         CivicSense.Entities.IssueStatusLookup.Reported ||
-                         issue.Status ==
-                         CivicSense.Entities.IssueStatusLookup.NeedsInformation)
-                    {
-                        <a asp-action="Edit"
-                           asp-route-id="@issue.Id"
-                           class="btn btn-sm btn-warning">
-                            Edit
-                        </a>
-                    }
-                </td>
-            </tr>
+                <div class="mi-empty-icon">▤</div>
+
+                <h3>No active reports yet</h3>
+
+                <p>
+                    When you submit your first report,
+                    you'll see its details, approval status
+                    and progress here.
+                </p>
+
+                <a asp-controller="Issue"
+                   asp-action="Create"
+                   class="mi-btn mi-btn-primary">
+                    ＋ Report Your First Issue
+                </a>
+
+            </div>
         }
-    </tbody>
-</table>
+        else
+        {
+            <!-- SEARCH / FILTER CONTROLS -->
 
-@if (Model.Count == 0)
-{
-    <p>You haven't reported any issues yet.</p>
+            <div class="mi-filters"
+                 role="search"
+                 aria-label="Filter my issues">
+
+                <div class="mi-filter mi-search-filter">
+
+                    <label for="miSearch">
+                        Search reports
+                    </label>
+
+                    <div class="mi-search-box">
+                        <span aria-hidden="true">⌕</span>
+
+                        <input type="search"
+                               id="miSearch"
+                               placeholder="Search title, category, address or issue ID..."
+                               autocomplete="off" />
+                    </div>
+
+                </div>
+
+                <div class="mi-filter">
+
+                    <label for="miTypeFilter">
+                        Issue type
+                    </label>
+
+                    <select id="miTypeFilter">
+                        <option value="all">All types</option>
+                        <option value="@IssueTypeLookup.PublicCivic">
+                            Public Civic
+                        </option>
+                        <option value="@IssueTypeLookup.PersonalPrivate">
+                            Personal / Private
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="mi-filter">
+
+                    <label for="miApprovalFilter">
+                        Submission approval
+                    </label>
+
+                    <select id="miApprovalFilter">
+                        <option value="all">
+                            All decisions
+                        </option>
+                        <option value="@IssueModerationStatusLookup.Pending">
+                            Pending Approval
+                        </option>
+                        <option value="@IssueModerationStatusLookup.Approved">
+                            Approved
+                        </option>
+                        <option value="@IssueModerationStatusLookup.Rejected">
+                            Rejected
+                        </option>
+                        <option value="private">
+                            Not applicable / Private
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="mi-filter">
+
+                    <label for="miWorkflowFilter">
+                        Workflow status
+                    </label>
+
+                    <select id="miWorkflowFilter">
+
+                        <option value="all">All statuses</option>
+
+                        <option value="@IssueStatusLookup.Reported">
+                            Reported
+                        </option>
+
+                        <option value="@IssueStatusLookup.UnderReview">
+                            Under Review
+                        </option>
+
+                        <option value="@IssueStatusLookup.Assigned">
+                            Assigned
+                        </option>
+
+                        <option value="@IssueStatusLookup.InProgress">
+                            In Progress
+                        </option>
+
+                        <option value="@IssueStatusLookup.Resolved">
+                            Resolved
+                        </option>
+
+                        <option value="@IssueStatusLookup.Rejected">
+                            Rejected
+                        </option>
+
+                        <option value="@IssueStatusLookup.NeedsInformation">
+                            Needs Information
+                        </option>
+
+                        <option value="@IssueStatusLookup.Reopened">
+                            Reopened
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mi-filter">
+
+                    <label for="miSort">
+                        Sort by
+                    </label>
+
+                    <select id="miSort">
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                        <option value="priority">Highest priority</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- FILTER RESULT BAR -->
+
+            <div class="mi-results-toolbar">
+
+                <p id="miResultsCount"
+                   role="status"
+                   aria-live="polite">
+                    Showing @Model.TotalCount of @Model.TotalCount reports
+                </p>
+
+                <button type="button"
+                        id="miResetFilters"
+                        class="mi-reset-button">
+                    Reset Filters
+                </button>
+
+            </div>
+
+
+            <div id="miReportList" class="mi-report-list">
+
+                @foreach (var report in Model.Reports)
+                {
+                    var issue = report.Issue;
+
+                    string searchable =
+                        $"{issue.Id} {issue.Title} " +
+                        $"{report.CategoryName} {issue.Address}";
+
+                    <article class="mi-report"
+                             data-search="@searchable"
+                             data-type="@issue.IssueType"
+                             data-moderation="@(report.ModerationStatus?.ToString() ?? "private")"
+                             data-workflow="@issue.Status"
+                             data-priority="@issue.Priority"
+                             data-created="@issue.CreatedAt.ToString("O")">
+
+                        <!-- ISSUE TITLE / DESCRIPTION -->
+
+                        <div class="mi-report-head">
+
+                            <div class="mi-report-heading">
+
+                                <div class="mi-issue-meta">
+
+                                    <span class="mi-issue-id">
+                                        ISSUE #@issue.Id
+                                    </span>
+
+                                    <span class="mi-meta-divider">·</span>
+
+                                    <span class="mi-category">
+                                        @report.CategoryName
+                                    </span>
+
+                                </div>
+
+                                <h3>
+                                    <a asp-controller="Issue"
+                                       asp-action="Details"
+                                       asp-route-id="@issue.Id">
+                                        @issue.Title
+                                    </a>
+                                </h3>
+
+                                <p class="mi-description">
+                                    @report.Excerpt
+                                </p>
+
+                            </div>
+
+                            <div class="mi-report-labels">
+
+                                @if (report.IsPublic)
+                                {
+                                    <span class="mi-type mi-type-public">
+                                        ◉ Public Civic
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="mi-type mi-type-private">
+                                        ♧ Private
+                                    </span>
+                                }
+
+                                <span class="mi-badge @report.PriorityClass">
+                                    @issue.PriorityName Priority
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- TWO SEPARATE STATUSES -->
+
+                        <div class="mi-status-row">
+
+                            <div class="mi-status-block">
+
+                                <span class="mi-status-caption">
+                                    SUBMISSION APPROVAL
+                                </span>
+
+                                <span class="mi-badge @report.ModerationClass">
+                                    <span class="mi-badge-dot"></span>
+                                    @report.ModerationLabel
+                                </span>
+
+                            </div>
+
+                            <div class="mi-status-block">
+
+                                <span class="mi-status-caption">
+                                    WORKFLOW STATUS
+                                </span>
+
+                                <span class="mi-badge @report.WorkflowClass">
+                                    <span class="mi-badge-dot"></span>
+                                    @report.WorkflowLabel
+                                </span>
+
+                            </div>
+
+                            @if (report.NeedsAttention)
+                            {
+                                <span class="mi-attention-flag">
+                                    ! Action needed
+                                </span>
+                            }
+
+                        </div>
+
+
+                        <!-- REJECTION DETAILS -->
+                        @if (report.CanResubmit)
+                        {
+                            <div class="mi-rejection-box">
+
+                                <div class="mi-rejection-icon">!</div>
+
+                                <div>
+                                    <strong>
+                                        Submission rejected —
+                                        correction available
+                                    </strong>
+
+                                    @if (!string.IsNullOrWhiteSpace(
+                                        report.ModerationReason))
+                                    {
+                                        <p>
+                                            @report.ModerationReason
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p>
+                                            Review your submission status
+                                            to see the Admin decision.
+                                        </p>
+                                    }
+
+                                    <span>
+                                        Editing and saving this report
+                                        will submit it for approval again.
+                                    </span>
+                                </div>
+
+                            </div>
+                        }
+                        else if (issue.Status ==
+                            IssueStatusLookup.NeedsInformation)
+                        {
+                            <div class="mi-info-box">
+
+                                <span class="mi-info-icon">i</span>
+
+                                <p>
+                                    Additional information is needed.
+                                    Review the issue details and
+                                    update your report.
+                                </p>
+
+                            </div>
+                        }
+
+
+                        <!-- LOCATION / DATE / ACTIONS -->
+
+                        <div class="mi-report-footer">
+
+                            <div class="mi-footer-details">
+
+                                <span title="@issue.Address">
+                                    <span aria-hidden="true">⌖</span>
+                                    @issue.Address
+                                </span>
+
+                                <time datetime="@issue.CreatedAt.ToString("O")">
+                                    <span aria-hidden="true">◷</span>
+                                    @issue.CreatedAt.ToString("dd MMM yyyy")
+                                    UTC
+                                </time>
+
+                            </div>
+
+                            <div class="mi-actions">
+
+                                <a asp-controller="Issue"
+                                   asp-action="Details"
+                                   asp-route-id="@issue.Id"
+                                   class="mi-action mi-action-view">
+                                    View Details ↗
+                                </a>
+
+                                @if (report.CanEdit)
+                                {
+                                    <a asp-controller="Issue"
+                                       asp-action="Edit"
+                                       asp-route-id="@issue.Id"
+                                       class="mi-action mi-action-edit">
+                                        @(report.CanResubmit
+                                            ? "Correct & Resubmit"
+                                            : "Edit Report")
+                                    </a>
+                                }
+
+                                @if (report.IsPublic)
+                                {
+                                    <a asp-controller="IssueModeration"
+                                       asp-action="Mine"
+                                       class="mi-action mi-action-text">
+                                        Approval History
+                                    </a>
+                                }
+
+                                @if (report.CanArchive)
+                                {
+                                    <form asp-controller="Issue"
+                                          asp-action="Archive"
+                                          asp-route-id="@issue.Id"
+                                          method="post"
+                                          class="mi-archive-form"
+                                          onsubmit="return confirm('Archive this report? It will disappear from My Issues. Your current application does not yet have an archive browsing or restore page.');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="mi-action mi-action-archive">
+                                            Archive
+                                        </button>
+
+                                    </form>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+
+            <!-- NO MATCHES AFTER FILTERING -->
+
+            <div id="miNoMatches"
+                 class="mi-empty mi-no-matches"
+                 hidden>
+
+                <div class="mi-empty-icon">⌕</div>
+
+                <h3>No matching reports</h3>
+
+                <p>
+                    Try a different search term or
+                    reset your filters to see all reports.
+                </p>
+
+                <button type="button"
+                        id="miEmptyReset"
+                        class="mi-btn mi-btn-outline">
+                    Clear Filters
+                </button>
+
+            </div>
+
+        }
+
+    </section>
+
+
+    <!-- ===============================
+         INFORMATION / HELP SECTION
+    ================================ -->
+
+    <div class="mi-help-grid">
+
+        <section class="mi-help-card">
+
+            <div class="mi-help-icon mi-help-green">✓</div>
+
+            <div>
+                <h2>Two different status systems</h2>
+
+                <p>
+                    <strong>Submission Approval</strong> tells
+                    you whether an Admin verified your public
+                    report. <strong>Workflow Status</strong>
+                    tells you what happens to the issue after
+                    reporting and operational review.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="mi-help-card">
+
+            <div class="mi-help-icon mi-help-amber">◷</div>
+
+            <div>
+                <h2>What if my report is rejected?</h2>
+
+                <p>
+                    If a public submission is rejected and
+                    still editable, select
+                    <strong>Correct &amp; Resubmit</strong>.
+                    After saving, it returns to
+                    <strong>Pending Approval</strong>.
+                </p>
+            </div>
+
+        </section>
+
+        <section class="mi-help-card">
+
+            <div class="mi-help-icon mi-help-blue">♧</div>
+
+            <div>
+                <h2>Private reports remain restricted</h2>
+
+                <p>
+                    Personal/Private reports do not enter
+                    public moderation, civic review or
+                    the community publication process.
+                    Archived reports are excluded from
+                    this active list.
+                </p>
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/my-issues.css"
+          asp-append-version="true" />
+}
+
+
+@section Scripts {
+    <script>
+        (function () {
+            "use strict";
+
+            const list = document.getElementById("miReportList");
+            if (!list) return;
+
+            const cards = Array.from(
+                list.querySelectorAll(".mi-report")
+            );
+
+            const search = document.getElementById("miSearch");
+            const type = document.getElementById("miTypeFilter");
+            const approval = document.getElementById("miApprovalFilter");
+            const workflow = document.getElementById("miWorkflowFilter");
+            const sort = document.getElementById("miSort");
+
+            const resultCount =
+                document.getElementById("miResultsCount");
+
+            const noMatches =
+                document.getElementById("miNoMatches");
+
+            const resetButton =
+                document.getElementById("miResetFilters");
+
+            const emptyReset =
+                document.getElementById("miEmptyReset");
+
+            function matchesFilter(card) {
+                const term = search.value.trim().toLowerCase();
+
+                const matchesSearch =
+                    !term ||
+                    card.dataset.search.toLowerCase()
+                        .includes(term);
+
+                const matchesType =
+                    type.value === "all" ||
+                    card.dataset.type === type.value;
+
+                const matchesApproval =
+                    approval.value === "all" ||
+                    card.dataset.moderation === approval.value;
+
+                const matchesWorkflow =
+                    workflow.value === "all" ||
+                    card.dataset.workflow === workflow.value;
+
+                return matchesSearch &&
+                    matchesType &&
+                    matchesApproval &&
+                    matchesWorkflow;
+            }
+
+            function updateList() {
+
+                // Sort the existing real report cards.
+                const ordered = [...cards].sort((a, b) => {
+                    const aDate = Date.parse(a.dataset.created);
+                    const bDate = Date.parse(b.dataset.created);
+
+                    if (sort.value === "oldest") {
+                        return aDate - bDate;
+                    }
+
+                    if (sort.value === "priority") {
+                        const difference =
+                            Number(b.dataset.priority) -
+                            Number(a.dataset.priority);
+
+                        return difference || (bDate - aDate);
+                    }
+
+                    return bDate - aDate;
+                });
+
+                ordered.forEach(card => list.appendChild(card));
+
+                let visibleCount = 0;
+
+                cards.forEach(card => {
+                    const visible = matchesFilter(card);
+
+                    card.hidden = !visible;
+
+                    if (visible) visibleCount++;
+                });
+
+                resultCount.textContent =
+                    `Showing ${visibleCount} of ${cards.length} reports`;
+
+                noMatches.hidden = visibleCount !== 0;
+            }
+
+            function resetFilters() {
+                search.value = "";
+                type.value = "all";
+                approval.value = "all";
+                workflow.value = "all";
+                sort.value = "newest";
+
+                updateList();
+            }
+
+            search.addEventListener("input", updateList);
+            type.addEventListener("change", updateList);
+            approval.addEventListener("change", updateList);
+            workflow.addEventListener("change", updateList);
+            sort.addEventListener("change", updateList);
+
+            resetButton.addEventListener("click", resetFilters);
+            emptyReset.addEventListener("click", resetFilters);
+
+            updateList();
+        })();
+    </script>
 }

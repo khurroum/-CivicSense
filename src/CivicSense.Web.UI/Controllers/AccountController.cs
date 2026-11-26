@@ -1,6 +1,7 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using CivicSense.Entities;
 using CivicSense.Facade.DTOs;
 using CivicSense.Facade.Interface;
 using Microsoft.AspNetCore.Authentication;
@@ -20,16 +21,26 @@ namespace CivicSense.Web.UI.Controllers
             _accountService = accountService;
         }
 
+        // ==========================================
+        // REGISTER - GET
+        // ==========================================
+
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Register()
         {
             if (User.Identity?.IsAuthenticated == true)
+            {
                 return RedirectToAction(
                     "Index", "Dashboard");
+            }
 
             return View(new RegisterDto());
         }
+
+        // ==========================================
+        // REGISTER - POST
+        // ==========================================
 
         [HttpPost]
         [AllowAnonymous]
@@ -38,7 +49,9 @@ namespace CivicSense.Web.UI.Controllers
             RegisterDto model)
         {
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
             try
             {
@@ -52,24 +65,35 @@ namespace CivicSense.Web.UI.Controllers
             catch (ValidationException ex)
             {
                 ModelState.AddModelError(
-                    string.Empty, ex.Message);
+                    string.Empty,
+                    ex.Message);
 
                 return View(model);
             }
         }
+
+        // ==========================================
+        // LOGIN - GET
+        // ==========================================
 
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated == true)
+            {
                 return RedirectToAction(
                     "Index", "Dashboard");
+            }
 
             ViewData["ReturnUrl"] = returnUrl;
 
             return View(new LoginDto());
         }
+
+        // ==========================================
+        // LOGIN - POST
+        // ==========================================
 
         [HttpPost]
         [AllowAnonymous]
@@ -81,7 +105,9 @@ namespace CivicSense.Web.UI.Controllers
             ViewData["ReturnUrl"] = returnUrl;
 
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
             var user = await _accountService.LoginAsync(model);
 
@@ -93,6 +119,10 @@ namespace CivicSense.Web.UI.Controllers
 
                 return View(model);
             }
+
+            // ======================================
+            // CREATE AUTHENTICATION CLAIMS
+            // ======================================
 
             var claims = new List<Claim>
             {
@@ -115,7 +145,8 @@ namespace CivicSense.Web.UI.Controllers
 
             var identity = new ClaimsIdentity(
                 claims,
-                CookieAuthenticationDefaults.AuthenticationScheme);
+                CookieAuthenticationDefaults
+                    .AuthenticationScheme);
 
             var principal = new ClaimsPrincipal(identity);
 
@@ -125,20 +156,55 @@ namespace CivicSense.Web.UI.Controllers
                 AllowRefresh = true
             };
 
+            // ======================================
+            // SIGN IN USER
+            // ======================================
+
             await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
+                CookieAuthenticationDefaults
+                    .AuthenticationScheme,
                 principal,
                 authProperties);
 
-            if (!string.IsNullOrWhiteSpace(returnUrl) &&
-                Url.IsLocalUrl(returnUrl))
+            // ======================================
+            // ROLE-BASED REDIRECT
+            // ======================================
+
+            // Resident always opens the dedicated
+            // Resident Dashboard after logging in.
+            if (user.Role == UserRoleLookup.Resident)
             {
-                return LocalRedirect(returnUrl);
+                return RedirectToAction(
+                    "Resident",
+                    "Dashboard");
             }
 
+            // For Admin and Staff, preserve legitimate
+            // protected-page return URLs, but never
+            // redirect back to the public landing page.
+            bool hasValidReturnUrl =
+                !string.IsNullOrWhiteSpace(returnUrl) &&
+                Url.IsLocalUrl(returnUrl) &&
+                returnUrl != "/" &&
+                !returnUrl.Equals(
+                    "/Home/Index",
+                    StringComparison.OrdinalIgnoreCase);
+
+            if (hasValidReturnUrl)
+            {
+                return LocalRedirect(returnUrl!);
+            }
+
+            // Admin and Staff use the existing
+            // Dashboard/Index route.
             return RedirectToAction(
-                "Index", "Dashboard");
+                "Index",
+                "Dashboard");
         }
+
+        // ==========================================
+        // LOGOUT
+        // ==========================================
 
         [HttpPost]
         [Authorize]
@@ -146,18 +212,23 @@ namespace CivicSense.Web.UI.Controllers
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme);
+                CookieAuthenticationDefaults
+                    .AuthenticationScheme);
 
             return RedirectToAction(nameof(Login));
         }
+
+        // ==========================================
+        // ACCESS DENIED
+        // ==========================================
 
         [HttpGet]
         [AllowAnonymous]
         public IActionResult AccessDenied()
         {
             return Content(
-                "Access denied. You do not have permission " +
-                "to view this page.");
+                "Access denied. You do not have " +
+                "permission to view this page.");
         }
     }
 }

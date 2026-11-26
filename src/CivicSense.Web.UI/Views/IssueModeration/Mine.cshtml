@@ -1,114 +1,1011 @@
 ﻿@model List<CivicSense.Facade.DTOs.MyIssueModerationDto>
 @using CivicSense.Entities
+@using System.Linq
 
 @{
     ViewData["Title"] = "My Submission Status";
+
+    int total = Model.Count;
+
+    int pending = Model.Count(x =>
+        x.Status == IssueModerationStatusLookup.Pending);
+
+    int approved = Model.Count(x =>
+        x.Status == IssueModerationStatusLookup.Approved);
+
+    int rejected = Model.Count(x =>
+        x.Status == IssueModerationStatusLookup.Rejected);
 }
 
-<div class="container py-4">
+<div class="ss-page">
 
-    <div class="d-flex justify-content-between
-        align-items-start flex-wrap gap-3 mb-4">
+    <!-- ========================================
+         PAGE HEADER
+    ========================================= -->
 
-        <div>
-            <h2>My Submission Status</h2>
+    <header class="ss-page-header">
 
-            <p class="text-muted">
-                Track approval decisions for your civic reports.
+        <div class="ss-header-copy">
+
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="ss-back-link">
+                <span aria-hidden="true">←</span>
+                Back to Dashboard
+            </a>
+
+            <div class="ss-eyebrow">
+                RESIDENT WORKSPACE / MODERATION
+            </div>
+
+            <h1>My Submission Status</h1>
+
+            <p>
+                Track Admin verification decisions for
+                your Public Civic reports, understand
+                rejection reasons, and correct submissions
+                when necessary.
             </p>
+
         </div>
 
-        <a asp-controller="Issue"
-           asp-action="Index"
-           class="btn btn-outline-primary">
-            My Issues
-        </a>
+        <div class="ss-header-actions">
 
-    </div>
+            <a asp-controller="Issue"
+               asp-action="Index"
+               class="ss-button ss-button-outline">
+                <span aria-hidden="true">▤</span>
+                My Issues
+            </a>
 
-    @if (Model.Count == 0)
-    {
-        <div class="alert alert-info">
-            You have not submitted a public civic issue yet.
+            <a asp-controller="Issue"
+               asp-action="Create"
+               class="ss-button ss-button-primary">
+                <span aria-hidden="true">＋</span>
+                Report New Issue
+            </a>
+
         </div>
-    }
 
-    @foreach (var item in Model)
-    {
-        <div class="card border-0 shadow-sm rounded-4 mb-3">
+    </header>
 
-            <div class="card-body">
 
-                <div class="d-flex justify-content-between
-                    align-items-start gap-3 flex-wrap">
+    <!-- ========================================
+         PROCESS INFORMATION BANNER
+    ========================================= -->
 
-                    <div>
+    <section class="ss-hero">
 
-                        <h5>@item.Title</h5>
+        <div class="ss-hero-copy">
 
-                        <p class="text-muted small mb-2">
-                            Issue #@item.IssueId
-                            &middot;
-                            @item.SubmittedAt.ToLocalTime()
-                        </p>
+            <span class="ss-hero-eyebrow">
+                PUBLIC CIVIC VERIFICATION
+            </span>
 
-                    </div>
+            <h2>
+                Every civic report deserves
+                <span>proper review.</span>
+            </h2>
 
-                    @if (item.Status ==
-                        IssueModerationStatusLookup.Approved)
-                    {
-                        <span class="badge bg-success">
-                            Approved
-                        </span>
-                    }
-                    else if (item.Status ==
-                        IssueModerationStatusLookup.Rejected)
-                    {
-                        <span class="badge bg-danger">
-                            Rejected
-                        </span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-warning text-dark">
-                            Pending Approval
-                        </span>
-                    }
+            <p>
+                Public Civic submissions must be approved
+                by an authorized Admin before entering
+                the normal civic issue review process.
+                Approval does not mean an issue is already
+                assigned, resolved, or publicly visible.
+            </p>
 
+            <a asp-controller="Issue"
+               asp-action="Index"
+               class="ss-hero-link">
+                Track Full Issue Progress
+                <span aria-hidden="true">↗</span>
+            </a>
+
+        </div>
+
+        <div class="ss-hero-flow"
+             aria-label="Normal public submission process">
+
+            <div class="ss-hero-flow-title">
+                HOW VERIFICATION WORKS
+            </div>
+
+            <div class="ss-flow-item">
+
+                <span class="ss-flow-number">01</span>
+
+                <div>
+                    <strong>Report Submitted</strong>
+                    <small>
+                        Your public issue is recorded.
+                    </small>
                 </div>
 
-                @if (item.Status ==
-                    IssueModerationStatusLookup.Rejected)
-                {
-                    <div class="alert alert-danger mt-3">
+            </div>
 
-                        <strong>Reason for rejection</strong>
+            <div class="ss-flow-item">
 
-                        <p class="mb-0 mt-2"
-                           style="white-space: pre-wrap;">
-                            @item.RejectionReason
-                        </p>
+                <span class="ss-flow-number">02</span>
 
-                    </div>
+                <div>
+                    <strong>Admin Verification</strong>
+                    <small>
+                        An Admin approves or rejects it.
+                    </small>
+                </div>
 
-                    <a asp-controller="Issue"
-                       asp-action="Edit"
-                       asp-route-id="@item.IssueId"
-                       class="btn btn-primary btn-sm">
-                        Correct and Resubmit
-                    </a>
-                }
+            </div>
 
-                <a asp-controller="Issue"
-                   asp-action="Details"
-                   asp-route-id="@item.IssueId"
-                   class="btn btn-outline-secondary btn-sm">
-                    View Issue
-                </a>
+            <div class="ss-flow-item">
+
+                <span class="ss-flow-number">03</span>
+
+                <div>
+                    <strong>Operational Review</strong>
+                    <small>
+                        Approved issues can enter review.
+                    </small>
+                </div>
 
             </div>
 
         </div>
-    }
+
+    </section>
+
+
+    <!-- ========================================
+         LIVE MODERATION STATISTICS
+    ========================================= -->
+
+    <section class="ss-stat-grid"
+             aria-label="Submission approval statistics">
+
+        <div class="ss-stat-card">
+
+            <div class="ss-stat-top">
+                <span class="ss-stat-icon ss-icon-slate">
+                    ▤
+                </span>
+
+                <span class="ss-stat-caption">
+                    PUBLIC REPORTS
+                </span>
+            </div>
+
+            <strong class="ss-stat-value">
+                @total
+            </strong>
+
+            <h2>Total Submissions</h2>
+
+            <p>Non-archived public civic reports</p>
+
+        </div>
+
+
+        <div class="ss-stat-card">
+
+            <div class="ss-stat-top">
+                <span class="ss-stat-icon ss-icon-amber">
+                    ◷
+                </span>
+
+                <span class="ss-stat-caption">
+                    WAITING
+                </span>
+            </div>
+
+            <strong class="ss-stat-value">
+                @pending
+            </strong>
+
+            <h2>Pending Approval</h2>
+
+            <p>Awaiting an Admin decision</p>
+
+        </div>
+
+
+        <div class="ss-stat-card">
+
+            <div class="ss-stat-top">
+                <span class="ss-stat-icon ss-icon-green">
+                    ✓
+                </span>
+
+                <span class="ss-stat-caption">
+                    VERIFIED
+                </span>
+            </div>
+
+            <strong class="ss-stat-value">
+                @approved
+            </strong>
+
+            <h2>Approved</h2>
+
+            <p>Accepted for normal civic review</p>
+
+        </div>
+
+
+        <div class="ss-stat-card">
+
+            <div class="ss-stat-top">
+                <span class="ss-stat-icon ss-icon-red">
+                    !
+                </span>
+
+                <span class="ss-stat-caption">
+                    NEEDS CORRECTION
+                </span>
+            </div>
+
+            <strong class="ss-stat-value">
+                @rejected
+            </strong>
+
+            <h2>Rejected</h2>
+
+            <p>Review the reasons and resubmit</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================
+         SUBMISSION LIST PANEL
+    ========================================= -->
+
+    <section class="ss-panel"
+             aria-labelledby="ss-list-heading">
+
+        <div class="ss-panel-heading">
+
+            <div>
+
+                <span class="ss-section-eyebrow">
+                    YOUR PUBLIC CIVIC REPORTS
+                </span>
+
+                <h2 id="ss-list-heading">
+                    Submission Tracker
+                </h2>
+
+                <p>
+                    Current approval decisions for
+                    the public issues you've submitted.
+                </p>
+
+            </div>
+
+            <span class="ss-panel-count">
+                @total submissions
+            </span>
+
+        </div>
+
+
+        @if (total == 0)
+        {
+            <div class="ss-empty-state">
+
+                <span class="ss-empty-icon">▤</span>
+
+                <h3>No public submissions yet</h3>
+
+                <p>
+                    You haven't submitted a Public Civic
+                    report, or your previous reports have
+                    been archived. Personal/Private reports
+                    are not shown on this page.
+                </p>
+
+                <a asp-controller="Issue"
+                   asp-action="Create"
+                   class="ss-button ss-button-primary">
+                    ＋ Create Your First Public Report
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <!-- FILTERS AND SEARCH -->
+
+            <div class="ss-controls">
+
+                <div class="ss-search-group">
+
+                    <label for="ssSearch">
+                        Search submissions
+                    </label>
+
+                    <div class="ss-search-field">
+
+                        <span aria-hidden="true">⌕</span>
+
+                        <input type="search"
+                               id="ssSearch"
+                               placeholder="Search issue title or ID..."
+                               autocomplete="off" />
+
+                    </div>
+
+                </div>
+
+                <div class="ss-sort-group">
+
+                    <label for="ssSort">
+                        Sort by
+                    </label>
+
+                    <select id="ssSort">
+                        <option value="newest">
+                            Newest first
+                        </option>
+
+                        <option value="oldest">
+                            Oldest first
+                        </option>
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- STATUS FILTER TABS -->
+
+            <div class="ss-filter-bar">
+
+                <div class="ss-filter-tabs"
+                     role="group"
+                     aria-label="Filter by approval status">
+
+                    <button type="button"
+                            class="ss-filter-tab is-active"
+                            data-filter="all"
+                            aria-pressed="true">
+
+                        All Submissions
+                        <span>@total</span>
+
+                    </button>
+
+                    <button type="button"
+                            class="ss-filter-tab"
+                            data-filter="@IssueModerationStatusLookup.Pending"
+                            aria-pressed="false">
+
+                        Pending
+                        <span>@pending</span>
+
+                    </button>
+
+                    <button type="button"
+                            class="ss-filter-tab"
+                            data-filter="@IssueModerationStatusLookup.Approved"
+                            aria-pressed="false">
+
+                        Approved
+                        <span>@approved</span>
+
+                    </button>
+
+                    <button type="button"
+                            class="ss-filter-tab"
+                            data-filter="@IssueModerationStatusLookup.Rejected"
+                            aria-pressed="false">
+
+                        Rejected
+                        <span>@rejected</span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="ss-results-bar">
+
+                <span id="ssResultsCount"
+                      role="status"
+                      aria-live="polite">
+                    Showing @total of @total submissions
+                </span>
+
+                <button type="button"
+                        id="ssClearFilters"
+                        class="ss-clear-button">
+                    Clear Filters
+                </button>
+
+            </div>
+
+
+            <!-- ACTUAL REPORT RECORDS -->
+
+            <div class="ss-submission-list"
+                 id="ssSubmissionList">
+
+                @foreach (var item in Model)
+                {
+                    bool isPending =
+                        item.Status ==
+                        IssueModerationStatusLookup.Pending;
+
+                    bool isApproved =
+                        item.Status ==
+                        IssueModerationStatusLookup.Approved;
+
+                    bool isRejected =
+                        item.Status ==
+                        IssueModerationStatusLookup.Rejected;
+
+                    string badgeClass = isApproved
+                        ? "ss-badge-green"
+                        : isRejected
+                            ? "ss-badge-red"
+                            : "ss-badge-amber";
+
+                    string cardClass = isRejected
+                        ? "ss-card-rejected"
+                        : isApproved
+                            ? "ss-card-approved"
+                            : "ss-card-pending";
+
+                    <article class="ss-submission-card @cardClass"
+                             data-status="@item.Status"
+                             data-search="@(item.IssueId + " " + item.Title)"
+                             data-submitted="@item.SubmittedAt.ToString("yyyy-MM-ddTHH:mm:ss.fffffff")">
+
+                        <!-- CARD TITLE -->
+
+                        <div class="ss-submission-header">
+
+                            <div class="ss-submission-main">
+
+                                <div class="ss-submission-overline">
+
+                                    <span class="ss-issue-number">
+                                        ISSUE #@item.IssueId
+                                    </span>
+
+                                    <span aria-hidden="true">
+                                        ·
+                                    </span>
+
+                                    <span>
+                                        PUBLIC CIVIC
+                                    </span>
+
+                                </div>
+
+                                <h3>
+                                    <a asp-controller="Issue"
+                                       asp-action="Details"
+                                       asp-route-id="@item.IssueId">
+                                        @item.Title
+                                    </a>
+                                </h3>
+
+                                <div class="ss-submission-date">
+
+                                    <span aria-hidden="true">
+                                        ◷
+                                    </span>
+
+                                    Originally reported
+                                    @item.SubmittedAt.ToString("dd MMM yyyy")
+                                    (UTC)
+
+                                </div>
+
+                            </div>
+
+                            <span class="ss-status-badge @badgeClass">
+
+                                <span class="ss-badge-dot"></span>
+
+                                @item.StatusName
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- CURRENT APPROVAL STATE -->
+
+                        <div class="ss-decision-content">
+
+                            @if (isPending)
+                            {
+                                <div class="ss-decision-message ss-message-pending">
+
+                                    <span class="ss-message-icon">
+                                        ◷
+                                    </span>
+
+                                    <div>
+
+                                        <strong>
+                                            Awaiting Admin verification
+                                        </strong>
+
+                                        <p>
+                                            Your submission is currently
+                                            Pending Approval. An authorized
+                                            Admin must review it before
+                                            the normal operational
+                                            workflow can begin.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+                            }
+                            else if (isApproved)
+                            {
+                                <div class="ss-decision-message ss-message-approved">
+
+                                    <span class="ss-message-icon">
+                                        ✓
+                                    </span>
+
+                                    <div>
+
+                                        <strong>
+                                            Submission approved
+                                        </strong>
+
+                                        <p>
+                                            Your report passed submission
+                                            verification and can proceed
+                                            through normal civic review.
+                                            Check Issue Details to see
+                                            its actual workflow progress.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+                            }
+                            else if (isRejected)
+                            {
+                                <div class="ss-decision-message ss-message-rejected">
+
+                                    <span class="ss-message-icon">
+                                        !
+                                    </span>
+
+                                    <div>
+
+                                        <strong>
+                                            Submission rejected
+                                        </strong>
+
+                                        <p>
+                                            Review the Admin's explanation,
+                                            correct your report, and
+                                            save your changes to request
+                                            verification again.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+
+                                <div class="ss-rejection-reason">
+
+                                    <span class="ss-reason-label">
+                                        REJECTION REASON
+                                    </span>
+
+                                    @if (!string.IsNullOrWhiteSpace(
+                                        item.RejectionReason))
+                                    {
+                                        <p>
+                                            @item.RejectionReason
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p>
+                                            A detailed reason is not
+                                            available in this record.
+                                            Review your related
+                                            notification or issue details.
+                                        </p>
+                                    }
+
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="ss-decision-message">
+
+                                    <span class="ss-message-icon">
+                                        i
+                                    </span>
+
+                                    <div>
+
+                                        <strong>
+                                            Status information
+                                        </strong>
+
+                                        <p>
+                                            This submission has an
+                                            unrecognized approval state.
+                                            Open Issue Details for
+                                            additional information.
+                                        </p>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+
+                        <!-- CARD ACTIONS -->
+
+                        <div class="ss-submission-footer">
+
+                            <div class="ss-record-note">
+
+                                @if (isPending)
+                                {
+                                    <span>
+                                        <span aria-hidden="true">●</span>
+                                        Awaiting decision
+                                    </span>
+                                }
+                                else if (isApproved)
+                                {
+                                    <span>
+                                        <span aria-hidden="true">●</span>
+                                        Verification completed
+                                    </span>
+                                }
+                                else if (isRejected)
+                                {
+                                    <span>
+                                        <span aria-hidden="true">●</span>
+                                        Correction available
+                                    </span>
+                                }
+
+                            </div>
+
+                            <div class="ss-card-actions">
+
+                                <a asp-controller="Issue"
+                                   asp-action="Details"
+                                   asp-route-id="@item.IssueId"
+                                   class="ss-button ss-button-outline ss-button-small">
+
+                                    View Issue Details ↗
+
+                                </a>
+
+                                @if (isRejected)
+                                {
+                                    <a asp-controller="Issue"
+                                       asp-action="Edit"
+                                       asp-route-id="@item.IssueId"
+                                       class="ss-button ss-button-primary ss-button-small">
+
+                                        ✎ Correct &amp; Resubmit
+
+                                    </a>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+
+            <!-- NO SEARCH/FILTER RESULTS -->
+
+            <div class="ss-empty-state ss-no-results"
+                 id="ssNoResults"
+                 hidden>
+
+                <span class="ss-empty-icon">⌕</span>
+
+                <h3>No matching submissions</h3>
+
+                <p>
+                    Try another issue title or number,
+                    or clear your filters to view
+                    all public submissions.
+                </p>
+
+                <button type="button"
+                        id="ssResetEmpty"
+                        class="ss-button ss-button-outline">
+
+                    Clear Filters
+
+                </button>
+
+            </div>
+
+        }
+
+    </section>
+
+
+    <!-- ========================================
+         ADDITIONAL GUIDANCE
+    ========================================= -->
+
+    <section class="ss-help-section">
+
+        <div class="ss-help-heading">
+
+            <span class="ss-section-eyebrow">
+                UNDERSTANDING THE PROCESS
+            </span>
+
+            <h2>What each decision means</h2>
+
+            <p>
+                Submission verification is separate
+                from the later operational workflow.
+            </p>
+
+        </div>
+
+        <div class="ss-help-grid">
+
+            <article class="ss-help-card">
+
+                <span class="ss-help-icon ss-icon-amber">
+                    ◷
+                </span>
+
+                <h3>Pending Approval</h3>
+
+                <p>
+                    Your public submission is waiting
+                    for an Admin decision. It is not
+                    yet in the normal operational
+                    review or Staff assignment process.
+                </p>
+
+            </article>
+
+
+            <article class="ss-help-card">
+
+                <span class="ss-help-icon ss-icon-green">
+                    ✓
+                </span>
+
+                <h3>Approved</h3>
+
+                <p>
+                    Your submission passed verification.
+                    It is eligible for normal review,
+                    but it may still be Reported,
+                    Under Review, or at a later
+                    workflow stage.
+                </p>
+
+            </article>
+
+
+            <article class="ss-help-card">
+
+                <span class="ss-help-icon ss-icon-red">
+                    !
+                </span>
+
+                <h3>Rejected</h3>
+
+                <p>
+                    Read the rejection explanation
+                    carefully. You can edit an eligible
+                    rejected submission and save it
+                    to restart the approval process.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- PRIVACY REMINDER -->
+
+    <div class="ss-privacy-note">
+
+        <span class="ss-privacy-icon">
+            ♧
+        </span>
+
+        <div>
+
+            <strong>
+                Looking for a Personal / Private report?
+            </strong>
+
+            <p>
+                This page shows only your Public Civic
+                submissions. Personal/Private issues
+                are owner-restricted and do not
+                require public civic submission approval.
+                Find them in My Issues.
+            </p>
+
+        </div>
+
+        <a asp-controller="Issue"
+           asp-action="Index">
+            My Issues ↗
+        </a>
+
+    </div>
 
 </div>
+
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/submission-status.css"
+          asp-append-version="true" />
+}
+
+
+@section Scripts {
+
+    <script>
+        (function () {
+            "use strict";
+
+            const list =
+                document.getElementById("ssSubmissionList");
+
+            if (!list) {
+                return;
+            }
+
+            const cards = Array.from(
+                list.querySelectorAll(".ss-submission-card")
+            );
+
+            const tabs = Array.from(
+                document.querySelectorAll(".ss-filter-tab")
+            );
+
+            const search =
+                document.getElementById("ssSearch");
+
+            const sort =
+                document.getElementById("ssSort");
+
+            const results =
+                document.getElementById("ssResultsCount");
+
+            const noResults =
+                document.getElementById("ssNoResults");
+
+            const clearButton =
+                document.getElementById("ssClearFilters");
+
+            const emptyReset =
+                document.getElementById("ssResetEmpty");
+
+            let selectedStatus = "all";
+
+            function updateCards() {
+                const searchTerm =
+                    search.value.trim().toLocaleLowerCase();
+
+                const ordered = [...cards].sort((a, b) => {
+                    const first = a.dataset.submitted;
+                    const second = b.dataset.submitted;
+
+                    return sort.value === "oldest"
+                        ? first.localeCompare(second)
+                        : second.localeCompare(first);
+                });
+
+                ordered.forEach(card => {
+                    list.appendChild(card);
+                });
+
+                let visible = 0;
+
+                cards.forEach(card => {
+                    const statusMatches =
+                        selectedStatus === "all" ||
+                        card.dataset.status === selectedStatus;
+
+                    const textMatches =
+                        searchTerm.length === 0 ||
+                        card.dataset.search
+                            .toLocaleLowerCase()
+                            .includes(searchTerm);
+
+                    const show = statusMatches && textMatches;
+
+                    card.hidden = !show;
+
+                    if (show) {
+                        visible++;
+                    }
+                });
+
+                results.textContent =
+                    `Showing ${visible} of ${cards.length} submissions`;
+
+                noResults.hidden = visible !== 0;
+            }
+
+            function setStatus(value) {
+                selectedStatus = value;
+
+                tabs.forEach(tab => {
+                    const active =
+                        tab.dataset.filter === value;
+
+                    tab.classList.toggle(
+                        "is-active",
+                        active
+                    );
+
+                    tab.setAttribute(
+                        "aria-pressed",
+                        active ? "true" : "false"
+                    );
+                });
+
+                updateCards();
+            }
+
+            function resetFilters() {
+                search.value = "";
+                sort.value = "newest";
+
+                setStatus("all");
+            }
+
+            tabs.forEach(tab => {
+                tab.addEventListener("click", function () {
+                    setStatus(tab.dataset.filter);
+                });
+            });
+
+            search.addEventListener("input", updateCards);
+            sort.addEventListener("change", updateCards);
+
+            clearButton.addEventListener(
+                "click",
+                resetFilters
+            );
+
+            emptyReset.addEventListener(
+                "click",
+                resetFilters
+            );
+
+            updateCards();
+        })();
+    </script>
+}

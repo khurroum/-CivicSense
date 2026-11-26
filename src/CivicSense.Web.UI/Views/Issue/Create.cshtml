@@ -2,131 +2,1265 @@
 @using CivicSense.Entities
 
 @{
-    ViewData["Title"] = "Report an Issue";
+    ViewData["Title"] = "Report New Issue";
 }
 
-<h2>Report a New Issue</h2>
+<div class="cr-page">
 
-<form asp-action="Create" method="post">
-    @Html.AntiForgeryToken()
+    <!-- PAGE HEADING -->
 
-    <div asp-validation-summary="All"
-         class="text-danger"></div>
+    <div class="cr-heading">
 
-    <div class="mb-3">
-        <label asp-for="Title" class="form-label"></label>
+        <div>
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="cr-back-link">
+                <span aria-hidden="true">←</span>
+                Back to Dashboard
+            </a>
 
-        <input asp-for="Title"
-               class="form-control" />
+            <div class="cr-eyebrow">
+                CIVICSENSE / RESIDENT REPORTING
+            </div>
 
-        <span asp-validation-for="Title"
-              class="text-danger"></span>
-    </div>
+            <h1>Report a New Issue</h1>
 
-    <div class="mb-3">
-        <label asp-for="Description"
-               class="form-label"></label>
-
-        <textarea asp-for="Description"
-                  class="form-control"
-                  rows="5"></textarea>
-
-        <span asp-validation-for="Description"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="CategoryId"
-               class="form-label">
-            Category
-        </label>
-
-        <select asp-for="CategoryId"
-                asp-items="ViewBag.Categories"
-                class="form-select">
-
-            <option value="">Select a category</option>
-        </select>
-
-        <span asp-validation-for="CategoryId"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="IssueType"
-               class="form-label">
-            Issue Type
-        </label>
-
-        <select asp-for="IssueType"
-                class="form-select">
-            <option value="@IssueTypeLookup.PublicCivic">
-                Public Civic Issue
-            </option>
-            <option value="@IssueTypeLookup.PersonalPrivate">
-                Personal / Private Issue
-            </option>
-        </select>
-
-        <span asp-validation-for="IssueType"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Address"
-               class="form-label"></label>
-
-        <input asp-for="Address"
-               class="form-control" />
-
-        <span asp-validation-for="Address"
-              class="text-danger"></span>
-    </div>
-
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label asp-for="Latitude"
-                   class="form-label"></label>
-
-            <input asp-for="Latitude"
-                   class="form-control"
-                   type="number"
-                   step="any" />
-
-            <span asp-validation-for="Latitude"
-                  class="text-danger"></span>
+            <p>
+                Help improve your community by reporting
+                a problem with clear details and location
+                information.
+            </p>
         </div>
 
-        <div class="col-md-6 mb-3">
-            <label asp-for="Longitude"
-                   class="form-label"></label>
-
-            <input asp-for="Longitude"
-                   class="form-control"
-                   type="number"
-                   step="any" />
-
-            <span asp-validation-for="Longitude"
-                  class="text-danger"></span>
+        <div class="cr-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"
+                 width="33"
+                 height="33"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linejoin="round">
+                <path d="M9 5h12l5 5v17H9z" />
+                <path d="M21 5v6h5" />
+                <path d="M13 16h9M13 21h7" />
+                <path d="M4 10h7M4 15h5M4 20h5" />
+            </svg>
         </div>
+
     </div>
 
-    <p class="text-muted">
-        Latitude and longitude are optional.
-        If provided, enter both coordinates.
-    </p>
 
-    <button type="submit"
-            class="btn btn-primary">
-        Submit Issue
-    </button>
+    <!-- FOUR-STEP VISUAL GUIDE -->
 
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Cancel
-    </a>
-</form>
+    <div class="cr-progress-guide"
+         aria-label="Form sections">
+
+        <div class="cr-progress-item">
+            <span class="cr-progress-number">01</span>
+            <span>Issue Details</span>
+        </div>
+
+        <span class="cr-progress-line"></span>
+
+        <div class="cr-progress-item">
+            <span class="cr-progress-number">02</span>
+            <span>Issue Type</span>
+        </div>
+
+        <span class="cr-progress-line"></span>
+
+        <div class="cr-progress-item">
+            <span class="cr-progress-number">03</span>
+            <span>Location</span>
+        </div>
+
+        <span class="cr-progress-line"></span>
+
+        <div class="cr-progress-item">
+            <span class="cr-progress-number">04</span>
+            <span>Submit</span>
+        </div>
+
+    </div>
+
+
+    <div class="cr-layout">
+
+        <!-- ==================================
+             MAIN FORM
+        =================================== -->
+
+        <div class="cr-main-column">
+
+            <form asp-controller="Issue"
+                  asp-action="Create"
+                  method="post"
+                  id="civicIssueForm"
+                  class="cr-report-form">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="cr-validation-summary text-danger"
+                     role="alert">
+                </div>
+
+
+                <!-- SECTION 01: ISSUE DETAILS -->
+
+                <section class="cr-form-section"
+                         aria-labelledby="cr-details-title">
+
+                    <div class="cr-section-heading">
+
+                        <div class="cr-section-icon">
+                            01
+                        </div>
+
+                        <div>
+                            <span class="cr-section-eyebrow">
+                                THE PROBLEM
+                            </span>
+
+                            <h2 id="cr-details-title">
+                                Issue Details
+                            </h2>
+
+                            <p>
+                                Tell us what happened and
+                                provide enough context to
+                                understand the problem.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- TITLE -->
+
+                    <div class="cr-field">
+
+                        <div class="cr-label-row">
+                            <label asp-for="Title"
+                                   class="cr-label">
+                                Issue Title
+                                <span class="cr-required">*</span>
+                            </label>
+
+                            <span class="cr-count"
+                                  id="crTitleCount">
+                                0 / 200
+                            </span>
+                        </div>
+
+                        <input asp-for="Title"
+                               class="form-control cr-input"
+                               placeholder="e.g. Broken streetlight near the main road"
+                               maxlength="200"
+                               minlength="5"
+                               autocomplete="off"
+                               aria-describedby="crTitleHelp" />
+
+                        <div class="cr-help"
+                             id="crTitleHelp">
+                            Use a short, specific title.
+                            Between 5 and 200 characters.
+                        </div>
+
+                        <span asp-validation-for="Title"
+                              class="cr-field-error">
+                        </span>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="cr-field">
+
+                        <div class="cr-label-row">
+
+                            <label asp-for="Description"
+                                   class="cr-label">
+                                Detailed Description
+                                <span class="cr-required">*</span>
+                            </label>
+
+                            <span class="cr-count"
+                                  id="crDescriptionCount">
+                                0 / 5000
+                            </span>
+
+                        </div>
+
+                        <textarea asp-for="Description"
+                                  class="form-control cr-textarea"
+                                  rows="7"
+                                  minlength="10"
+                                  maxlength="5000"
+                                  placeholder="Describe the issue, where it occurs, how long it has been happening, and how it affects people..."
+                                  aria-describedby="crDescriptionHelp"></textarea>
+
+                        <div class="cr-help"
+                             id="crDescriptionHelp">
+                            Provide at least 10 characters.
+                            Include useful observations
+                            without sharing unnecessary
+                            personal information.
+                        </div>
+
+                        <span asp-validation-for="Description"
+                              class="cr-field-error">
+                        </span>
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="cr-field">
+
+                        <label asp-for="CategoryId"
+                               class="cr-label">
+                            Issue Category
+                            <span class="cr-required">*</span>
+                        </label>
+
+                        <select asp-for="CategoryId"
+                                asp-items="ViewBag.Categories"
+                                class="form-select cr-select"
+                                aria-describedby="crCategoryHelp">
+
+                            <option value="">
+                                Select the category that fits best
+                            </option>
+
+                        </select>
+
+                        <div class="cr-help"
+                             id="crCategoryHelp">
+                            Categories are managed by
+                            CivicSense administrators.
+                        </div>
+
+                        <span asp-validation-for="CategoryId"
+                              class="cr-field-error">
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SECTION 02: ISSUE TYPE -->
+
+                <section class="cr-form-section"
+                         aria-labelledby="cr-type-title">
+
+                    <div class="cr-section-heading">
+
+                        <div class="cr-section-icon">
+                            02
+                        </div>
+
+                        <div>
+                            <span class="cr-section-eyebrow">
+                                PRIVACY &amp; VISIBILITY
+                            </span>
+
+                            <h2 id="cr-type-title">
+                                Choose Issue Type
+                            </h2>
+
+                            <p>
+                                This determines whether
+                                your report belongs to the
+                                public civic workflow or
+                                remains personal and private.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <fieldset class="cr-type-fieldset">
+
+                        <legend class="cr-label">
+                            Where does this issue belong?
+                            <span class="cr-required">*</span>
+                        </legend>
+
+                        <div class="cr-type-grid">
+
+                            <!-- PUBLIC CIVIC -->
+
+                            <div class="cr-type-option">
+
+                                <input asp-for="IssueType"
+                                       type="radio"
+                                       id="crTypePublic"
+                                       value="@IssueTypeLookup.PublicCivic"
+                                       class="cr-type-input" />
+
+                                <label for="crTypePublic"
+                                       class="cr-type-card">
+
+                                    <span class="cr-type-card-top">
+
+                                        <span class="cr-type-icon cr-type-icon-public">
+                                            <svg viewBox="0 0 24 24"
+                                                 width="25"
+                                                 height="25"
+                                                 fill="none"
+                                                 stroke="currentColor"
+                                                 stroke-width="1.7"
+                                                 stroke-linecap="round"
+                                                 stroke-linejoin="round">
+                                                <path d="M3 10l9-7 9 7" />
+                                                <path d="M5 10v10h14V10" />
+                                                <path d="M9 20v-6h6v6" />
+                                            </svg>
+                                        </span>
+
+                                        <span class="cr-radio-mark"></span>
+
+                                    </span>
+
+                                    <strong>Public Civic Issue</strong>
+
+                                    <small>
+                                        Problems affecting public
+                                        roads, streets, drainage,
+                                        infrastructure or shared
+                                        community spaces.
+                                    </small>
+
+                                    <span class="cr-type-caption">
+                                        ADMIN APPROVAL REQUIRED
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+
+                            <!-- PERSONAL / PRIVATE -->
+
+                            <div class="cr-type-option">
+
+                                <input asp-for="IssueType"
+                                       type="radio"
+                                       id="crTypePrivate"
+                                       value="@IssueTypeLookup.PersonalPrivate"
+                                       class="cr-type-input" />
+
+                                <label for="crTypePrivate"
+                                       class="cr-type-card">
+
+                                    <span class="cr-type-card-top">
+
+                                        <span class="cr-type-icon cr-type-icon-private">
+                                            <svg viewBox="0 0 24 24"
+                                                 width="25"
+                                                 height="25"
+                                                 fill="none"
+                                                 stroke="currentColor"
+                                                 stroke-width="1.7"
+                                                 stroke-linecap="round"
+                                                 stroke-linejoin="round">
+                                                <rect x="5"
+                                                      y="10"
+                                                      width="14"
+                                                      height="11"
+                                                      rx="2" />
+                                                <path d="M8 10V7a4 4 0 018 0v3" />
+                                            </svg>
+                                        </span>
+
+                                        <span class="cr-radio-mark"></span>
+
+                                    </span>
+
+                                    <strong>Personal / Private</strong>
+
+                                    <small>
+                                        Personal property,
+                                        household or private
+                                        maintenance problems
+                                        that are not public
+                                        civic issues.
+                                    </small>
+
+                                    <span class="cr-type-caption cr-private-caption">
+                                        OWNER-RESTRICTED REPORT
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </fieldset>
+
+                    <span asp-validation-for="IssueType"
+                          class="cr-field-error">
+                    </span>
+
+
+                    <!-- DYNAMIC TYPE EXPLANATION -->
+
+                    <div id="crPublicMessage"
+                         class="cr-type-message"
+                         aria-live="polite">
+
+                        <span class="cr-type-message-icon">
+                            ✓
+                        </span>
+
+                        <div>
+                            <strong>
+                                Public report approval
+                            </strong>
+
+                            <p>
+                                After submission, this
+                                issue starts as
+                                <b>Pending Approval</b>.
+                                An authorized Admin must
+                                approve it before normal
+                                issue review and assignment.
+                                It does not become publicly
+                                visible immediately.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div id="crPrivateMessage"
+                         class="cr-type-message cr-private-message"
+                         aria-live="polite">
+
+                        <span class="cr-type-message-icon">
+                            ♧
+                        </span>
+
+                        <div>
+                            <strong>
+                                Personal and private reporting
+                            </strong>
+
+                            <p>
+                                This issue remains restricted
+                                to your account under the
+                                current private issue workflow.
+                                It does not enter the public
+                                civic approval or Staff
+                                assignment queue.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SECTION 03: LOCATION -->
+
+                <section class="cr-form-section"
+                         aria-labelledby="cr-location-title">
+
+                    <div class="cr-section-heading">
+
+                        <div class="cr-section-icon">
+                            03
+                        </div>
+
+                        <div>
+                            <span class="cr-section-eyebrow">
+                                WHERE IT HAPPENED
+                            </span>
+
+                            <h2 id="cr-location-title">
+                                Location Details
+                            </h2>
+
+                            <p>
+                                A precise location helps
+                                authorized reviewers
+                                understand where the issue
+                                occurred.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- ADDRESS -->
+
+                    <div class="cr-field">
+
+                        <div class="cr-label-row">
+
+                            <label asp-for="Address"
+                                   class="cr-label">
+                                Full Address / Location Description
+                                <span class="cr-required">*</span>
+                            </label>
+
+                            <span class="cr-count"
+                                  id="crAddressCount">
+                                0 / 500
+                            </span>
+
+                        </div>
+
+                        <input asp-for="Address"
+                               class="form-control cr-input"
+                               placeholder="e.g. Sector 10, Uttara, near the main intersection, Dhaka"
+                               maxlength="500"
+                               autocomplete="street-address"
+                               aria-describedby="crAddressHelp" />
+
+                        <div class="cr-help"
+                             id="crAddressHelp">
+                            Include a road, area, landmark
+                            or other identifying location details.
+                        </div>
+
+                        <span asp-validation-for="Address"
+                              class="cr-field-error">
+                        </span>
+
+                    </div>
+
+
+                    <!-- OPTIONAL COORDINATES -->
+
+                    <details class="cr-coordinate-panel"
+                             id="crCoordinatePanel">
+
+                        <summary>
+
+                            <span class="cr-coordinate-icon">
+                                ⌖
+                            </span>
+
+                            <span class="cr-coordinate-summary">
+
+                                <strong>
+                                    GPS Coordinates
+                                </strong>
+
+                                <small>
+                                    Optional — add latitude
+                                    and longitude for more
+                                    precise location information.
+                                </small>
+
+                            </span>
+
+                            <span class="cr-coordinate-chevron">
+                                ▾
+                            </span>
+
+                        </summary>
+
+
+                        <div class="cr-coordinate-body">
+
+                            <div class="cr-coordinates-grid">
+
+                                <div class="cr-field">
+
+                                    <label asp-for="Latitude"
+                                           class="cr-label">
+                                        Latitude
+                                    </label>
+
+                                    <input asp-for="Latitude"
+                                           type="number"
+                                           step="any"
+                                           min="-90"
+                                           max="90"
+                                           class="form-control cr-input"
+                                           placeholder="e.g. 23.810300" />
+
+                                    <span asp-validation-for="Latitude"
+                                          class="cr-field-error">
+                                    </span>
+
+                                </div>
+
+
+                                <div class="cr-field">
+
+                                    <label asp-for="Longitude"
+                                           class="cr-label">
+                                        Longitude
+                                    </label>
+
+                                    <input asp-for="Longitude"
+                                           type="number"
+                                           step="any"
+                                           min="-180"
+                                           max="180"
+                                           class="form-control cr-input"
+                                           placeholder="e.g. 90.412500" />
+
+                                    <span asp-validation-for="Longitude"
+                                          class="cr-field-error">
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="cr-coordinate-tools">
+
+                                <button type="button"
+                                        class="cr-location-button"
+                                        id="crUseLocation">
+                                    <span aria-hidden="true">⌖</span>
+                                    Use My Current Coordinates
+                                </button>
+
+                                <span class="cr-coordinate-help">
+                                    Both values are required
+                                    if either one is entered.
+                                </span>
+
+                            </div>
+
+                            <div id="crLocationStatus"
+                                 class="cr-location-status"
+                                 role="status"
+                                 aria-live="polite">
+                            </div>
+
+                            <div class="cr-location-privacy">
+                                Location access is requested
+                                only when you click the
+                                location button. You can
+                                always enter coordinates manually.
+                                Your address remains required.
+                            </div>
+
+                        </div>
+
+                    </details>
+
+                </section>
+
+
+                <!-- SECTION 04: SUBMIT -->
+
+                <section class="cr-submit-section"
+                         aria-labelledby="cr-submit-title">
+
+                    <div class="cr-submit-heading">
+
+                        <span class="cr-submit-check">
+                            ✓
+                        </span>
+
+                        <div>
+
+                            <h2 id="cr-submit-title">
+                                Ready to Submit?
+                            </h2>
+
+                            <p>
+                                Review your information
+                                before sending the report.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="cr-submission-info">
+
+                        <div class="cr-submission-row">
+
+                            <span class="cr-small-check">✓</span>
+
+                            <span>
+                                Your report will be saved
+                                under your Resident account.
+                            </span>
+
+                        </div>
+
+                        <div class="cr-submission-row">
+
+                            <span class="cr-small-check">✓</span>
+
+                            <span>
+                                The issue will initially
+                                receive a workflow status
+                                of <strong>Reported</strong>.
+                            </span>
+
+                        </div>
+
+                        <div class="cr-submission-row">
+
+                            <span class="cr-small-check">✓</span>
+
+                            <span>
+                                Public Civic submissions
+                                require Admin verification
+                                before operational review.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="cr-submit-footer">
+
+                        <div class="cr-submit-note">
+
+                            <span class="cr-submit-lock">
+                                ♧
+                            </span>
+
+                            <span>
+                                Your issue will be
+                                processed according to
+                                its selected visibility
+                                and access rules.
+                            </span>
+
+                        </div>
+
+                        <div class="cr-submit-actions">
+
+                            <a asp-controller="Issue"
+                               asp-action="Index"
+                               class="cr-cancel-button">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="cr-primary-button"
+                                    id="crSubmitButton">
+                                <span aria-hidden="true">↗</span>
+                                Submit Issue
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </form>
+
+        </div>
+
+
+        <!-- ==================================
+             RIGHT-HAND SIDEBAR
+        =================================== -->
+
+        <aside class="cr-side-column"
+               aria-label="Issue reporting information">
+
+            <!-- SUBMISSION PREVIEW -->
+
+            <div class="cr-side-card cr-side-dark">
+
+                <div class="cr-side-overline">
+                    YOUR SUBMISSION
+                </div>
+
+                <h2>Reporting with purpose.</h2>
+
+                <p class="cr-dark-lead">
+                    Every useful civic report begins
+                    with clear, accurate information.
+                </p>
+
+                <div class="cr-side-divider"></div>
+
+                <div class="cr-preview-row">
+
+                    <span>Report Type</span>
+
+                    <strong id="crPreviewType">
+                        Public Civic
+                    </strong>
+
+                </div>
+
+                <div class="cr-preview-row">
+
+                    <span>Initial Priority</span>
+
+                    <strong>
+                        Medium
+                    </strong>
+
+                </div>
+
+                <div class="cr-preview-row">
+
+                    <span>Workflow Status</span>
+
+                    <strong>
+                        Reported
+                    </strong>
+
+                </div>
+
+                <div class="cr-preview-row">
+
+                    <span>Submission Approval</span>
+
+                    <strong id="crPreviewApproval">
+                        Pending Approval
+                    </strong>
+
+                </div>
+
+                <div class="cr-dark-footnote">
+                    These are initial values.
+                    Authorized reviewers and Staff
+                    manage later workflow changes.
+                </div>
+
+            </div>
+
+
+            <!-- PROCESS -->
+
+            <div class="cr-side-card">
+
+                <div class="cr-side-overline cr-green-overline">
+                    THE CIVIC WORKFLOW
+                </div>
+
+                <h2>What happens next?</h2>
+
+                <p class="cr-side-description"
+                   id="crProcessIntro">
+                    Public civic submissions follow
+                    an approval-first workflow.
+                </p>
+
+                <div class="cr-timeline">
+
+                    <div class="cr-timeline-item">
+
+                        <span class="cr-timeline-number">01</span>
+
+                        <div>
+                            <strong>Submit your report</strong>
+
+                            <p>
+                                Your issue is recorded
+                                under your account.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="cr-timeline-item">
+
+                        <span class="cr-timeline-number">02</span>
+
+                        <div>
+                            <strong>Admin verification</strong>
+
+                            <p>
+                                An authorized Admin approves
+                                or rejects a public submission.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="cr-timeline-item">
+
+                        <span class="cr-timeline-number">03</span>
+
+                        <div>
+                            <strong>Review and assignment</strong>
+
+                            <p>
+                                Approved public issues
+                                enter normal operational review.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="cr-timeline-item">
+
+                        <span class="cr-timeline-number">04</span>
+
+                        <div>
+                            <strong>Work and resolution</strong>
+
+                            <p>
+                                Assigned Staff track progress
+                                and record completion.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <a asp-controller="IssueModeration"
+                   asp-action="Mine"
+                   class="cr-side-link">
+                    Track My Submissions
+                    <span aria-hidden="true">↗</span>
+                </a>
+
+            </div>
+
+
+            <!-- TIPS -->
+
+            <div class="cr-side-card">
+
+                <div class="cr-side-overline cr-green-overline">
+                    REPORTING GUIDELINES
+                </div>
+
+                <h2>Make your report useful.</h2>
+
+                <div class="cr-tip-list">
+
+                    <div class="cr-tip-item">
+
+                        <span class="cr-tip-symbol">✓</span>
+
+                        <p>
+                            <strong>Be specific.</strong>
+                            Explain the problem and
+                            its real-world impact.
+                        </p>
+
+                    </div>
+
+                    <div class="cr-tip-item">
+
+                        <span class="cr-tip-symbol">✓</span>
+
+                        <p>
+                            <strong>Choose the right type.</strong>
+                            Public reports and private
+                            issues have different workflows.
+                        </p>
+
+                    </div>
+
+                    <div class="cr-tip-item">
+
+                        <span class="cr-tip-symbol">✓</span>
+
+                        <p>
+                            <strong>Provide a location.</strong>
+                            Include recognizable landmarks
+                            whenever possible.
+                        </p>
+
+                    </div>
+
+                    <div class="cr-tip-item">
+
+                        <span class="cr-tip-symbol">✓</span>
+
+                        <p>
+                            <strong>Protect privacy.</strong>
+                            Avoid unnecessary personal
+                            or sensitive information.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="cr-feature-note">
+
+                <strong>Coming in future updates</strong>
+
+                <p>
+                    Secure evidence uploads,
+                    interactive map selection
+                    and AI-assisted suggestions
+                    are planned improvements,
+                    not part of this submission
+                    form yet.
+                </p>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/report-issue.css"
+          asp-append-version="true" />
+}
+
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (function () {
+            "use strict";
+
+            const form =
+                document.getElementById("civicIssueForm");
+
+            if (!form) {
+                return;
+            }
+
+            // ===========================================
+            // LIVE CHARACTER COUNTERS
+            // ===========================================
+
+            function setupCounter(inputId, counterId, max) {
+                const input =
+                    document.getElementById(inputId);
+
+                const counter =
+                    document.getElementById(counterId);
+
+                if (!input || !counter) {
+                    return;
+                }
+
+                function refresh() {
+                    const count = input.value.length;
+
+                    counter.textContent =
+                        count + " / " + max;
+
+                    counter.classList.toggle(
+                        "cr-count-near-limit",
+                        count >= max * 0.9
+                    );
+                }
+
+                input.addEventListener("input", refresh);
+                refresh();
+            }
+
+            setupCounter("Title", "crTitleCount", 200);
+
+            setupCounter(
+                "Description",
+                "crDescriptionCount",
+                5000
+            );
+
+            setupCounter("Address", "crAddressCount", 500);
+
+
+            // ===========================================
+            // PUBLIC / PRIVATE TYPE EXPLANATION
+            // ===========================================
+
+            const publicRadio =
+                document.getElementById("crTypePublic");
+
+            const privateRadio =
+                document.getElementById("crTypePrivate");
+
+            const publicMessage =
+                document.getElementById("crPublicMessage");
+
+            const privateMessage =
+                document.getElementById("crPrivateMessage");
+
+            const previewType =
+                document.getElementById("crPreviewType");
+
+            const previewApproval =
+                document.getElementById("crPreviewApproval");
+
+            const processIntro =
+                document.getElementById("crProcessIntro");
+
+            function updateIssueType() {
+                const isPrivate =
+                    privateRadio && privateRadio.checked;
+
+                if (publicMessage) {
+                    publicMessage.classList.toggle(
+                        "is-visible",
+                        !isPrivate
+                    );
+                }
+
+                if (privateMessage) {
+                    privateMessage.classList.toggle(
+                        "is-visible",
+                        isPrivate
+                    );
+                }
+
+                if (previewType) {
+                    previewType.textContent = isPrivate
+                        ? "Personal / Private"
+                        : "Public Civic";
+                }
+
+                if (previewApproval) {
+                    previewApproval.textContent = isPrivate
+                        ? "Not applicable"
+                        : "Pending Approval";
+                }
+
+                if (processIntro) {
+                    processIntro.textContent = isPrivate
+                        ? "Private reports remain owner-restricted and do not enter the public civic workflow shown below."
+                        : "Public civic submissions follow an approval-first workflow.";
+                }
+            }
+
+            if (publicRadio) {
+                publicRadio.addEventListener(
+                    "change",
+                    updateIssueType
+                );
+            }
+
+            if (privateRadio) {
+                privateRadio.addEventListener(
+                    "change",
+                    updateIssueType
+                );
+            }
+
+            updateIssueType();
+
+
+            // ===========================================
+            // OPTIONAL GPS COORDINATES
+            // ===========================================
+
+            const coordinatePanel =
+                document.getElementById("crCoordinatePanel");
+
+            const latitude =
+                document.getElementById("Latitude");
+
+            const longitude =
+                document.getElementById("Longitude");
+
+            const useLocationButton =
+                document.getElementById("crUseLocation");
+
+            const locationStatus =
+                document.getElementById("crLocationStatus");
+
+            // Reopen optional coordinates when a previously
+            // submitted form is returned with validation errors.
+            if (
+                coordinatePanel &&
+                (
+                    (latitude && latitude.value.trim() !== "") ||
+                    (longitude && longitude.value.trim() !== "")
+                )
+            ) {
+                coordinatePanel.open = true;
+            }
+
+            function setLocationStatus(message, isError) {
+                if (!locationStatus) {
+                    return;
+                }
+
+                locationStatus.textContent = message;
+
+                locationStatus.classList.toggle(
+                    "cr-location-error",
+                    isError
+                );
+            }
+
+            if (useLocationButton) {
+                useLocationButton.addEventListener(
+                    "click",
+                    function () {
+                        if (!navigator.geolocation) {
+                            setLocationStatus(
+                                "Your browser does not support location access. Please enter the coordinates manually.",
+                                true
+                            );
+                            return;
+                        }
+
+                        useLocationButton.disabled = true;
+
+                        setLocationStatus(
+                            "Requesting your location permission...",
+                            false
+                        );
+
+                        navigator.geolocation.getCurrentPosition(
+                            function (position) {
+                                if (latitude) {
+                                    latitude.value =
+                                        position.coords.latitude.toFixed(6);
+                                }
+
+                                if (longitude) {
+                                    longitude.value =
+                                        position.coords.longitude.toFixed(6);
+                                }
+
+                                if (coordinatePanel) {
+                                    coordinatePanel.open = true;
+                                }
+
+                                setLocationStatus(
+                                    "Coordinates added successfully. Please confirm your address above.",
+                                    false
+                                );
+
+                                useLocationButton.disabled = false;
+                            },
+                            function () {
+                                setLocationStatus(
+                                    "Location could not be obtained. Please allow location access or enter the coordinates manually.",
+                                    true
+                                );
+
+                                useLocationButton.disabled = false;
+                            },
+                            {
+                                enableHighAccuracy: false,
+                                timeout: 15000,
+                                maximumAge: 60000
+                            }
+                        );
+                    }
+                );
+            }
+
+        })();
+    </script>
 }

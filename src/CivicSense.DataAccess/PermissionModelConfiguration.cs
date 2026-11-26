@@ -200,6 +200,18 @@ namespace CivicSense.DataAccess
                         IsActive = true
                     });
             });
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasOne<PermissionGroup>()
+                    .WithMany()
+                    .HasForeignKey(x => x.CustomRoleId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.ToTable(table =>
+                    table.HasCheckConstraint(
+                        "CK_Users_CustomRole",
+                        "[CustomRoleId] IS NULL OR [Role] IN (1, 2)"));
+            });
 
             // Configure the submission-approval entities.
             IssueModerationModelConfiguration.Configure(modelBuilder);

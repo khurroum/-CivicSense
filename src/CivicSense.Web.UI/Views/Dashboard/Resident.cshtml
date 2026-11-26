@@ -1,0 +1,1209 @@
+﻿@model CivicSense.Web.UI.Models.ResidentDashboardViewModel
+@using CivicSense.Entities
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Resident Dashboard";
+
+    string avatarLetter =
+        string.IsNullOrWhiteSpace(Model.FullName)
+            ? "R"
+            : Model.FullName.Trim()
+                .Substring(0, 1)
+                .ToUpperInvariant();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <meta name="description"
+          content="Your CivicSense AI resident reporting dashboard." />
+
+    <title>Resident Dashboard — CivicSense AI</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/css/resident-dashboard.css"
+          asp-append-version="true" />
+</head>
+
+<body class="rd-body">
+
+    <div class="rd-app">
+
+        <!-- =======================================
+         DESKTOP SIDEBAR
+    ======================================== -->
+
+        <aside class="rd-sidebar">
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="rd-brand">
+
+                <span class="rd-brand-icon">C</span>
+
+                <span>
+                    <strong>CivicSense <em>AI</em></strong>
+                    <small>COMMUNITY WORKSPACE</small>
+                </span>
+
+            </a>
+
+            <div class="rd-sidebar-body">
+
+                <div class="rd-workspace-tag">
+                    <span class="rd-workspace-dot"></span>
+                    RESIDENT WORKSPACE
+                </div>
+
+                <div class="rd-nav-group">
+
+                    <p class="rd-nav-heading">MY WORKSPACE</p>
+
+                    <a asp-controller="Dashboard"
+                       asp-action="Resident"
+                       class="rd-nav-link rd-nav-active"
+                       aria-current="page">
+                        <span class="rd-nav-icon">◫</span>
+                        Dashboard
+                    </a>
+
+                    <a asp-controller="Issue"
+                       asp-action="Create"
+                       class="rd-nav-link">
+                        <span class="rd-nav-icon">＋</span>
+                        Report New Issue
+                    </a>
+
+                    <a asp-controller="Issue"
+                       asp-action="Index"
+                       class="rd-nav-link">
+                        <span class="rd-nav-icon">▤</span>
+                        My Issues
+                        <span class="rd-nav-count">
+                            @Model.TotalReports
+                        </span>
+                    </a>
+
+                    <a asp-controller="IssueModeration"
+                       asp-action="Mine"
+                       class="rd-nav-link">
+                        <span class="rd-nav-icon">◷</span>
+                        My Submission Status
+
+                        @if (Model.PendingApproval > 0)
+                        {
+                            <span class="rd-nav-count rd-nav-pending">
+                                @Model.PendingApproval
+                            </span>
+                        }
+                    </a>
+
+                    <span class="rd-nav-link rd-nav-disabled"
+                          title="Archive listing is planned">
+                        <span class="rd-nav-icon">▣</span>
+                        My Archive
+                        <span class="rd-soon">Soon</span>
+                    </span>
+
+                </div>
+
+                <div class="rd-nav-group">
+
+                    <p class="rd-nav-heading">COMMUNITY</p>
+
+                    <a asp-controller="Category"
+                       asp-action="Index"
+                       class="rd-nav-link">
+                        <span class="rd-nav-icon">◇</span>
+                        Browse Categories
+                    </a>
+
+                    <span class="rd-nav-link rd-nav-disabled">
+                        <span class="rd-nav-icon">◎</span>
+                        Community Feed
+                        <span class="rd-soon">Soon</span>
+                    </span>
+
+                    <span class="rd-nav-link rd-nav-disabled">
+                        <span class="rd-nav-icon">⌖</span>
+                        Community Map
+                        <span class="rd-soon">Soon</span>
+                    </span>
+
+                </div>
+
+                <div class="rd-nav-group">
+
+                    <p class="rd-nav-heading">ACCOUNT</p>
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       class="rd-nav-link">
+                        <span class="rd-nav-icon">✉</span>
+                        Notifications
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="rd-nav-count rd-nav-unread">
+                                @Model.UnreadNotifications
+                            </span>
+                        }
+                    </a>
+
+                    <a asp-controller="Home"
+                       asp-action="Privacy"
+                       class="rd-nav-link">
+                        <span class="rd-nav-icon">♧</span>
+                        Privacy &amp; Safety
+                    </a>
+
+                </div>
+
+                <div class="rd-sidebar-tip">
+
+                    <span class="rd-tip-icon">✦</span>
+
+                    <strong>Every report matters.</strong>
+
+                    <p>
+                        Public civic reporting is free.
+                        Submissions must be verified before
+                        normal civic review begins.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="rd-sidebar-footer">
+
+                <div class="rd-side-profile">
+
+                    <span class="rd-avatar">
+                        @avatarLetter
+                    </span>
+
+                    <span class="rd-side-profile-text">
+                        <strong>@Model.FullName</strong>
+                        <small>Resident · ID @Model.UserId</small>
+                    </span>
+
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="rd-logout">
+                        <span aria-hidden="true">↪</span>
+                        Sign Out
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+
+        <!-- =======================================
+         MAIN CONTENT
+    ======================================== -->
+
+        <div class="rd-main">
+
+            <!-- TOP BAR -->
+
+            <header class="rd-topbar">
+
+                <div class="rd-topbar-left">
+
+                    <details class="rd-mobile-navigation">
+
+                        <summary aria-label="Open navigation">
+                            ☰
+                        </summary>
+
+                        <nav aria-label="Mobile dashboard navigation">
+
+                            <a asp-controller="Dashboard"
+                               asp-action="Resident">
+                                Dashboard
+                            </a>
+
+                            <a asp-controller="Issue"
+                               asp-action="Create">
+                                Report New Issue
+                            </a>
+
+                            <a asp-controller="Issue"
+                               asp-action="Index">
+                                My Issues
+                            </a>
+
+                            <a asp-controller="IssueModeration"
+                               asp-action="Mine">
+                                My Submission Status
+                            </a>
+
+                            <a asp-controller="Category"
+                               asp-action="Index">
+                                Browse Categories
+                            </a>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index">
+                                Notifications
+                            </a>
+
+                            <a asp-controller="Home"
+                               asp-action="Index">
+                                Landing Page
+                            </a>
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post">
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit">
+                                    Sign Out
+                                </button>
+                            </form>
+
+                        </nav>
+
+                    </details>
+
+                    <div class="rd-breadcrumb">
+                        <span>My Workspace</span>
+                        <span>/</span>
+                        <strong>Dashboard</strong>
+                    </div>
+
+                </div>
+
+                <div class="rd-topbar-actions">
+
+                    <span class="rd-role-pill">
+                        <span class="rd-role-dot"></span>
+                        Resident
+                    </span>
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       class="rd-topbar-notification"
+                       aria-label="View notifications">
+
+                        <span aria-hidden="true">✉</span>
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="rd-notification-indicator">
+                                @Model.UnreadNotifications
+                            </span>
+                        }
+                    </a>
+
+                    <span class="rd-top-avatar"
+                          title="@Model.FullName">
+                        @avatarLetter
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <main class="rd-content" id="main-content">
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="rd-alert rd-alert-success" role="status">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="rd-alert rd-alert-error" role="alert">
+                        @TempData["ErrorMessage"]
+                    </div>
+                }
+
+
+                <!-- PAGE HEADER -->
+
+                <div class="rd-page-heading">
+
+                    <div>
+
+                        <div class="rd-page-eyebrow">
+                            YOUR COMMUNITY WORKSPACE
+                        </div>
+
+                        <h1>Resident Dashboard</h1>
+
+                        <p>
+                            Track your submissions, approval decisions,
+                            and the progress of your civic reports.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="Issue"
+                       asp-action="Create"
+                       class="rd-button rd-button-primary">
+                        <span aria-hidden="true">＋</span>
+                        Report New Issue
+                    </a>
+
+                </div>
+
+
+                <!-- FEATURED HERO -->
+
+                <section class="rd-hero">
+
+                    <div class="rd-hero-copy">
+
+                        <span class="rd-hero-label">
+                            CIVICSENSE COMMUNITY PORTAL
+                        </span>
+
+                        <h2>
+                            Welcome back,
+                            <span>@Model.FullName.</span>
+                        </h2>
+
+                        <p>
+                            Your voice makes a difference.
+                            Every public civic report begins
+                            with Admin verification before
+                            moving into review and action.
+                        </p>
+
+                        <div class="rd-hero-actions">
+
+                            <a asp-controller="Issue"
+                               asp-action="Create"
+                               class="rd-button rd-button-white">
+                                Submit a Report
+                                <span aria-hidden="true">↗</span>
+                            </a>
+
+                            <a asp-controller="IssueModeration"
+                               asp-action="Mine"
+                               class="rd-hero-text-link">
+                                Track Submissions
+                                <span aria-hidden="true">→</span>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                    <div class="rd-hero-status">
+
+                        <span class="rd-mini-title">
+                            HOW YOUR ISSUE MOVES
+                        </span>
+
+                        <div class="rd-hero-stage">
+
+                            <span class="rd-stage-number">01</span>
+
+                            <div>
+                                <strong>Submission Approval</strong>
+                                <small>Pending → Approved</small>
+                            </div>
+
+                            <span class="rd-stage-check">✓</span>
+
+                        </div>
+
+                        <div class="rd-hero-stage">
+
+                            <span class="rd-stage-number">02</span>
+
+                            <div>
+                                <strong>Operational Workflow</strong>
+                                <small>Review → Assignment → Resolution</small>
+                            </div>
+
+                            <span class="rd-stage-arrow">↗</span>
+
+                        </div>
+
+                        <p class="rd-hero-status-note">
+                            These are different stages.
+                            Approval does not mean the issue
+                            has already been resolved.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- SIX LIVE STATISTICS -->
+
+                <section class="rd-stat-section"
+                         aria-label="Your issue statistics">
+
+                    <div class="rd-stat-grid">
+
+                        <div class="rd-stat-card">
+                            <div class="rd-stat-top">
+
+                                <span class="rd-stat-icon rd-stat-slate">
+                                    ▤
+                                </span>
+
+                                <span class="rd-stat-trend">ALL</span>
+
+                            </div>
+
+                            <div class="rd-stat-value">
+                                @Model.TotalReports
+                            </div>
+
+                            <h3>Total Reports</h3>
+
+                            <p>
+                                @Model.PublicReports public ·
+                                @Model.PrivateReports private
+                            </p>
+                        </div>
+
+                        <div class="rd-stat-card">
+
+                            <div class="rd-stat-top">
+
+                                <span class="rd-stat-icon rd-stat-amber">
+                                    ◷
+                                </span>
+
+                                <span class="rd-stat-trend">MODERATION</span>
+
+                            </div>
+
+                            <div class="rd-stat-value">
+                                @Model.PendingApproval
+                            </div>
+
+                            <h3>Pending Approval</h3>
+
+                            <p>Waiting for Admin verification</p>
+
+                        </div>
+
+                        <div class="rd-stat-card">
+
+                            <div class="rd-stat-top">
+
+                                <span class="rd-stat-icon rd-stat-blue">
+                                    ◇
+                                </span>
+
+                                <span class="rd-stat-trend">REVIEW</span>
+
+                            </div>
+
+                            <div class="rd-stat-value">
+                                @Model.UnderReview
+                            </div>
+
+                            <h3>Under Review</h3>
+
+                            <p>Approved and being assessed</p>
+
+                        </div>
+
+                        <div class="rd-stat-card">
+
+                            <div class="rd-stat-top">
+
+                                <span class="rd-stat-icon rd-stat-indigo">
+                                    ↗
+                                </span>
+
+                                <span class="rd-stat-trend">FIELD WORK</span>
+
+                            </div>
+
+                            <div class="rd-stat-value">
+                                @Model.ActiveWork
+                            </div>
+
+                            <h3>Active Work</h3>
+
+                            <p>Assigned or in progress</p>
+
+                        </div>
+
+                        <div class="rd-stat-card">
+
+                            <div class="rd-stat-top">
+
+                                <span class="rd-stat-icon rd-stat-green">
+                                    ✓
+                                </span>
+
+                                <span class="rd-stat-trend">COMPLETED</span>
+
+                            </div>
+
+                            <div class="rd-stat-value">
+                                @Model.Resolved
+                            </div>
+
+                            <h3>Resolved</h3>
+
+                            <p>Reports marked resolved</p>
+
+                        </div>
+
+                        <div class="rd-stat-card">
+
+                            <div class="rd-stat-top">
+
+                                <span class="rd-stat-icon rd-stat-red">
+                                    ×
+                                </span>
+
+                                <span class="rd-stat-trend">ACTION NEEDED</span>
+
+                            </div>
+
+                            <div class="rd-stat-value">
+                                @Model.Rejected
+                            </div>
+
+                            <h3>Rejected</h3>
+
+                            <p>Submission or review rejection</p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- RECENT ISSUES / RIGHT PANEL -->
+
+                <div class="rd-dashboard-grid">
+
+                    <section class="rd-panel rd-reports-panel">
+
+                        <div class="rd-panel-heading">
+
+                            <div>
+                                <span class="rd-section-kicker">
+                                    YOUR ACTIVITY
+                                </span>
+
+                                <h2>Recent Reports</h2>
+
+                                <p>
+                                    Approval and workflow status
+                                    are tracked separately.
+                                </p>
+                            </div>
+
+                            <a asp-controller="Issue"
+                               asp-action="Index"
+                               class="rd-inline-link">
+                                View All
+                                <span aria-hidden="true">↗</span>
+                            </a>
+
+                        </div>
+
+                        @if (Model.RecentReports.Count == 0)
+                        {
+                            <div class="rd-empty">
+
+                                <div class="rd-empty-icon">▤</div>
+
+                                <h3>No reports yet</h3>
+
+                                <p>
+                                    Your submitted issues will
+                                    appear here after you report
+                                    your first civic concern.
+                                </p>
+
+                                <a asp-controller="Issue"
+                                   asp-action="Create"
+                                   class="rd-button rd-button-primary">
+                                    Create Your First Report
+                                </a>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="rd-table-wrap">
+
+                                <table class="rd-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th>ISSUE</th>
+                                            <th>TYPE</th>
+                                            <th>SUBMISSION</th>
+                                            <th>WORKFLOW</th>
+                                            <th class="rd-action-col">
+                                                ACTION
+                                            </th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach (var report in Model.RecentReports)
+                                        {
+                                            <tr>
+
+                                                <td>
+
+                                                    <div class="rd-report-title">
+                                                        @report.Title
+                                                    </div>
+
+                                                    <div class="rd-report-meta">
+                                                        #@report.Id ·
+                                                        @report.CategoryName
+                                                    </div>
+
+                                                    <div class="rd-report-date">
+                                                        @report.CreatedAt.ToString("dd MMM yyyy")
+                                                        UTC
+                                                    </div>
+
+                                                </td>
+
+                                                <td>
+
+                                                    @if (report.IsPublic)
+                                                    {
+                                                        <span class="rd-type-public">
+                                                            Public Civic
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="rd-type-private">
+                                                            Private
+                                                        </span>
+                                                    }
+
+                                                </td>
+
+                                                <td>
+
+                                                    <span class="rd-badge @report.ModerationBadgeClass">
+                                                        <span class="rd-badge-dot"></span>
+                                                        @report.ModerationLabel
+                                                    </span>
+
+                                                </td>
+
+                                                <td>
+
+                                                    <span class="rd-badge @report.WorkflowBadgeClass">
+                                                        <span class="rd-badge-dot"></span>
+                                                        @report.WorkflowLabel
+                                                    </span>
+
+                                                </td>
+
+                                                <td class="rd-action-col">
+
+                                                    <a asp-controller="Issue"
+                                                       asp-action="Details"
+                                                       asp-route-id="@report.Id"
+                                                       class="rd-table-link">
+                                                        View
+                                                        <span aria-hidden="true">↗</span>
+                                                    </a>
+
+                                                    @if (report.CanResubmit)
+                                                    {
+                                                        <a asp-controller="Issue"
+                                                           asp-action="Edit"
+                                                           asp-route-id="@report.Id"
+                                                           class="rd-table-resubmit">
+                                                            Correct &amp; Resubmit
+                                                        </a>
+                                                    }
+
+                                                </td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <!-- APPROVAL UPDATES -->
+
+                    <section class="rd-panel rd-approval-panel">
+
+                        <div class="rd-panel-heading">
+
+                            <div>
+                                <span class="rd-section-kicker">
+                                    MODERATION TRACKER
+                                </span>
+
+                                <h2>Submission Updates</h2>
+
+                                <p>Latest Admin approval decisions.</p>
+                            </div>
+
+                        </div>
+
+                        @if (Model.ApprovalUpdates.Count == 0)
+                        {
+                            <div class="rd-empty rd-empty-small">
+
+                                <div class="rd-empty-icon">◷</div>
+
+                                <h3>No public submissions</h3>
+
+                                <p>
+                                    Moderation updates for your
+                                    public reports will appear here.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="rd-update-list">
+
+                                @foreach (var update in Model.ApprovalUpdates)
+                                {
+                                    string badgeClass =
+                                        update.Status == IssueModerationStatusLookup.Approved
+                                            ? "rd-badge-green"
+                                            : update.Status == IssueModerationStatusLookup.Rejected
+                                                ? "rd-badge-red"
+                                                : "rd-badge-amber";
+
+                                    <article class="rd-update-item">
+
+                                        <div class="rd-update-header">
+
+                                            <a asp-controller="Issue"
+                                               asp-action="Details"
+                                               asp-route-id="@update.IssueId"
+                                               class="rd-update-title">
+                                                @update.Title
+                                            </a>
+
+                                            <span class="rd-badge @badgeClass">
+                                                @update.StatusName
+                                            </span>
+
+                                        </div>
+
+                                        <p class="rd-update-date">
+                                            Issue #@update.IssueId ·
+                                            @update.SubmittedAt.ToString("dd MMM yyyy")
+                                            UTC
+                                        </p>
+
+                                        @if (update.Status ==
+                                            IssueModerationStatusLookup.Rejected)
+                                        {
+                                            <div class="rd-rejection-reason">
+
+                                                <strong>Reason for rejection</strong>
+
+                                                <p>@update.RejectionReason</p>
+
+                                            </div>
+
+                                            <a asp-controller="Issue"
+                                               asp-action="Edit"
+                                               asp-route-id="@update.IssueId"
+                                               class="rd-update-action">
+                                                Correct &amp; Resubmit →
+                                            </a>
+                                        }
+                                        else if (update.Status ==
+                                            IssueModerationStatusLookup.Pending)
+                                        {
+                                            <p class="rd-update-description">
+                                                Your report is waiting for
+                                                Admin verification.
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <p class="rd-update-description">
+                                                Your submission is approved
+                                                for normal operational review.
+                                            </p>
+                                        }
+
+                                    </article>
+                                }
+
+                            </div>
+                        }
+
+                        <a asp-controller="IssueModeration"
+                           asp-action="Mine"
+                           class="rd-panel-bottom-link">
+                            View All Submission Statuses
+                            <span aria-hidden="true">→</span>
+                        </a>
+
+                    </section>
+
+                </div>
+
+
+                <!-- QUICK ACTIONS -->
+
+                <section class="rd-quick-section">
+
+                    <div class="rd-section-heading">
+
+                        <div>
+                            <span class="rd-section-kicker">
+                                SIMPLE NEXT STEPS
+                            </span>
+
+                            <h2>Quick Actions</h2>
+                        </div>
+
+                        <p>
+                            Everything you need to report,
+                            manage and follow your issues.
+                        </p>
+
+                    </div>
+
+                    <div class="rd-quick-grid">
+
+                        <a asp-controller="Issue"
+                           asp-action="Create"
+                           class="rd-quick-card">
+
+                            <span class="rd-quick-icon rd-quick-green">
+                                ＋
+                            </span>
+
+                            <strong>Report New Issue</strong>
+
+                            <p>
+                                Submit a public civic or
+                                personal/private problem.
+                            </p>
+
+                            <span class="rd-quick-arrow">↗</span>
+
+                        </a>
+
+                        <a asp-controller="Issue"
+                           asp-action="Index"
+                           class="rd-quick-card">
+
+                            <span class="rd-quick-icon rd-quick-blue">
+                                ▤
+                            </span>
+
+                            <strong>My Issues</strong>
+
+                            <p>
+                                View all your active reports,
+                                their status and details.
+                            </p>
+
+                            <span class="rd-quick-arrow">↗</span>
+
+                        </a>
+
+                        <a asp-controller="IssueModeration"
+                           asp-action="Mine"
+                           class="rd-quick-card">
+
+                            <span class="rd-quick-icon rd-quick-amber">
+                                ◷
+                            </span>
+
+                            <strong>Submission Status</strong>
+
+                            <p>
+                                Check approval decisions,
+                                rejection reasons and resubmit.
+                            </p>
+
+                            <span class="rd-quick-arrow">↗</span>
+
+                        </a>
+
+                        <a asp-controller="Notification"
+                           asp-action="Index"
+                           class="rd-quick-card">
+
+                            <span class="rd-quick-icon rd-quick-purple">
+                                ✉
+                            </span>
+
+                            <strong>Notifications</strong>
+
+                            <p>
+                                Read your latest progress
+                                and moderation updates.
+                            </p>
+
+                            <span class="rd-quick-arrow">↗</span>
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ACTIVITY + STATUS GUIDE -->
+
+                <div class="rd-bottom-grid">
+
+                    <section class="rd-panel rd-activity-panel">
+
+                        <div class="rd-panel-heading">
+
+                            <div>
+                                <span class="rd-section-kicker">
+                                    UPDATES &amp; ALERTS
+                                </span>
+
+                                <h2>Recent Activity</h2>
+
+                                <p>
+                                    Your latest personal notifications.
+                                </p>
+                            </div>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index"
+                               class="rd-inline-link">
+                                View All ↗
+                            </a>
+
+                        </div>
+
+                        @if (Model.RecentNotifications.Count == 0)
+                        {
+                            <div class="rd-empty rd-empty-small">
+
+                                <div class="rd-empty-icon">✉</div>
+
+                                <h3>No activity yet</h3>
+
+                                <p>
+                                    You'll see notifications here
+                                    when your issues are updated.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="rd-activity-list">
+
+                                @foreach (var item in Model.RecentNotifications)
+                                {
+                                    <div class="rd-activity-item">
+
+                                        <span class="rd-activity-marker
+                                            @(!item.IsRead ? "rd-activity-new" : "")">
+                                        </span>
+
+                                        <div class="rd-activity-content">
+
+                                            <div class="rd-activity-title">
+                                                @item.Title
+
+                                                @if (!item.IsRead)
+                                                {
+                                                    <span class="rd-new-label">
+                                                        NEW
+                                                    </span>
+                                                }
+                                            </div>
+
+                                            <p>@item.Message</p>
+
+                                            <time datetime="@item.CreatedAt.ToString("O")">
+                                                @item.CreatedAt.ToString("dd MMM yyyy · HH:mm")
+                                                UTC
+                                            </time>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <section class="rd-panel rd-guide-panel">
+
+                        <div class="rd-panel-heading">
+
+                            <div>
+
+                                <span class="rd-section-kicker">
+                                    IMPORTANT TO KNOW
+                                </span>
+
+                                <h2>Status &amp; Privacy Guide</h2>
+
+                                <p>Understand what each step means.</p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="rd-guide-item">
+
+                            <span class="rd-guide-symbol rd-guide-amber">
+                                ◷
+                            </span>
+
+                            <div>
+
+                                <h3>Pending Approval</h3>
+
+                                <p>
+                                    Your public issue is being
+                                    checked by an authorized Admin.
+                                    It hasn't entered normal review yet.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="rd-guide-item">
+
+                            <span class="rd-guide-symbol rd-guide-green">
+                                ✓
+                            </span>
+
+                            <div>
+
+                                <h3>Approved</h3>
+
+                                <p>
+                                    The submission may now enter
+                                    the operational review queue.
+                                    Approval doesn't mean resolution.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="rd-guide-item">
+
+                            <span class="rd-guide-symbol rd-guide-blue">
+                                ↗
+                            </span>
+
+                            <div>
+
+                                <h3>Assigned / In Progress</h3>
+
+                                <p>
+                                    Staff can begin working after
+                                    Admin review and assignment.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="rd-guide-item">
+
+                            <span class="rd-guide-symbol rd-guide-gray">
+                                ♧
+                            </span>
+
+                            <div>
+
+                                <h3>Private Reports</h3>
+
+                                <p>
+                                    Personal/private issues do not
+                                    enter the public civic approval
+                                    or community publication flow.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <footer class="rd-footer">
+
+                    <span>
+                        © @DateTime.UtcNow.Year CivicSense AI
+                    </span>
+
+                    <span>
+                        Better communities, together.
+                    </span>
+
+                </footer>
+
+            </main>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
