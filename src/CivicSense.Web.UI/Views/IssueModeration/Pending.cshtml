@@ -1,183 +1,734 @@
 ﻿@model List<CivicSense.Facade.DTOs.IssueModerationQueueItemDto>
+@using System.Linq
 
 @{
     ViewData["Title"] = "Submission Approval Queue";
+
+    var oldest = Model.Count > 0
+        ? Model.Min(x => x.SubmittedAt)
+        : (DateTime?)null;
 }
 
-<div class="container py-4">
+<div class="mx-auto w-full max-w-7xl space-y-6 pb-10 font-sans text-slate-800">
 
-    <div class="d-flex justify-content-between
-        align-items-start flex-wrap gap-3 mb-4">
+    <!-- ===================================
+         PAGE HEADER
+    ==================================== -->
 
-        <div>
-            <h2 class="fw-bold">Submission Approval Queue</h2>
+    <header class="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
 
-            <p class="text-muted">
-                Verify submissions before they enter the
-                normal civic issue review workflow.
+        <div class="max-w-3xl">
+
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-slate-500 no-underline transition hover:text-blue-700">
+
+                <span aria-hidden="true">←</span>
+                Back to Dashboard
+
+            </a>
+
+            <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-700">
+                Admin Workspace / Submission Verification
             </p>
+
+            <h1 class="mb-2 text-3xl font-extrabold tracking-tight text-slate-900">
+                Submission Approval Queue
+            </h1>
+
+            <p class="max-w-2xl text-sm leading-7 text-slate-500">
+                Verify pending Public Civic submissions
+                before they enter the normal operational
+                review process. Every decision is recorded
+                by the existing moderation service.
+            </p>
+
         </div>
 
-        <a asp-controller="IssueWorkflow"
-           asp-action="AdminQueue"
-           class="btn btn-outline-primary">
-            Normal Review Queue
-        </a>
 
-    </div>
+        <!-- HEADER ACTIONS -->
 
+        <div class="flex flex-wrap gap-3">
+
+            <a asp-controller="AdminDashboard"
+               asp-action="Index"
+               class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 no-underline transition hover:bg-slate-50">
+
+                Admin Dashboard
+
+            </a>
+
+            <a asp-controller="IssueWorkflow"
+               asp-action="AdminQueue"
+               class="inline-flex items-center justify-center rounded-xl bg-[#2459d3] px-4 py-2.5 text-xs font-bold text-white no-underline transition hover:bg-[#1d49b3]">
+
+                Normal Review Queue
+
+                <span class="ml-2" aria-hidden="true">↗</span>
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- ===================================
+         SUCCESS AND ERROR MESSAGES
+    ==================================== -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success">
+        <div role="status"
+             class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+
+            <span class="mr-2" aria-hidden="true">✓</span>
+
             @TempData["SuccessMessage"]
+
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger">
+        <div role="alert"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
+
+            <span class="mr-2" aria-hidden="true">!</span>
+
             @TempData["ErrorMessage"]
+
         </div>
     }
 
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
-        <div class="card-body">
 
-            <span class="badge bg-warning text-dark">
-                @Model.Count pending approval
-            </span>
+    <!-- ===================================
+         REAL STATISTICS
+    ==================================== -->
 
-            <p class="text-muted mt-2 mb-0">
-                Only approved submissions can enter
-                the normal review and assignment process.
+    <section aria-label="Approval queue summary"
+             class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+
+        <!-- PENDING COUNT -->
+
+        <div class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
+
+            <p class="mb-3 text-[10px] font-extrabold uppercase tracking-widest text-amber-700">
+                Awaiting Verification
+            </p>
+
+            <p class="mb-1 text-4xl font-extrabold tabular-nums text-slate-900">
+                @Model.Count
+            </p>
+
+            <p class="mb-0 text-xs text-slate-500">
+                Public Civic submissions pending approval
             </p>
 
         </div>
-    </div>
 
-    @if (Model.Count == 0)
-    {
-        <div class="alert alert-info">
-            No submissions are currently awaiting approval.
+
+        <!-- OLDEST SUBMISSION -->
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+            <p class="mb-3 text-[10px] font-extrabold uppercase tracking-widest text-blue-700">
+                Oldest Pending Report
+            </p>
+
+            @if (oldest.HasValue)
+            {
+                <p class="mb-1 text-xl font-extrabold text-slate-900">
+                    @oldest.Value.ToString("dd MMM yyyy")
+                </p>
+
+                <p class="mb-0 text-xs text-slate-500">
+                    Submission date (UTC)
+                </p>
+            }
+            else
+            {
+                <p class="mb-1 text-xl font-extrabold text-slate-900">
+                    No Pending Reports
+                </p>
+
+                <p class="mb-0 text-xs text-slate-500">
+                    The queue is currently empty
+                </p>
+            }
+
         </div>
-    }
 
-    @foreach (var item in Model)
-    {
-        <div class="card border-0 shadow-sm rounded-4 mb-4">
 
-            <div class="card-body p-4">
+        <!-- WORKFLOW REMINDER -->
 
-                <div class="d-flex justify-content-between
-                    align-items-start flex-wrap gap-2">
+        <div class="rounded-2xl border border-blue-100 bg-[#eff5ff] p-5 sm:col-span-2 xl:col-span-1">
 
-                    <div>
-                        <h4 class="fw-semibold">
-                            @item.Title
-                        </h4>
+            <p class="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-blue-700">
+                Two Separate Workflows
+            </p>
 
-                        <p class="text-muted">
-                            Issue #@item.IssueId
-                            &middot;
-                            @item.CategoryName
-                        </p>
-                    </div>
+            <p class="mb-0 text-sm leading-6 text-slate-700">
 
-                    <span class="badge bg-warning text-dark">
-                        Pending Approval
-                    </span>
+                <strong>Submission approval</strong>
+                verifies a report.
+
+                <strong>Operational review</strong>
+                handles assignment and resolution afterward.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ===================================
+         MAIN APPROVAL QUEUE
+    ==================================== -->
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+        <!-- PANEL HEADER -->
+
+        <div class="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
+
+            <div>
+
+                <p class="mb-1 text-[10px] font-extrabold uppercase tracking-widest text-blue-700">
+                    Pending Public Submissions
+                </p>
+
+                <h2 class="mb-1 text-lg font-extrabold text-slate-900">
+                    Review Incoming Reports
+                </h2>
+
+                <p class="mb-0 text-xs text-slate-500">
+                    Approve eligible reports or provide
+                    a clear reason for rejection.
+                </p>
+
+            </div>
+
+            <span class="self-start rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 sm:self-center">
+                @Model.Count pending
+            </span>
+
+        </div>
+
+
+        <!-- EMPTY QUEUE -->
+        @if (Model.Count == 0)
+        {
+            <div class="px-6 py-16 text-center">
+
+                <div class="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-emerald-50 text-3xl text-emerald-600"
+                     aria-hidden="true">
+                    ✓
+                </div>
+
+                <h3 class="mb-2 text-lg font-extrabold text-slate-900">
+                    The Approval Queue Is Clear
+                </h3>
+
+                <p class="mx-auto mb-5 max-w-md text-sm leading-6 text-slate-500">
+
+                    There are currently no Public Civic reports
+                    waiting for verification.
+
+                </p>
+
+                <a asp-controller="IssueWorkflow"
+                   asp-action="AdminQueue"
+                   class="text-sm font-bold text-blue-700 no-underline hover:underline">
+
+                    Go to Normal Review Queue ↗
+
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <!-- ===================================
+                 SEARCH AND SORT
+            ==================================== -->
+
+            <div class="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+
+                <div class="w-full sm:max-w-lg">
+
+                    <label for="approvalSearch"
+                           class="mb-1.5 block text-xs font-bold text-slate-600">
+
+                        Search Pending Reports
+
+                    </label>
+
+                    <input id="approvalSearch"
+                           type="search"
+                           autocomplete="off"
+                           placeholder="Search title, ID, category, reporter or address"
+                           class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
 
                 </div>
 
-                <hr />
 
-                <p>
-                    <strong>Reporter:</strong>
-                    @item.ReporterName
-                </p>
+                <div class="w-full sm:w-48">
 
-                <p>
-                    <strong>Address:</strong>
-                    @item.Address
-                </p>
+                    <label for="approvalSort"
+                           class="mb-1.5 block text-xs font-bold text-slate-600">
 
-                <p>
-                    <strong>Submitted:</strong>
-                    @item.SubmittedAt.ToLocalTime()
-                </p>
+                        Sort by Submission
 
-                <h6>Description</h6>
+                    </label>
 
-                <p style="white-space: pre-wrap;">
-                    @item.Description
-                </p>
+                    <select id="approvalSort"
+                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
-                <hr />
+                        <option value="oldest">
+                            Oldest First
+                        </option>
 
-                <div class="row g-3">
+                        <option value="newest">
+                            Newest First
+                        </option>
 
-                    <div class="col-lg-4">
-
-                        <form asp-action="Approve"
-                              asp-route-id="@item.IssueId"
-                              method="post">
-
-                            @Html.AntiForgeryToken()
-
-                            <input type="hidden"
-                                   name="rowVersion"
-                                   value="@item.RowVersion" />
-
-                            <button type="submit"
-                                    class="btn btn-success w-100">
-                                Approve Submission
-                            </button>
-
-                        </form>
-
-                    </div>
-
-                    <div class="col-lg-8">
-
-                        <form asp-action="Reject"
-                              asp-route-id="@item.IssueId"
-                              method="post">
-
-                            @Html.AntiForgeryToken()
-
-                            <input type="hidden"
-                                   name="rowVersion"
-                                   value="@item.RowVersion" />
-
-                            <label class="form-label fw-semibold"
-                                   for="reason-@item.IssueId">
-
-                                Rejection reason
-
-                            </label>
-
-                            <textarea id="reason-@item.IssueId"
-                                      name="reason"
-                                      class="form-control mb-2"
-                                      rows="3"
-                                      maxlength="1000"
-                                      required
-                                      placeholder="Explain what must be corrected."></textarea>
-
-                            <button type="submit"
-                                    class="btn btn-outline-danger">
-                                Reject Submission
-                            </button>
-
-                        </form>
-
-                    </div>
+                    </select>
 
                 </div>
 
             </div>
 
-        </div>
-    }
+
+            <!-- SEARCH RESULT COUNT -->
+
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+
+                <p id="approvalResults"
+                   role="status"
+                   aria-live="polite"
+                   class="mb-0 text-xs font-medium text-slate-500">
+
+                    Showing @Model.Count of @Model.Count submissions
+
+                </p>
+
+                <button type="button"
+                        id="approvalReset"
+                        class="cursor-pointer bg-transparent text-xs font-bold text-blue-700 hover:underline">
+
+                    Clear Filters
+
+                </button>
+
+            </div>
+
+
+            <!-- ===================================
+                 ACTUAL PENDING SUBMISSIONS
+            ==================================== -->
+
+            <div id="approvalList"
+                 class="space-y-4 bg-slate-50/50 px-4 pb-6 sm:px-6">
+
+                @foreach (var item in Model)
+                {
+                    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                             data-search="@($"{item.IssueId} {item.Title} {item.CategoryName} {item.ReporterName} {item.Address}")"
+                             data-submitted="@item.SubmittedAt.ToString("O")">
+
+
+                        <!-- ISSUE HEADING -->
+
+                        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+
+                            <div class="min-w-0 flex-1">
+
+                                <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[0.13em] text-blue-700">
+
+                                    Issue #@item.IssueId
+
+                                    <span class="mx-1 text-slate-300">
+                                        ·
+                                    </span>
+
+                                    @item.CategoryName
+
+                                </p>
+
+                                <h3 class="mb-2 text-base font-extrabold leading-snug text-slate-900 sm:text-lg">
+                                    @item.Title
+                                </h3>
+
+                                <p class="mb-0 text-xs text-slate-500">
+
+                                    Submitted
+                                    @item.SubmittedAt.ToString("dd MMM yyyy, HH:mm")
+                                    UTC
+
+                                </p>
+
+                            </div>
+
+
+                            <span class="self-start whitespace-nowrap rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+
+                                ● Pending Approval
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- REPORTER AND ADDRESS -->
+
+                        <div class="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-2">
+
+                            <div>
+
+                                <span class="block text-slate-500">
+                                    Reported By
+                                </span>
+
+                                <strong class="mt-1 block text-slate-800">
+                                    @item.ReporterName
+                                </strong>
+
+                            </div>
+
+
+                            <div>
+
+                                <span class="block text-slate-500">
+                                    Location
+                                </span>
+
+                                <strong class="mt-1 block break-words text-slate-800">
+                                    @item.Address
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- ISSUE DESCRIPTION -->
+
+                        <div class="mt-5">
+
+                            <p class="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
+
+                                Report Description
+
+                            </p>
+
+                            <p class="mb-0 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
+
+                                @item.Description
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- ===================================
+                             APPROVE / REJECT CONTROLS
+                        ==================================== -->
+
+                        <div class="mt-6 grid gap-4 border-t border-slate-100 pt-5 lg:grid-cols-2">
+
+
+                            <!-- APPROVE FORM -->
+
+                            <form asp-controller="IssueModeration"
+                                  asp-action="Approve"
+                                  asp-route-id="@item.IssueId"
+                                  method="post"
+                                  class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4"
+                                  onsubmit="return confirm('Approve this public submission and send it to the operational review queue?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <!-- Required concurrency token -->
+
+                                <input type="hidden"
+                                       name="rowVersion"
+                                       value="@item.RowVersion" />
+
+
+                                <p class="mb-3 text-xs leading-6 text-emerald-900">
+
+                                    Approve if the report is appropriate
+                                    and contains sufficient information
+                                    for normal civic review.
+
+                                </p>
+
+
+                                <button type="submit"
+                                        class="w-full cursor-pointer rounded-xl bg-emerald-700 px-4 py-3 text-xs font-extrabold text-white transition hover:bg-emerald-800 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700">
+
+                                    ✓ Approve Submission
+
+                                </button>
+
+                            </form>
+
+
+
+                            <!-- REJECT FORM -->
+
+                            <form asp-controller="IssueModeration"
+                                  asp-action="Reject"
+                                  asp-route-id="@item.IssueId"
+                                  method="post"
+                                  class="rounded-xl border border-red-100 bg-red-50/50 p-4"
+                                  onsubmit="return confirm('Reject this submission and notify the Resident?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <!-- Required concurrency token -->
+
+                                <input type="hidden"
+                                       name="rowVersion"
+                                       value="@item.RowVersion" />
+
+
+                                <label for="reason-@item.IssueId"
+                                       class="mb-2 block text-xs font-extrabold text-red-900">
+
+                                    Reason for Rejection
+
+                                    <span class="text-red-600">
+                                        *
+                                    </span>
+
+                                </label>
+
+
+                                <textarea id="reason-@item.IssueId"
+                                          name="reason"
+                                          rows="3"
+                                          minlength="1"
+                                          maxlength="1000"
+                                          required
+                                          placeholder="Explain what the Resident needs to correct..."
+                                          class="w-full resize-y rounded-xl border border-red-200 bg-white p-3 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"></textarea>
+
+
+                                <p class="mb-3 mt-2 text-[11px] leading-5 text-red-700">
+
+                                    The rejection reason is required
+                                    and cannot exceed 1,000 characters.
+
+                                </p>
+
+
+                                <button type="submit"
+                                        class="w-full cursor-pointer rounded-xl border border-red-300 bg-white px-4 py-3 text-xs font-extrabold text-red-700 transition hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700">
+
+                                    Reject and Notify Resident
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+
+            <!-- NO SEARCH MATCHES -->
+
+            <div id="approvalNoMatches"
+                 class="hidden px-6 py-12 text-center">
+
+                <h3 class="mb-2 text-base font-bold text-slate-800">
+
+                    No Matching Pending Reports
+
+                </h3>
+
+                <p class="mb-0 text-sm text-slate-500">
+
+                    Try another search or clear the filters.
+
+                </p>
+
+            </div>
+
+        }
+
+    </section>
+
+
+    <!-- ===================================
+         SECURITY INFORMATION
+    ==================================== -->
+
+    <section class="rounded-2xl border border-blue-100 bg-[#eff5ff] p-5 sm:p-6">
+
+        <h2 class="mb-2 text-sm font-extrabold text-blue-900">
+
+            How Approval Decisions Are Protected
+
+        </h2>
+
+        <p class="mb-0 text-xs leading-6 text-blue-900/80">
+
+            Only an active Admin with the
+            <strong>Issues.Moderate</strong> permission
+            can access and process this queue.
+
+            Every decision requires a valid antiforgery token
+            and the correct row version.
+
+            The moderation service records the decision
+            and notifies the Resident.
+
+            If a submission changes before a decision is saved,
+            the Admin must review its latest version.
+
+        </p>
+
+    </section>
 
 </div>
+
+
+<!-- ===================================
+     SEARCH AND SORT JAVASCRIPT
+==================================== -->
+@section Scripts {
+
+    <script>
+        (() => {
+            "use strict";
+
+            const list =
+                document.getElementById("approvalList");
+
+            if (!list) {
+                return;
+            }
+
+            const cards = Array.from(
+                list.querySelectorAll(
+                    "article[data-submitted]"
+                )
+            );
+
+            const search =
+                document.getElementById("approvalSearch");
+
+            const sort =
+                document.getElementById("approvalSort");
+
+            const results =
+                document.getElementById("approvalResults");
+
+            const noMatches =
+                document.getElementById("approvalNoMatches");
+
+            const reset =
+                document.getElementById("approvalReset");
+
+
+            // Update visible submissions.
+            function updateQueue() {
+
+                const query =
+                    search.value.trim().toLowerCase();
+
+
+                // Sort by original submission date.
+                const ordered = [...cards].sort((a, b) => {
+
+                    const difference =
+                        Date.parse(a.dataset.submitted) -
+                        Date.parse(b.dataset.submitted);
+
+                    return sort.value === "oldest"
+                        ? difference
+                        : -difference;
+
+                });
+
+
+                ordered.forEach(card => {
+                    list.appendChild(card);
+                });
+
+
+                // Search the real returned records.
+                let visible = 0;
+
+                cards.forEach(card => {
+
+                    const searchableText =
+                        (card.dataset.search || "")
+                            .toLowerCase();
+
+                    const matches =
+                        !query ||
+                        searchableText.includes(query);
+
+                    card.classList.toggle(
+                        "hidden",
+                        !matches
+                    );
+
+                    if (matches) {
+                        visible++;
+                    }
+
+                });
+
+
+                // Update results text.
+                results.textContent =
+                    `Showing ${visible} of ${cards.length} submissions`;
+
+
+                // Display the empty search state.
+                noMatches.classList.toggle(
+                    "hidden",
+                    visible !== 0
+                );
+            }
+
+
+            // Recalculate while typing.
+            search.addEventListener(
+                "input",
+                updateQueue
+            );
+
+
+            // Recalculate when sorting changes.
+            sort.addEventListener(
+                "change",
+                updateQueue
+            );
+
+
+            // Reset filters.
+            reset.addEventListener("click", () => {
+
+                search.value = "";
+                sort.value = "oldest";
+
+                updateQueue();
+
+            });
+
+
+            // Initial render.
+            updateQueue();
+
+        })();
+    </script>
+}

@@ -1,0 +1,21 @@
+﻿
+/*
+ * CivicSense AI — Tailwind CSS v4
+ *
+ * Shared Tailwind utilities for Razor views.
+ *
+ * Preflight is temporarily disabled to avoid
+ * changing existing Bootstrap and custom-CSS pages.
+ *
+ * Tailwind utilities are generated automatically
+ * from class names used in Views and JavaScript.
+ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source "../Views";
+@source "../wwwroot/js";

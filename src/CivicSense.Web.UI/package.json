@@ -1,0 +1,14 @@
+{
+  "name": "civicsense-web-ui-styles",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "css:build": "tailwindcss -i ./Styles/tailwind.css -o ./wwwroot/css/civicsense-tailwind.css",
+    "css:watch": "tailwindcss -i ./Styles/tailwind.css -o ./wwwroot/css/civicsense-tailwind.css --watch",
+    "css:prod": "tailwindcss -i ./Styles/tailwind.css -o ./wwwroot/css/civicsense-tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.1.10",
+    "@tailwindcss/cli": "^4.1.10"
+  }
+}
