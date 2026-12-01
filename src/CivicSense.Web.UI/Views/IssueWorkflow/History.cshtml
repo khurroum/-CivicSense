@@ -1,39 +1,78 @@
 ﻿@model List<CivicSense.Facade.DTOs.WorkflowHistoryDto>
+
 @{
     ViewData["Title"] = "Issue Workflow History";
     int issueId = (int)ViewBag.IssueId;
 }
-<h2>Workflow History — Issue #@issueId</h2>
-<p><a asp-controller="Issue" asp-action="Details" asp-route-id="@issueId" class="btn btn-outline-primary">View Issue Details</a></p>
-@if (Model.Count == 0)
-{
-    <div class="alert alert-info">No workflow history has been recorded.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped">
-            <thead><tr><th>Previous Status</th><th>New Status</th><th>Changed By</th><th>Note</th><th>Date</th></tr></thead>
-            <tbody>
-                @foreach (var history in Model)
-                {
-                    <tr>
-                        <td>@history.OldStatusName</td>
-                        <td><span class="badge bg-primary">@history.NewStatusName</span></td>
-                        <td>@history.ChangedByName</td>
-                        <td>@(history.Note ?? "No note")</td>
-                        <td>@history.ChangedAt.ToString("dd MMM yyyy HH:mm") UTC</td>
+
+<div class="w-full min-w-0 text-[#212529]">
+
+    <h1 class="mb-4 text-2xl font-semibold">
+        Workflow History — Issue #@issueId
+    </h1>
+
+    <a asp-controller="Issue" asp-action="Details"
+       asp-route-id="@issueId"
+       class="mb-4 inline-flex rounded-md border border-[#0d6efd] px-4 py-2 text-sm font-semibold text-[#0d6efd]! no-underline! hover:bg-[#eff6ff]">
+        View Issue Details
+    </a>
+
+    @if (Model.Count == 0)
+    {
+        <div role="status" class="rounded-md border border-[#b6d4fe] bg-[#cff4fc] p-4 text-sm text-[#055160]">
+            No workflow history has been recorded.
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[750px] border-collapse text-left text-sm">
+                <thead class="bg-[#f8f9fa]">
+                    <tr class="[&_th]:border [&_th]:border-[#dee2e6] [&_th]:px-3 [&_th]:py-3">
+                        <th>Previous Status</th>
+                        <th>New Status</th>
+                        <th>Changed By</th>
+                        <th>Note</th>
+                        <th>Date</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var history in Model)
+                    {
+                        <tr class="odd:bg-white even:bg-[#f2f2f2] [&_td]:border [&_td]:border-[#dee2e6] [&_td]:px-3 [&_td]:py-3 [&_td]:align-top">
+                            <td>@history.OldStatusName</td>
+                            <td>
+                                <span class="rounded bg-[#0d6efd] px-2 py-1 text-xs font-semibold text-white">
+                                    @history.NewStatusName
+                                </span>
+                            </td>
+                            <td>@history.ChangedByName</td>
+                            <td class="whitespace-pre-wrap break-words">@(history.Note ?? "No note")</td>
+                            <td class="whitespace-nowrap">
+                                @history.ChangedAt.ToString("dd MMM yyyy HH:mm") UTC
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="mt-4">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="AdminQueue"
+               class="inline-flex rounded-md bg-[#6c757d] px-4 py-2 text-sm font-semibold text-white! no-underline! hover:bg-[#5c636a]">
+                Back to Admin Queue
+            </a>
+        }
+        else if (User.IsInRole("Staff"))
+        {
+            <a asp-action="MyAssignments"
+               class="inline-flex rounded-md bg-[#6c757d] px-4 py-2 text-sm font-semibold text-white! no-underline! hover:bg-[#5c636a]">
+                Back to My Assignments
+            </a>
+        }
     </div>
-}
-@if (User.IsInRole("Admin"))
-{
-    <a asp-action="AdminQueue" class="btn btn-secondary">Back to Admin Queue</a>
-}
-else if (User.IsInRole("Staff"))
-{
-    <a asp-action="MyAssignments" class="btn btn-secondary">Back to My Assignments</a>
-}
+
+</div>

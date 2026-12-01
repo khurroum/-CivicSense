@@ -1,25 +1,30 @@
 ﻿
 @using System.Security.Claims
 @using CivicSense.Entities
+
 @inject CivicSense.Facade.Interface.IPermissionService PermissionService
 
 @{
-    string pageTitle = ViewData["Title"]?.ToString()
-        ?? "CivicSense AI";
+    string pageTitle =
+        ViewData["Title"]?.ToString() ?? "CivicSense AI";
 
     string controller =
-        ViewContext.RouteData.Values["controller"]?.ToString()
-        ?? "";
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
 
     string action =
-        ViewContext.RouteData.Values["action"]?.ToString()
-        ?? "";
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 
-    bool signedIn = User.Identity?.IsAuthenticated == true;
+    bool signedIn =
+        User.Identity?.IsAuthenticated == true;
 
-    bool isResident = signedIn && User.IsInRole("Resident");
-    bool isAdmin = signedIn && User.IsInRole("Admin");
-    bool isStaff = signedIn && User.IsInRole("Staff");
+    bool isResident =
+        signedIn && User.IsInRole("Resident");
+
+    bool isAdmin =
+        signedIn && User.IsInRole("Admin");
+
+    bool isStaff =
+        signedIn && User.IsInRole("Staff");
 
     string roleName = isAdmin
         ? "Admin"
@@ -29,18 +34,41 @@
                 ? "Resident"
                 : "User";
 
-    string roleClass = isAdmin
-        ? "csw-role-admin"
-        : isStaff
-            ? "csw-role-staff"
-            : "csw-role-resident";
-
     string displayName =
         User.Identity?.Name ?? "CivicSense User";
 
-    string initial = string.IsNullOrWhiteSpace(displayName)
-        ? "C"
-        : displayName.Trim()[0].ToString().ToUpperInvariant();
+    string initial =
+        string.IsNullOrWhiteSpace(displayName)
+            ? "C"
+            : displayName.Trim()[0]
+                .ToString().ToUpperInvariant();
+
+    // Original role-specific colors, now Tailwind.
+    string roleTheme = isAdmin
+        ? "[--csw-accent:#2459d3] [--csw-accent-soft:#edf3ff] [--csw-accent-text:#234fb7]"
+        : isStaff
+            ? "[--csw-accent:#0369a1] [--csw-accent-soft:#e9f6ff] [--csw-accent-text:#075985]"
+            : "[--csw-accent:#047857] [--csw-accent-soft:#eaf8f0] [--csw-accent-text:#08684d]";
+
+    string brandAIColor = isResident
+        ? "text-[#86efac]"
+        : isStaff
+            ? "text-[#7dd3fc]"
+            : "text-[#a1c6ff]";
+
+    string liveDot = isResident
+        ? "bg-[#34d399] shadow-[0_0_0_4px_rgba(52,211,153,.1)]"
+        : isStaff
+            ? "bg-[#38bdf8] shadow-[0_0_0_4px_rgba(56,189,248,.12)]"
+            : "bg-[#60a5fa] shadow-[0_0_0_4px_rgba(96,165,250,.12)]";
+
+    string navActive = isResident
+        ? "border-white/[.11] bg-[rgba(52,211,153,.16)] text-white!"
+        : "border-white/[.11] bg-[rgba(110,170,225,.15)] text-white!";
+
+    string activeIcon = isResident
+        ? "text-[#86efac]"
+        : "text-[#a8d7ff]";
 
     bool canModerate = false;
     bool canManageAccess = false;
@@ -56,22 +84,46 @@
         {
             canModerate =
                 await PermissionService.HasPermissionAsync(
-                    actorId, PermissionCodes.ModerateIssues);
+                    actorId,
+                    PermissionCodes.ModerateIssues);
 
             canManageAccess =
                 await PermissionService.HasPermissionAsync(
-                    actorId, PermissionCodes.ManageAccess);
+                    actorId,
+                    PermissionCodes.ManageAccess);
         }
 
         canManageCategories =
             await PermissionService.HasPermissionAsync(
-                actorId, PermissionCodes.ManageCategories);
+                actorId,
+                PermissionCodes.ManageCategories);
     }
+
+    // Shared Tailwind utility groups.
+    string navHeading =
+        "mx-[13px] mb-[10px] block text-[9px] font-extrabold tracking-[1.5px] text-[#71869e]";
+
+    string navLink =
+        "my-[3px] flex min-h-[43px] items-center gap-[11px] rounded-[9px] border px-3 py-[10px] text-xs font-semibold no-underline! transition-colors duration-200 hover:bg-[#23364e] hover:text-white!";
+
+    string navNormal =
+        "border-transparent text-[#b8c8d9]!";
+
+    string navSymbol =
+        "grid w-[22px] min-w-[22px] place-items-center text-lg leading-none text-[#96aac3]";
+
+    string mobileLink =
+        "block w-full cursor-pointer rounded-lg border-0 bg-transparent px-3 py-[11px] text-left font-[inherit] text-xs font-semibold text-[#30465f]! no-underline! hover:bg-[var(--csw-accent-soft)]";
+
+    string mobileNav =
+        "absolute top-[calc(100%+11px)] left-0 z-[90] flex w-[min(300px,85vw)] flex-col rounded-xl border border-[#e1e8f2] bg-white p-[10px] shadow-[0_18px_45px_rgba(20,35,58,.16)]";
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth motion-reduce:scroll-auto">
+
 <head>
+
     <meta charset="utf-8" />
 
     <meta name="viewport"
@@ -89,67 +141,78 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet" />
 
+    <!-- The only application CSS framework. -->
     <link rel="stylesheet"
-          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <link rel="stylesheet"
-          href="~/css/site.css"
+          href="~/css/civicsense-tailwind.css"
           asp-append-version="true" />
-
-    <link rel="stylesheet"
-          href="~/CivicSense.Web.UI.styles.css"
-          asp-append-version="true" />
-
-    <link rel="stylesheet"
-          href="~/css/workspace-shell.css"
-          asp-append-version="true" />
-
-          
-<link rel="stylesheet"
-      href="~/css/civicsense-tailwind.css"
-      asp-append-version="true" />
-
 
     @await RenderSectionAsync("Styles", required: false)
+
 </head>
 
-<body class="csw-body @roleClass">
+<body class="@roleTheme m-0 min-h-screen bg-[#f4f7fb] font-['Inter',Arial,sans-serif] text-[14px] leading-[1.65] text-[#18283f] antialiased">
 
-<div class="csw-app">
+<div class="flex min-h-screen w-full">
+
+    <!-- ========================================
+         AUTHENTICATED WORKSPACE SIDEBAR
+    ========================================= -->
 
     @if (signedIn)
     {
-        <!-- ========================================
-             SHARED AUTHENTICATED SIDEBAR
-        ========================================= -->
+        <aside aria-label="@roleName navigation"
+               class="sticky top-0 flex h-screen w-[260px] min-w-[260px] flex-col overflow-y-auto bg-[#101c2e] text-[#dce6f3] [scrollbar-width:thin] [scrollbar-color:#425570_transparent] max-[1150px]:w-[235px] max-[1150px]:min-w-[235px] max-[900px]:hidden">
 
-        <aside class="csw-sidebar">
+            <!-- BRAND -->
 
             <a asp-controller="Home"
                asp-action="Index"
-               class="csw-brand">
+               class="flex min-h-[83px] items-center gap-[11px] border-b border-white/[.08] px-[22px] py-[21px] no-underline!">
 
-                <span class="csw-brand-symbol">C</span>
+                <span class="grid size-[43px] shrink-0 place-items-center rounded-xl bg-[var(--csw-accent)] text-2xl leading-none font-extrabold text-white">
 
-                <span class="csw-brand-copy">
-                    <strong>CivicSense <em>AI</em></strong>
-                    <small>@roleName.ToUpperInvariant() WORKSPACE</small>
+                    C
+
+                </span>
+
+                <span class="min-w-0">
+
+                    <strong class="block text-[17px] leading-[1.25] font-extrabold tracking-[-.65px] text-white">
+
+                        CivicSense
+                        <em class="@brandAIColor not-italic">AI</em>
+
+                    </strong>
+
+                    <small class="mt-[5px] block text-[8px] font-extrabold tracking-[1.3px] text-[#94a9c0]">
+
+                        @roleName.ToUpperInvariant() WORKSPACE
+
+                    </small>
+
                 </span>
 
             </a>
 
-            <div class="csw-sidebar-scroll">
 
-                <div class="csw-workspace-label">
-                    <span class="csw-live-dot"></span>
+            <!-- MAIN SIDEBAR NAVIGATION -->
+
+            <div class="flex-1 px-[13px] py-[23px]">
+
+                <div class="mx-3 mb-6 flex items-center gap-[9px] text-[10px] font-extrabold tracking-[1px] text-[#9cacc0]">
+
+                    <span class="@liveDot size-2 rounded-full"></span>
+
                     @roleName.ToUpperInvariant() PORTAL
+
                 </div>
 
-                <!-- DASHBOARD -->
 
-                <div class="csw-nav-group">
+                <!-- OVERVIEW -->
 
-                    <span class="csw-nav-heading">
+                <div class="mb-[27px]">
+
+                    <span class="@navHeading">
                         OVERVIEW
                     </span>
 
@@ -157,9 +220,10 @@
                     {
                         <a asp-controller="Dashboard"
                            asp-action="Resident"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">▦</span>
+                            <span class="@navSymbol">▦</span>
+
                             Dashboard
 
                         </a>
@@ -168,9 +232,10 @@
                     {
                         <a asp-controller="AdminDashboard"
                            asp-action="Index"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">▦</span>
+                            <span class="@navSymbol">▦</span>
+
                             Dashboard
 
                         </a>
@@ -179,9 +244,10 @@
                     {
                         <a asp-controller="StaffDashboard"
                            asp-action="Index"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">▦</span>
+                            <span class="@navSymbol">▦</span>
+
                             Dashboard
 
                         </a>
@@ -190,9 +256,10 @@
                     {
                         <a asp-controller="Dashboard"
                            asp-action="Index"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">▦</span>
+                            <span class="@navSymbol">▦</span>
+
                             Dashboard
 
                         </a>
@@ -205,35 +272,44 @@
 
                 @if (isResident)
                 {
-                    <div class="csw-nav-group">
+                    <div class="mb-[27px]">
 
-                        <span class="csw-nav-heading">
+                        <span class="@navHeading">
                             MY REPORTS
                         </span>
 
                         <a asp-controller="Issue"
                            asp-action="Create"
-                           class="csw-nav-link @(controller == "Issue" && action == "Create" ? "is-active" : "")">
+                           class="@navLink @(controller == "Issue" && action == "Create" ? navActive : navNormal)">
 
-                            <span class="csw-nav-symbol">＋</span>
+                            <span class="@navSymbol @(controller == "Issue" && action == "Create" ? activeIcon : "")">
+                                ＋
+                            </span>
+
                             Report New Issue
 
                         </a>
 
                         <a asp-controller="Issue"
                            asp-action="Index"
-                           class="csw-nav-link @(controller == "Issue" && action != "Create" ? "is-active" : "")">
+                           class="@navLink @(controller == "Issue" && action != "Create" ? navActive : navNormal)">
 
-                            <span class="csw-nav-symbol">▤</span>
+                            <span class="@navSymbol @(controller == "Issue" && action != "Create" ? activeIcon : "")">
+                                ▤
+                            </span>
+
                             My Issues
 
                         </a>
 
                         <a asp-controller="IssueModeration"
                            asp-action="Mine"
-                           class="csw-nav-link @(controller == "IssueModeration" ? "is-active" : "")">
+                           class="@navLink @(controller == "IssueModeration" ? navActive : navNormal)">
 
-                            <span class="csw-nav-symbol">◷</span>
+                            <span class="@navSymbol @(controller == "IssueModeration" ? activeIcon : "")">
+                                ◷
+                            </span>
+
                             Submission Status
 
                         </a>
@@ -242,13 +318,13 @@
                 }
 
 
-                <!-- ADMIN CIVIC OPERATIONS -->
+                <!-- ADMIN NAVIGATION -->
 
                 @if (isAdmin)
                 {
-                    <div class="csw-nav-group">
+                    <div class="mb-[27px]">
 
-                        <span class="csw-nav-heading">
+                        <span class="@navHeading">
                             CIVIC OPERATIONS
                         </span>
 
@@ -256,9 +332,12 @@
                         {
                             <a asp-controller="IssueModeration"
                                asp-action="Pending"
-                               class="csw-nav-link @(controller == "IssueModeration" ? "is-active" : "")">
+                               class="@navLink @(controller == "IssueModeration" ? navActive : navNormal)">
 
-                                <span class="csw-nav-symbol">◇</span>
+                                <span class="@navSymbol @(controller == "IssueModeration" ? activeIcon : "")">
+                                    ◇
+                                </span>
+
                                 Submission Approval
 
                             </a>
@@ -266,9 +345,12 @@
 
                         <a asp-controller="IssueWorkflow"
                            asp-action="AdminQueue"
-                           class="csw-nav-link @(controller == "IssueWorkflow" ? "is-active" : "")">
+                           class="@navLink @(controller == "IssueWorkflow" ? navActive : navNormal)">
 
-                            <span class="csw-nav-symbol">▤</span>
+                            <span class="@navSymbol @(controller == "IssueWorkflow" ? activeIcon : "")">
+                                ▤
+                            </span>
+
                             Normal Review Queue
 
                         </a>
@@ -277,21 +359,24 @@
                 }
 
 
-                <!-- STAFF WORKFLOW -->
+                <!-- STAFF NAVIGATION -->
 
                 @if (isStaff)
                 {
-                    <div class="csw-nav-group">
+                    <div class="mb-[27px]">
 
-                        <span class="csw-nav-heading">
+                        <span class="@navHeading">
                             FIELD OPERATIONS
                         </span>
 
                         <a asp-controller="IssueWorkflow"
                            asp-action="MyAssignments"
-                           class="csw-nav-link @(controller == "IssueWorkflow" ? "is-active" : "")">
+                           class="@navLink @(controller == "IssueWorkflow" ? navActive : navNormal)">
 
-                            <span class="csw-nav-symbol">▤</span>
+                            <span class="@navSymbol @(controller == "IssueWorkflow" ? activeIcon : "")">
+                                ▤
+                            </span>
+
                             My Assignments
 
                         </a>
@@ -299,9 +384,10 @@
                         <a asp-controller="StaffDashboard"
                            asp-action="Index"
                            asp-fragment="staff-activity"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">◷</span>
+                            <span class="@navSymbol">◷</span>
+
                             Work Activity
 
                         </a>
@@ -310,19 +396,21 @@
                 }
 
 
-                <!-- CATEGORIES -->
+                <!-- COMMUNITY NAVIGATION -->
 
-                <div class="csw-nav-group">
+                <div class="mb-[27px]">
 
-                    <span class="csw-nav-heading">
+                    <span class="@navHeading">
                         COMMUNITY
                     </span>
 
                     <a asp-controller="Category"
                        asp-action="Index"
-                       class="csw-nav-link @(controller == "Category" ? "is-active" : "")">
+                       class="@navLink @(controller == "Category" ? navActive : navNormal)">
 
-                        <span class="csw-nav-symbol">▥</span>
+                        <span class="@navSymbol @(controller == "Category" ? activeIcon : "")">
+                            ▥
+                        </span>
 
                         @(canManageCategories
                             ? "Manage Categories"
@@ -333,39 +421,42 @@
                 </div>
 
 
-                <!-- ADMIN ACCESS MANAGEMENT -->
+                <!-- ACCESS ADMINISTRATION -->
 
                 @if (isAdmin && canManageAccess)
                 {
-                    <div class="csw-nav-group">
+                    <div class="mb-[27px]">
 
-                        <span class="csw-nav-heading">
+                        <span class="@navHeading">
                             ACCESS CONTROL
                         </span>
 
                         <a asp-controller="AccessAdmin"
                            asp-action="Users"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">♙</span>
+                            <span class="@navSymbol">♙</span>
+
                             Manage Users
 
                         </a>
 
                         <a asp-controller="AccessAdmin"
                            asp-action="Roles"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">✧</span>
+                            <span class="@navSymbol">✧</span>
+
                             Manage Roles
 
                         </a>
 
                         <a asp-controller="AccessAdmin"
                            asp-action="Groups"
-                           class="csw-nav-link">
+                           class="@navLink @navNormal">
 
-                            <span class="csw-nav-symbol">▧</span>
+                            <span class="@navSymbol">▧</span>
+
                             Permission Groups
 
                         </a>
@@ -374,37 +465,42 @@
                 }
 
 
-                <!-- COMMON ACCOUNT NAVIGATION -->
+                <!-- ACCOUNT NAVIGATION -->
 
-                <div class="csw-nav-group">
+                <div class="mb-[27px]">
 
-                    <span class="csw-nav-heading">
+                    <span class="@navHeading">
                         ACCOUNT
                     </span>
 
                     <a asp-controller="Notification"
                        asp-action="Index"
-                       class="csw-nav-link @(controller == "Notification" ? "is-active" : "")">
+                       class="@navLink @(controller == "Notification" ? navActive : navNormal)">
 
-                        <span class="csw-nav-symbol">✉</span>
+                        <span class="@navSymbol @(controller == "Notification" ? activeIcon : "")">
+                            ✉
+                        </span>
+
                         Notifications
 
                     </a>
 
                     <a asp-controller="Home"
                        asp-action="Privacy"
-                       class="csw-nav-link">
+                       class="@navLink @navNormal">
 
-                        <span class="csw-nav-symbol">♧</span>
+                        <span class="@navSymbol">♧</span>
+
                         Privacy &amp; Safety
 
                     </a>
 
                     <a asp-controller="Home"
                        asp-action="Index"
-                       class="csw-nav-link">
+                       class="@navLink @navNormal">
 
-                        <span class="csw-nav-symbol">⌂</span>
+                        <span class="@navSymbol">⌂</span>
+
                         Public Landing Page
 
                     </a>
@@ -412,39 +508,61 @@
                 </div>
 
 
-                <!-- INFORMATION PANEL -->
+                <!-- ORIGINAL SIDEBAR INFORMATION PANEL -->
 
-                <div class="csw-sidebar-note">
+                <div class="mx-[5px] mt-[30px] rounded-xl border border-[rgba(141,179,224,.18)] bg-[linear-gradient(145deg,#203750,#16293e)] p-[17px]">
 
-                    <span class="csw-note-icon">✦</span>
+                    <span class="mb-[11px] grid size-[30px] place-items-center rounded-[9px] bg-[#355a81] text-lg text-[#c4e2fc]">
+
+                        ✦
+
+                    </span>
 
                     @if (isResident)
                     {
-                        <strong>Your voice matters.</strong>
+                        <strong class="block text-[11px] text-[#f1f7ff]">
 
-                        <p>
+                            Your voice matters.
+
+                        </strong>
+
+                        <p class="mt-[7px] mb-0 text-[10px] leading-[1.8] text-[#a8bcd1]">
+
                             Track your civic reports
                             from Admin approval through
                             operational resolution.
+
                         </p>
                     }
                     else if (isAdmin)
                     {
-                        <strong>Verified civic action.</strong>
+                        <strong class="block text-[11px] text-[#f1f7ff]">
 
-                        <p>
+                            Verified civic action.
+
+                        </strong>
+
+                        <p class="mt-[7px] mb-0 text-[10px] leading-[1.8] text-[#a8bcd1]">
+
                             Public submission approval
                             and operational review are
                             separate, accountable processes.
+
                         </p>
                     }
                     else
                     {
-                        <strong>Field work first.</strong>
+                        <strong class="block text-[11px] text-[#f1f7ff]">
 
-                        <p>
+                            Field work first.
+
+                        </strong>
+
+                        <p class="mt-[7px] mb-0 text-[10px] leading-[1.8] text-[#a8bcd1]">
+
                             Work only on your assigned,
                             approved civic issues.
+
                         </p>
                     }
 
@@ -455,23 +573,34 @@
 
             <!-- SIDEBAR ACCOUNT FOOTER -->
 
-            <div class="csw-sidebar-footer">
+            <div class="border-t border-white/[.08] px-[18px] pt-[17px] pb-5">
 
-                <div class="csw-sidebar-profile">
+                <div class="flex min-w-0 items-center gap-[10px]">
 
-                    <span class="csw-avatar">
+                    <span class="grid size-[37px] shrink-0 place-items-center rounded-full bg-[var(--csw-accent)] text-[13px] font-extrabold text-white">
+
                         @initial
+
                     </span>
 
-                    <span class="csw-profile-copy">
+                    <span class="min-w-0">
 
-                        <strong>@displayName</strong>
+                        <strong class="block truncate text-[11px] text-[#f0f6ff]">
 
-                        <small>@roleName</small>
+                            @displayName
+
+                        </strong>
+
+                        <small class="block text-[10px] text-[#94a9c2]">
+
+                            @roleName
+
+                        </small>
 
                     </span>
 
                 </div>
+
 
                 <form asp-controller="Account"
                       asp-action="Logout"
@@ -480,9 +609,10 @@
                     @Html.AntiForgeryToken()
 
                     <button type="submit"
-                            class="csw-logout">
+                            class="mt-[15px] flex min-h-[38px] w-full cursor-pointer items-center gap-[10px] rounded-lg border border-[#3d5069] bg-transparent px-3 py-[9px] text-left font-[inherit] text-[11px] text-[#c6d3e3] hover:bg-[#2a3c54] hover:text-white">
 
                         <span aria-hidden="true">↪</span>
+
                         Sign Out
 
                     </button>
@@ -499,118 +629,177 @@
          MAIN WORKSPACE
     ========================================= -->
 
-    <div class="csw-workspace">
+    <div class="flex min-w-0 flex-1 flex-col">
 
-        <header class="csw-topbar">
+        <!-- TOPBAR -->
+
+        <header class="sticky top-0 z-40 flex min-h-[72px] items-center justify-between gap-[18px] border-b border-[#e3eaf2] bg-white/[.96] px-[31px] py-3 backdrop-blur-[14px] max-[1150px]:px-[25px] max-[620px]:min-h-[65px] max-[620px]:px-[15px] max-[620px]:py-[10px]">
 
             @if (signedIn)
             {
-                <div class="csw-topbar-left">
+                <div class="flex min-w-0 items-center">
 
-                    <!-- MOBILE NAVIGATION -->
+                    <!-- MOBILE MENU -->
 
-                    <details class="csw-mobile-menu">
+                    <details class="relative mr-[14px] hidden max-[900px]:block">
 
-                        <summary aria-label="Open navigation">
+                        <summary aria-label="Open navigation"
+                                 class="grid size-[39px] cursor-pointer list-none place-items-center rounded-[10px] border border-[#e1e9f2] bg-white text-lg text-[#30485f] [&::-webkit-details-marker]:hidden">
+
                             ☰
+
                         </summary>
 
-                        <nav aria-label="Mobile navigation">
+
+                        <nav aria-label="Mobile navigation"
+                             class="@mobileNav">
 
                             @if (isResident)
                             {
                                 <a asp-controller="Dashboard"
-                                   asp-action="Resident">
+                                   asp-action="Resident"
+                                   class="@mobileLink">
+
                                     Dashboard
+
                                 </a>
 
                                 <a asp-controller="Issue"
-                                   asp-action="Create">
+                                   asp-action="Create"
+                                   class="@mobileLink">
+
                                     Report New Issue
+
                                 </a>
 
                                 <a asp-controller="Issue"
-                                   asp-action="Index">
+                                   asp-action="Index"
+                                   class="@mobileLink">
+
                                     My Issues
+
                                 </a>
 
                                 <a asp-controller="IssueModeration"
-                                   asp-action="Mine">
+                                   asp-action="Mine"
+                                   class="@mobileLink">
+
                                     Submission Status
+
                                 </a>
                             }
                             else if (isAdmin)
                             {
                                 <a asp-controller="AdminDashboard"
-                                   asp-action="Index">
+                                   asp-action="Index"
+                                   class="@mobileLink">
+
                                     Dashboard
+
                                 </a>
 
                                 @if (canModerate)
                                 {
                                     <a asp-controller="IssueModeration"
-                                       asp-action="Pending">
+                                       asp-action="Pending"
+                                       class="@mobileLink">
+
                                         Submission Approval
+
                                     </a>
                                 }
 
                                 <a asp-controller="IssueWorkflow"
-                                   asp-action="AdminQueue">
+                                   asp-action="AdminQueue"
+                                   class="@mobileLink">
+
                                     Normal Review Queue
+
                                 </a>
 
                                 @if (canManageAccess)
                                 {
                                     <a asp-controller="AccessAdmin"
-                                       asp-action="Users">
+                                       asp-action="Users"
+                                       class="@mobileLink">
+
                                         Manage Users
+
                                     </a>
 
                                     <a asp-controller="AccessAdmin"
-                                       asp-action="Roles">
+                                       asp-action="Roles"
+                                       class="@mobileLink">
+
                                         Manage Roles
+
                                     </a>
 
                                     <a asp-controller="AccessAdmin"
-                                       asp-action="Groups">
+                                       asp-action="Groups"
+                                       class="@mobileLink">
+
                                         Permission Groups
+
                                     </a>
                                 }
                             }
                             else if (isStaff)
                             {
                                 <a asp-controller="StaffDashboard"
-                                   asp-action="Index">
+                                   asp-action="Index"
+                                   class="@mobileLink">
+
                                     Dashboard
+
                                 </a>
 
                                 <a asp-controller="IssueWorkflow"
-                                   asp-action="MyAssignments">
+                                   asp-action="MyAssignments"
+                                   class="@mobileLink">
+
                                     My Assignments
+
                                 </a>
                             }
                             else
                             {
                                 <a asp-controller="Dashboard"
-                                   asp-action="Index">
+                                   asp-action="Index"
+                                   class="@mobileLink">
+
                                     Dashboard
+
                                 </a>
                             }
 
+
+                            <!-- COMMON MOBILE LINKS -->
+
                             <a asp-controller="Category"
-                               asp-action="Index">
+                               asp-action="Index"
+                               class="@mobileLink">
+
                                 Categories
+
                             </a>
 
                             <a asp-controller="Notification"
-                               asp-action="Index">
+                               asp-action="Index"
+                               class="@mobileLink">
+
                                 Notifications
+
                             </a>
 
                             <a asp-controller="Home"
-                               asp-action="Index">
+                               asp-action="Index"
+                               class="@mobileLink">
+
                                 Landing Page
+
                             </a>
+
 
                             <form asp-controller="Account"
                                   asp-action="Logout"
@@ -618,8 +807,11 @@
 
                                 @Html.AntiForgeryToken()
 
-                                <button type="submit">
+                                <button type="submit"
+                                        class="@mobileLink">
+
                                     Sign Out
+
                                 </button>
 
                             </form>
@@ -629,104 +821,152 @@
                     </details>
 
 
-                    <nav class="csw-breadcrumb"
-                         aria-label="Breadcrumb">
+                    <!-- BREADCRUMBS -->
+
+                    <nav aria-label="Breadcrumb"
+                         class="flex min-w-0 items-center gap-[10px] text-xs text-[#92a0b1] max-[620px]:gap-[7px] max-[620px]:text-[11px]">
 
                         @if (isResident)
                         {
                             <a asp-controller="Dashboard"
-                               asp-action="Resident">
+                               asp-action="Resident"
+                               class="max-[620px]:max-w-[115px] max-[620px]:truncate text-[#8593a5]! no-underline! hover:text-[var(--csw-accent)]!">
+
                                 Resident Workspace
+
                             </a>
                         }
                         else if (isAdmin)
                         {
                             <a asp-controller="AdminDashboard"
-                               asp-action="Index">
+                               asp-action="Index"
+                               class="max-[620px]:max-w-[115px] max-[620px]:truncate text-[#8593a5]! no-underline! hover:text-[var(--csw-accent)]!">
+
                                 Administration
+
                             </a>
                         }
                         else if (isStaff)
                         {
                             <a asp-controller="StaffDashboard"
-                               asp-action="Index">
+                               asp-action="Index"
+                               class="max-[620px]:max-w-[115px] max-[620px]:truncate text-[#8593a5]! no-underline! hover:text-[var(--csw-accent)]!">
+
                                 Field Operations
+
                             </a>
                         }
                         else
                         {
                             <a asp-controller="Dashboard"
-                               asp-action="Index">
+                               asp-action="Index"
+                               class="max-[620px]:max-w-[115px] max-[620px]:truncate text-[#8593a5]! no-underline! hover:text-[var(--csw-accent)]!">
+
                                 Workspace
+
                             </a>
                         }
 
                         <span aria-hidden="true">/</span>
 
-                        <strong>@pageTitle</strong>
+                        <strong class="max-w-[250px] truncate font-bold text-[#30445f] max-[620px]:max-w-[145px]">
+
+                            @pageTitle
+
+                        </strong>
 
                     </nav>
 
                 </div>
 
 
-                <div class="csw-topbar-right">
+                <!-- TOPBAR RIGHT -->
 
-                    <span class="csw-role-pill">
-                        <span class="csw-role-dot"></span>
+                <div class="flex min-w-0 items-center gap-[15px] max-[620px]:gap-[9px]">
+
+                    <span class="inline-flex items-center gap-2 rounded-full bg-[var(--csw-accent-soft)] px-3 py-[6px] text-[11px] font-extrabold text-[var(--csw-accent-text)] max-[620px]:hidden">
+
+                        <span class="size-[7px] rounded-full bg-[var(--csw-accent)]"></span>
+
                         @roleName
+
                     </span>
 
                     <a asp-controller="Notification"
                        asp-action="Index"
-                       class="csw-topbar-icon"
-                       aria-label="View notifications">
+                       aria-label="View notifications"
+                       class="grid size-[37px] place-items-center rounded-[10px] border border-[#e4eaf2] bg-[#f9fbfd] text-[19px] text-[#415a76]! no-underline! hover:bg-[var(--csw-accent-soft)] hover:text-[var(--csw-accent)]!">
+
                         ✉
+
                     </a>
 
-                    <span class="csw-top-avatar"
-                          title="@displayName">
+                    <span title="@displayName"
+                          class="grid size-[35px] shrink-0 place-items-center rounded-full bg-[var(--csw-accent)] text-[13px] font-extrabold text-white max-[380px]:hidden">
+
                         @initial
+
                     </span>
 
                 </div>
             }
             else
             {
-                <!-- PUBLIC / LOGIN LAYOUT -->
+                <!-- PUBLIC ACCOUNT HEADER -->
 
                 <a asp-controller="Home"
                    asp-action="Index"
-                   class="csw-public-brand">
+                   class="inline-flex items-center gap-[10px] text-[19px] font-extrabold text-[#18382e]! no-underline! hover:text-[var(--csw-accent)]! max-[620px]:text-[15px]">
 
-                    <span class="csw-brand-symbol">C</span>
+                    <span class="grid size-[43px] shrink-0 place-items-center rounded-xl bg-[var(--csw-accent)] text-2xl font-extrabold text-white max-[620px]:size-9 max-[620px]:text-xl">
 
-                    <span>CivicSense <strong>AI</strong></span>
+                        C
+
+                    </span>
+
+                    <span>
+
+                        CivicSense
+                        <strong class="text-[#087857]">AI</strong>
+
+                    </span>
 
                 </a>
 
-                <nav class="csw-public-links"
-                     aria-label="Public navigation">
+
+                <nav aria-label="Public navigation"
+                     class="flex items-center gap-[22px] max-[620px]:gap-[10px]">
 
                     <a asp-controller="Home"
-                       asp-action="Index">
+                       asp-action="Index"
+                       class="text-xs font-bold text-[#4e5e70]! no-underline! hover:text-[var(--csw-accent)]! max-[620px]:text-[11px] max-[380px]:hidden">
+
                         Home
+
                     </a>
 
                     <a asp-controller="Home"
-                       asp-action="Privacy">
+                       asp-action="Privacy"
+                       class="text-xs font-bold text-[#4e5e70]! no-underline! hover:text-[var(--csw-accent)]! max-[620px]:hidden">
+
                         Privacy
+
                     </a>
 
                     <a asp-controller="Account"
-                       asp-action="Login">
+                       asp-action="Login"
+                       class="text-xs font-bold text-[#4e5e70]! no-underline! hover:text-[var(--csw-accent)]! max-[620px]:text-[11px]">
+
                         Login
+
                     </a>
 
                     <a asp-controller="Account"
                        asp-action="Register"
-                       class="csw-public-register">
+                       class="rounded-[9px] bg-[#047857] px-4 py-[9px] text-xs font-bold text-white! no-underline! hover:bg-[#065f46] max-[620px]:px-[10px] max-[620px]:py-2 max-[620px]:text-[11px]">
+
                         Register
+
                     </a>
 
                 </nav>
@@ -735,13 +975,15 @@
         </header>
 
 
-        <!-- SHARED PAGE BODY -->
+        <!-- ========================================
+             SHARED PAGE CONTENT
+        ========================================= -->
 
         <main id="main-content"
-              class="csw-main"
-              role="main">
+              role="main"
+              class="min-w-0 flex-1">
 
-            <div class="csw-content">
+            <div class="mx-auto w-full max-w-[1500px] min-w-0 p-[31px] max-[1150px]:p-[25px] max-[620px]:px-[15px] max-[620px]:py-[19px]">
 
                 @RenderBody()
 
@@ -750,14 +992,20 @@
         </main>
 
 
-        <footer class="csw-footer">
+        <!-- FOOTER -->
+
+        <footer class="flex flex-wrap justify-between gap-[10px] border-t border-[#e3eaf2] px-[31px] py-[18px] text-[10px] text-[#9aa7b7] max-[620px]:px-[15px] max-[620px]:py-[17px]">
 
             <span>
+
                 © @DateTime.UtcNow.Year CivicSense AI
+
             </span>
 
             <span>
+
                 Better communities, together.
+
             </span>
 
         </footer>
@@ -766,9 +1014,9 @@
 
 </div>
 
-<script src="~/lib/jquery/dist/jquery.min.js"></script>
 
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Keep jQuery for existing unobtrusive MVC validation. -->
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
 
 <script src="~/js/site.js"
         asp-append-version="true"></script>

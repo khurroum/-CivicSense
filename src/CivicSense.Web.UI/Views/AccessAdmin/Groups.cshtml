@@ -4,149 +4,114 @@
 @{
     bool isRoles = ViewBag.IsRoles is true;
 
-    ViewData["Title"] = isRoles
-        ? "Manage Roles"
-        : "Permission Groups";
+    ViewData["Title"] = isRoles ? "Manage Roles" : "Permission Groups";
+    ViewData["ActiveAccessTab"] = isRoles ? "roles" : "groups";
 
-    ViewData["ActiveAccessTab"] = isRoles
-        ? "roles"
-        : "groups";
+    string button = "inline-flex min-h-10 items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
+    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
 }
 
-<header class="ac-header">
-
+<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
     <div>
-
-        <div class="ac-kicker">Access configuration</div>
-
-        <h1>@ViewData["Title"]</h1>
-
-        <p>
+        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
+            Access configuration
+        </div>
+        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
+            @ViewData["Title"]
+        </h1>
+        <p class="m-0 text-[#60728a]">
             @(isRoles
                 ? "Create roles and configure their default privileges."
                 : "Create optional collections of additional permissions.")
         </p>
-
     </div>
 
     <a asp-action="@(isRoles ? "EditRole" : "EditGroup")"
        asp-route-id="0"
-       class="ac-btn ac-btn-primary">
-
+       class="@button border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]">
         @(isRoles ? "+ Create Role" : "+ Create Group")
-
     </a>
-
 </header>
 
-<section class="ac-panel">
+<section class="mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]">
 
-    <div class="ac-toolbar">
-
-        <h2>@(isRoles ? "Role Directory" : "Group Directory")</h2>
-
-        <span class="ac-muted">
-            @Model.Count records
-        </span>
-
+    <div class="mb-[18px] flex flex-wrap items-center justify-between gap-3">
+        <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">
+            @(isRoles ? "Role Directory" : "Group Directory")
+        </h2>
+        <span class="text-[#60728a]">@Model.Count records</span>
     </div>
 
     @if (Model.Count == 0)
     {
-        <div class="ac-empty">
-
-            @(isRoles
-                ? "No roles found."
-                : "Create your first permission group.")
-
+        <div class="px-3 py-[30px] text-center text-[#60728a]">
+            @(isRoles ? "No roles found." : "Create your first permission group.")
         </div>
     }
     else
     {
-        <div class="ac-table-wrap">
-
-            <table class="ac-table">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[650px] border-collapse text-left">
 
                 <thead>
-                    <tr>
+                    <tr class="bg-[rgba(227,237,247,.65)] text-[11px] tracking-[.7px] text-[#60728a] uppercase [&_th]:px-3 [&_th]:py-[14px]">
                         <th>Name</th>
                         <th>Description</th>
-
                         @if (isRoles)
                         {
                             <th>Classification</th>
                         }
-
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
                     @foreach (var item in Model)
                     {
-                        <tr>
+                        <tr class="hover:bg-[rgba(228,237,248,.37)] [&_td]:border-b [&_td]:border-[rgba(103,133,168,.23)] [&_td]:px-3 [&_td]:py-4 [&_td]:align-middle last:[&_td]:border-b-0">
 
                             <td>
-
                                 <strong>@item.Name</strong>
 
                                 @if (item.DefaultRoleId.HasValue)
                                 {
-                                    <span class="ac-pill">Built-in</span>
+                                    <span class="@pill ml-2">Built-in</span>
                                 }
                                 else if (item.CustomRoleBaseId.HasValue)
                                 {
-                                    <span class="ac-pill">Custom</span>
+                                    <span class="@pill ml-2">Custom</span>
                                 }
-
                             </td>
 
-                            <td>
-                                @(item.Tag ?? "No description")
-                            </td>
+                            <td>@(item.Tag ?? "No description")</td>
 
                             @if (isRoles)
                             {
                                 <td>
                                     @UserRoleLookup.NameOf(
-                                        item.DefaultRoleId ??
-                                        item.CustomRoleBaseId)
+                                        item.DefaultRoleId ?? item.CustomRoleBaseId)
                                 </td>
                             }
 
                             <td>
-                                <span class="ac-pill @(item.IsActive
-                                      ? "ac-pill-active"
-                                      : "ac-pill-inactive")">
-
-                                    @(item.IsActive
-                                        ? "Active"
-                                        : "Inactive")
-
+                                <span class="@pill @(item.IsActive ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]")">
+                                    @(item.IsActive ? "Active" : "Inactive")
                                 </span>
                             </td>
 
                             <td>
-
-                                <a asp-action="@(isRoles
-                                    ? "EditRole"
-                                    : "EditGroup")"
+                                <a asp-action="@(isRoles ? "EditRole" : "EditGroup")"
                                    asp-route-id="@item.Id"
-                                   class="ac-btn ac-btn-secondary ac-btn-small">
+                                   class="@button min-h-[34px] border-[rgba(103,133,168,.23)] bg-white/80 px-3 py-[7px] text-xs text-[#245c87]! hover:bg-[#e6eff8]">
                                     Edit Permissions
                                 </a>
-
                             </td>
 
                         </tr>
                     }
-
                 </tbody>
-
             </table>
-
         </div>
     }
 

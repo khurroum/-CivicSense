@@ -96,6 +96,11 @@ namespace CivicSense.Tests
                             "The road surface has been damaged.",
                         Address = "Test Road",
                         IssueType = IssueTypeLookup.PublicCivic,
+
+                        // This test verifies optimistic concurrency,
+                        // so seed an issue eligible for workflow changes.
+                        ModerationStatus = IssueModerationStatusLookup.Approved,
+
                         Status = IssueStatusLookup.Reported,
                         Priority = IssuePriorityLookup.Medium,
                         CreatedAt = DateTime.UtcNow

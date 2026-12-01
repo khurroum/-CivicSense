@@ -3,50 +3,186 @@
 
 @{
     ViewData["Title"] = "My Issues";
+
+    // Tailwind CSS v4 utilities based on the
+    // original my-issues.css design.
+
+    string button =
+        "inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-[9px] whitespace-nowrap rounded-[9px] border border-transparent px-4 py-[10px] font-[inherit] text-[11px] font-extrabold no-underline transition-[background-color,transform] duration-200 hover:-translate-y-[2px]";
+
+    string primaryButton =
+        "bg-[#047857] text-white! hover:bg-[#065f46]";
+
+    string outlineButton =
+        "border-[#d2e2d9] bg-white text-[#166a4c]! hover:bg-[#ecf8f0]";
+
+    string sectionLabel =
+        "text-[9px] font-extrabold tracking-[1.5px] text-[#09825d]";
+
+    string statCard =
+        "min-h-[163px] min-w-0 rounded-[13px] border border-[#e3eaf1] bg-white px-[17px] py-[19px] shadow-[0_5px_21px_rgba(24,42,62,.04)] max-[600px]:min-h-[145px] max-[600px]:px-[13px] max-[600px]:py-4 max-[400px]:min-h-[122px]";
+
+    string statTop =
+        "flex items-center justify-between gap-[7px]";
+
+    string statIcon =
+        "grid size-9 shrink-0 place-items-center rounded-[10px] text-[21px] leading-none";
+
+    string statCaption =
+        "text-right text-[8px] font-extrabold tracking-[.5px] text-[#9daab8] max-[600px]:text-[7px]";
+
+    string statValue =
+        "mt-[15px] mb-1 block text-[29px] leading-[1.15] font-extrabold text-[#1b3048] tabular-nums max-[600px]:text-[25px]";
+
+    string statTitle =
+        "m-0 text-xs font-extrabold";
+
+    string statDescription =
+        "mt-[5px] mb-0 text-[10px] leading-[1.6] text-[#8b99a9]";
+
+    string filterGroup =
+        "min-w-0";
+
+    string filterLabel =
+        "mb-[7px] block text-[10px] font-extrabold text-[#5b7084]";
+
+    string filterInput =
+        "min-h-[41px] w-full rounded-[9px] border border-[#dce5ed] bg-white px-3 py-[10px] font-[inherit] text-[11px] text-[#364e64] outline-none focus:border-[#047857] focus:shadow-[0_0_0_3px_rgba(4,120,87,.1)]";
+
+    string filterSelect =
+        "min-h-[41px] w-full cursor-pointer rounded-[9px] border border-[#dce5ed] bg-white py-[10px] pr-[25px] pl-3 font-[inherit] text-[11px] text-[#364e64] outline-none focus:border-[#047857] focus:shadow-[0_0_0_3px_rgba(4,120,87,.1)]";
+
+    string reportCard =
+        "mb-[15px] overflow-hidden rounded-xl border border-[#e1e9ef] bg-white transition-[border-color,box-shadow] duration-200 last:mb-0 hover:border-[#c5ddce] hover:shadow-[0_8px_24px_rgba(29,55,65,.06)]";
+
+    string badge =
+        "inline-flex items-center gap-[7px] whitespace-nowrap rounded-md border border-transparent px-[10px] py-[6px] text-[10px] leading-[1.4] font-extrabold";
+
+    string typeBadge =
+        "inline-flex items-center whitespace-nowrap rounded-md px-[9px] py-[5px] text-[10px] font-extrabold";
+
+    string statusCaption =
+        "text-[9px] font-extrabold tracking-[.65px] text-[#93a1ae]";
+
+    string action =
+        "inline-flex min-h-[34px] cursor-pointer items-center justify-center gap-[6px] whitespace-nowrap rounded-[7px] border border-transparent bg-transparent px-[11px] py-[7px] font-[inherit] text-[10px] font-extrabold max-[400px]:grow";
+
+    string emptyState =
+        "px-[25px] py-[65px] text-center";
+
+    string emptyIcon =
+        "mx-auto mb-4 grid size-[58px] place-items-center rounded-2xl bg-[#eaf8f0] text-[30px] text-[#0a8358]";
+
+    string helpCard =
+        "flex items-start gap-[13px] rounded-xl border border-[#e3eaf1] bg-white p-[21px]";
+
+    string helpIcon =
+        "grid size-9 shrink-0 place-items-center rounded-[10px] text-[19px] font-extrabold";
+
+    string helpTitle =
+        "mt-0 mb-[7px] text-xs font-extrabold";
+
+    string helpDescription =
+        "m-0 text-[10px] leading-[1.85] text-[#8290a0] [&_strong]:text-[#435b70]";
 }
 
-<div class="mi-page">
+@functions {
+    // Convert the existing MyIssuesViewModel's CSS
+    // badge names to Tailwind utility classes.
+    // The ViewModel does not need any modifications.
 
-    <!-- ===============================
+    private static string BadgeTone(string? original)
+    {
+        return original switch
+        {
+            "mi-neutral" =>
+                "border-[#e3e8ee] bg-[#f0f3f7] text-[#63758a]",
+
+            "mi-amber" =>
+                "border-[#f2e0b9] bg-[#fff7e7] text-[#a76b18]",
+
+            "mi-green" =>
+                "border-[#bce7ca] bg-[#eaf9f0] text-[#0b7e54]",
+
+            "mi-blue" =>
+                "border-[#d0e1fb] bg-[#edf4ff] text-[#2567c4]",
+
+            "mi-indigo" =>
+                "border-[#ddd8fc] bg-[#f1efff] text-[#6253b7]",
+
+            "mi-cyan" =>
+                "border-[#c2e9f2] bg-[#eafaff] text-[#0b7c91]",
+
+            "mi-red" =>
+                "border-[#f1cbd0] bg-[#fff0f1] text-[#be4550]",
+
+            _ =>
+                "border-[#e3e8ee] bg-[#f0f3f7] text-[#63758a]"
+        };
+    }
+}
+
+<div class="w-full text-[#22344a] [&_*]:box-border [&_a]:no-underline">
+
+    <!-- =========================================
          PAGE HEADER
-    ================================ -->
+    ========================================== -->
 
-    <header class="mi-header">
+    <header class="mb-[25px] flex items-center justify-between gap-6 max-[1100px]:flex-col max-[1100px]:items-start">
 
         <div>
+
             <a asp-controller="Dashboard"
                asp-action="Index"
-               class="mi-back">
+               class="mb-4 inline-block text-xs font-bold text-[#738396] hover:text-[#047857]">
+
                 ← Back to Dashboard
+
             </a>
 
-            <div class="mi-eyebrow">
+            <div class="@sectionLabel">
                 RESIDENT WORKSPACE / MY REPORTS
             </div>
 
-            <h1>My Issues</h1>
+            <h1 class="mt-[7px] mb-[6px] text-[clamp(27px,3vw,35px)] font-extrabold tracking-[-.9px] text-[#192d43] max-[600px]:text-[27px]">
 
-            <p>
+                My Issues
+
+            </h1>
+
+            <p class="m-0 max-w-[650px] text-xs leading-[1.85] text-[#78899c]">
+
                 All your active reports in one place.
                 Review submission decisions, track progress
                 and manage reports that need your attention.
+
             </p>
+
         </div>
 
-        <div class="mi-header-actions">
+
+        <!-- HEADER ACTIONS -->
+
+        <div class="flex flex-wrap items-center gap-[10px] max-[600px]:w-full max-[600px]:[&_a]:flex-1">
 
             <a asp-controller="IssueModeration"
                asp-action="Mine"
-               class="mi-btn mi-btn-outline">
+               class="@button @outlineButton">
+
                 <span aria-hidden="true">◷</span>
+
                 Submission Status
+
             </a>
 
             <a asp-controller="Issue"
                asp-action="Create"
-               class="mi-btn mi-btn-primary">
+               class="@button @primaryButton">
+
                 <span aria-hidden="true">＋</span>
+
                 Report New Issue
+
             </a>
 
         </div>
@@ -54,121 +190,249 @@
     </header>
 
 
-    <!-- SERVER FEEDBACK -->
+    <!-- =========================================
+         SERVER FEEDBACK
+    ========================================== -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="mi-alert mi-alert-success" role="status">
-            <strong>✓ Success</strong>
-            <span>@TempData["SuccessMessage"]</span>
+        <div role="status"
+             class="mb-[19px] flex items-start gap-[13px] rounded-[10px] border border-[#b9e6cd] bg-[#edfaf2] px-[17px] py-[14px] text-xs text-[#0c7651]">
+
+            <strong class="shrink-0">
+                ✓ Success
+            </strong>
+
+            <span>
+                @TempData["SuccessMessage"]
+            </span>
+
         </div>
     }
+
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="mi-alert mi-alert-error" role="alert">
-            <strong>Action unsuccessful</strong>
-            <span>@TempData["ErrorMessage"]</span>
+        <div role="alert"
+             class="mb-[19px] flex items-start gap-[13px] rounded-[10px] border border-[#f0c4c4] bg-[#fff1f1] px-[17px] py-[14px] text-xs text-[#ae3f3f]">
+
+            <strong class="shrink-0">
+                Action unsuccessful
+            </strong>
+
+            <span>
+                @TempData["ErrorMessage"]
+            </span>
+
         </div>
     }
 
 
-    <!-- ===============================
-         LIVE SUMMARY
-    ================================ -->
+    <!-- =========================================
+         FIVE LIVE STATISTICS
+    ========================================== -->
 
-    <section class="mi-stats"
-             aria-label="Your report statistics">
+    <section aria-label="Your report statistics"
+             class="mb-[25px] grid grid-cols-5 gap-[13px] max-[1450px]:grid-cols-3 max-[600px]:grid-cols-2 max-[600px]:gap-[10px] max-[400px]:grid-cols-1">
 
-        <div class="mi-stat">
-            <div class="mi-stat-top">
-                <span class="mi-stat-icon mi-icon-slate">▤</span>
-                <span class="mi-stat-caption">ALL REPORTS</span>
+
+        <!-- ACTIVE REPORTS -->
+
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#eef2f7] text-[#566b82]">
+                    ▤
+                </span>
+
+                <span class="@statCaption">
+                    ALL REPORTS
+                </span>
+
             </div>
-            <strong class="mi-stat-value">
+
+            <strong class="@statValue">
                 @Model.TotalCount
             </strong>
-            <h2>Active Reports</h2>
-            <p>
+
+            <h2 class="@statTitle">
+                Active Reports
+            </h2>
+
+            <p class="@statDescription">
+
                 @Model.PublicCount public ·
                 @Model.PrivateCount private
+
             </p>
+
         </div>
 
-        <div class="mi-stat">
-            <div class="mi-stat-top">
-                <span class="mi-stat-icon mi-icon-amber">◷</span>
-                <span class="mi-stat-caption">VERIFICATION</span>
+
+        <!-- PENDING APPROVAL -->
+
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#fff4e0] text-[#a97420]">
+                    ◷
+                </span>
+
+                <span class="@statCaption">
+                    VERIFICATION
+                </span>
+
             </div>
-            <strong class="mi-stat-value">
+
+            <strong class="@statValue">
                 @Model.PendingApprovalCount
             </strong>
-            <h2>Pending Approval</h2>
-            <p>Public submissions awaiting review</p>
+
+            <h2 class="@statTitle">
+                Pending Approval
+            </h2>
+
+            <p class="@statDescription">
+                Public submissions awaiting review
+            </p>
+
         </div>
 
-        <div class="mi-stat">
-            <div class="mi-stat-top">
-                <span class="mi-stat-icon mi-icon-blue">↗</span>
-                <span class="mi-stat-caption">FIELD WORK</span>
+
+        <!-- ACTIVE WORK -->
+
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#ecf3ff] text-[#2468c2]">
+                    ↗
+                </span>
+
+                <span class="@statCaption">
+                    FIELD WORK
+                </span>
+
             </div>
-            <strong class="mi-stat-value">
+
+            <strong class="@statValue">
                 @Model.ActiveWorkCount
             </strong>
-            <h2>Active Work</h2>
-            <p>Approved, assigned or in progress</p>
+
+            <h2 class="@statTitle">
+                Active Work
+            </h2>
+
+            <p class="@statDescription">
+                Approved, assigned or in progress
+            </p>
+
         </div>
 
-        <div class="mi-stat">
-            <div class="mi-stat-top">
-                <span class="mi-stat-icon mi-icon-green">✓</span>
-                <span class="mi-stat-caption">COMPLETED</span>
+
+        <!-- RESOLVED -->
+
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#e7f8ef] text-[#0b865a]">
+                    ✓
+                </span>
+
+                <span class="@statCaption">
+                    COMPLETED
+                </span>
+
             </div>
-            <strong class="mi-stat-value">
+
+            <strong class="@statValue">
                 @Model.ResolvedCount
             </strong>
-            <h2>Resolved</h2>
-            <p>Reports marked resolved</p>
+
+            <h2 class="@statTitle">
+                Resolved
+            </h2>
+
+            <p class="@statDescription">
+                Reports marked resolved
+            </p>
+
         </div>
 
-        <div class="mi-stat">
-            <div class="mi-stat-top">
-                <span class="mi-stat-icon mi-icon-red">!</span>
-                <span class="mi-stat-caption">ACTION REQUIRED</span>
+
+        <!-- NEEDS ATTENTION -->
+
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#fff0f0] text-[#ca4b4b]">
+                    !
+                </span>
+
+                <span class="@statCaption">
+                    ACTION REQUIRED
+                </span>
+
             </div>
-            <strong class="mi-stat-value">
+
+            <strong class="@statValue">
                 @Model.NeedsAttentionCount
             </strong>
-            <h2>Needs Attention</h2>
-            <p>Corrections or additional information</p>
+
+            <h2 class="@statTitle">
+                Needs Attention
+            </h2>
+
+            <p class="@statDescription">
+                Corrections or additional information
+            </p>
+
         </div>
 
     </section>
 
 
-    <!-- ===============================
-         MAIN ISSUE LIST
-    ================================ -->
+    <!-- =========================================
+         MAIN ISSUE LIST PANEL
+    ========================================== -->
 
-    <section class="mi-panel"
-             aria-labelledby="mi-list-title">
+    <section aria-labelledby="mi-list-title"
+             class="mb-6 min-w-0 overflow-hidden rounded-[14px] border border-[#e3eaf1] bg-white shadow-[0_5px_25px_rgba(24,42,62,.045)]">
 
-        <div class="mi-panel-header">
+
+        <!-- PANEL HEADER -->
+
+        <div class="flex items-center justify-between gap-[15px] border-b border-[#eaf0f4] px-[25px] py-6 max-[600px]:px-[17px] max-[600px]:py-[19px]">
 
             <div>
-                <span class="mi-section-label">
+
+                <span class="@sectionLabel">
                     YOUR REPORTING ACTIVITY
                 </span>
 
-                <h2 id="mi-list-title">Reported Issues</h2>
+                <h2 id="mi-list-title"
+                    class="mt-[6px] mb-1 text-[19px] font-extrabold tracking-[-.4px]">
 
-                <p>
+                    Reported Issues
+
+                </h2>
+
+                <p class="m-0 text-[11px] text-[#8190a1]">
+
                     View both the submission decision
                     and operational status for each issue.
+
                 </p>
+
             </div>
 
-            <span class="mi-total-badge">
+            <span class="whitespace-nowrap rounded-full bg-[#eaf7ef] px-[11px] py-[7px] text-[10px] font-extrabold text-[#0a7652]">
+
                 @Model.TotalCount reports
+
             </span>
 
         </div>
@@ -176,104 +440,169 @@
 
         @if (Model.Reports.Count == 0)
         {
-            <div class="mi-empty">
+            <!-- =====================================
+                 NO REPORTS YET
+            ====================================== -->
 
-                <div class="mi-empty-icon">▤</div>
+            <div class="@emptyState">
 
-                <h3>No active reports yet</h3>
+                <div class="@emptyIcon">
+                    ▤
+                </div>
 
-                <p>
+                <h3 class="mt-0 mb-2 text-base font-bold text-[#294258]">
+
+                    No active reports yet
+
+                </h3>
+
+                <p class="mx-auto mt-0 mb-5 max-w-[370px] text-xs leading-[1.85] text-[#8291a2]">
+
                     When you submit your first report,
                     you'll see its details, approval status
                     and progress here.
+
                 </p>
 
                 <a asp-controller="Issue"
                    asp-action="Create"
-                   class="mi-btn mi-btn-primary">
+                   class="@button @primaryButton">
+
                     ＋ Report Your First Issue
+
                 </a>
 
             </div>
         }
         else
         {
-            <!-- SEARCH / FILTER CONTROLS -->
+            <!-- =====================================
+                 SEARCH AND FILTER CONTROLS
+            ====================================== -->
 
-            <div class="mi-filters"
-                 role="search"
-                 aria-label="Filter my issues">
+            <div role="search"
+                 aria-label="Filter my issues"
+                 class="grid grid-cols-[minmax(180px,2fr)_repeat(4,minmax(130px,1fr))] gap-3 border-b border-[#eaf0f4] bg-[#fbfcfe] px-[25px] py-[22px] max-[1450px]:grid-cols-4 max-[800px]:grid-cols-2 max-[600px]:px-[17px] max-[600px]:py-[18px] max-[400px]:grid-cols-1">
 
-                <div class="mi-filter mi-search-filter">
 
-                    <label for="miSearch">
+                <!-- SEARCH -->
+
+                <div class="@filterGroup max-[1450px]:col-span-full max-[400px]:col-auto">
+
+                    <label for="miSearch"
+                           class="@filterLabel">
+
                         Search reports
+
                     </label>
 
-                    <div class="mi-search-box">
-                        <span aria-hidden="true">⌕</span>
+                    <div class="relative">
+
+                        <span aria-hidden="true"
+                              class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[23px] text-[#8091a3]">
+
+                            ⌕
+
+                        </span>
 
                         <input type="search"
                                id="miSearch"
                                placeholder="Search title, category, address or issue ID..."
-                               autocomplete="off" />
+                               autocomplete="off"
+                               class="@filterInput pl-[37px] placeholder:text-[#a0adbb]" />
+
                     </div>
 
                 </div>
 
-                <div class="mi-filter">
 
-                    <label for="miTypeFilter">
+                <!-- ISSUE TYPE -->
+
+                <div class="@filterGroup">
+
+                    <label for="miTypeFilter"
+                           class="@filterLabel">
+
                         Issue type
+
                     </label>
 
-                    <select id="miTypeFilter">
-                        <option value="all">All types</option>
+                    <select id="miTypeFilter"
+                            class="@filterSelect">
+
+                        <option value="all">
+                            All types
+                        </option>
+
                         <option value="@IssueTypeLookup.PublicCivic">
                             Public Civic
                         </option>
+
                         <option value="@IssueTypeLookup.PersonalPrivate">
                             Personal / Private
                         </option>
+
                     </select>
 
                 </div>
 
-                <div class="mi-filter">
 
-                    <label for="miApprovalFilter">
+                <!-- SUBMISSION APPROVAL -->
+
+                <div class="@filterGroup">
+
+                    <label for="miApprovalFilter"
+                           class="@filterLabel">
+
                         Submission approval
+
                     </label>
 
-                    <select id="miApprovalFilter">
+                    <select id="miApprovalFilter"
+                            class="@filterSelect">
+
                         <option value="all">
                             All decisions
                         </option>
+
                         <option value="@IssueModerationStatusLookup.Pending">
                             Pending Approval
                         </option>
+
                         <option value="@IssueModerationStatusLookup.Approved">
                             Approved
                         </option>
+
                         <option value="@IssueModerationStatusLookup.Rejected">
                             Rejected
                         </option>
+
                         <option value="private">
                             Not applicable / Private
                         </option>
+
                     </select>
 
                 </div>
 
-                <div class="mi-filter">
 
-                    <label for="miWorkflowFilter">
+                <!-- WORKFLOW STATUS -->
+
+                <div class="@filterGroup">
+
+                    <label for="miWorkflowFilter"
+                           class="@filterLabel">
+
                         Workflow status
+
                     </label>
 
-                    <select id="miWorkflowFilter">
+                    <select id="miWorkflowFilter"
+                            class="@filterSelect">
 
-                        <option value="all">All statuses</option>
+                        <option value="all">
+                            All statuses
+                        </option>
 
                         <option value="@IssueStatusLookup.Reported">
                             Reported
@@ -311,16 +640,33 @@
 
                 </div>
 
-                <div class="mi-filter">
 
-                    <label for="miSort">
+                <!-- SORT -->
+
+                <div class="@filterGroup">
+
+                    <label for="miSort"
+                           class="@filterLabel">
+
                         Sort by
+
                     </label>
 
-                    <select id="miSort">
-                        <option value="newest">Newest first</option>
-                        <option value="oldest">Oldest first</option>
-                        <option value="priority">Highest priority</option>
+                    <select id="miSort"
+                            class="@filterSelect">
+
+                        <option value="newest">
+                            Newest first
+                        </option>
+
+                        <option value="oldest">
+                            Oldest first
+                        </option>
+
+                        <option value="priority">
+                            Highest priority
+                        </option>
+
                     </select>
 
                 </div>
@@ -328,26 +674,38 @@
             </div>
 
 
-            <!-- FILTER RESULT BAR -->
+            <!-- =====================================
+                 FILTER RESULT TOOLBAR
+            ====================================== -->
 
-            <div class="mi-results-toolbar">
+            <div class="flex items-center justify-between gap-[14px] border-b border-[#eef2f5] px-[25px] py-[14px] max-[600px]:px-[17px] max-[600px]:py-[13px]">
 
                 <p id="miResultsCount"
                    role="status"
-                   aria-live="polite">
+                   aria-live="polite"
+                   class="m-0 text-[11px] font-semibold text-[#8796a5]">
+
                     Showing @Model.TotalCount of @Model.TotalCount reports
+
                 </p>
 
                 <button type="button"
                         id="miResetFilters"
-                        class="mi-reset-button">
+                        class="cursor-pointer border-0 bg-transparent px-0 py-[3px] font-[inherit] text-[11px] font-extrabold text-[#087c55] hover:underline">
+
                     Reset Filters
+
                 </button>
 
             </div>
 
 
-            <div id="miReportList" class="mi-report-list">
+            <!-- =====================================
+                 REPORT CARDS
+            ====================================== -->
+
+            <div id="miReportList"
+                 class="bg-[#fcfdfd] px-[25px] pt-[17px] pb-[25px] max-[600px]:p-[13px]">
 
                 @foreach (var report in Model.Reports)
                 {
@@ -357,7 +715,8 @@
                         $"{issue.Id} {issue.Title} " +
                         $"{report.CategoryName} {issue.Address}";
 
-                    <article class="mi-report"
+                    <article data-report-card
+                             class="@reportCard"
                              data-search="@searchable"
                              data-type="@issue.IssueType"
                              data-moderation="@(report.ModerationStatus?.ToString() ?? "private")"
@@ -365,57 +724,91 @@
                              data-priority="@issue.Priority"
                              data-created="@issue.CreatedAt.ToString("O")">
 
-                        <!-- ISSUE TITLE / DESCRIPTION -->
 
-                        <div class="mi-report-head">
+                        <!-- =================================
+                             ISSUE HEADING
+                        ================================== -->
 
-                            <div class="mi-report-heading">
+                        <div class="flex items-start justify-between gap-[18px] px-[23px] pt-[22px] pb-[17px] max-[800px]:flex-col max-[600px]:px-4 max-[600px]:py-[18px]">
 
-                                <div class="mi-issue-meta">
+                            <div class="min-w-0 flex-1">
 
-                                    <span class="mi-issue-id">
+                                <!-- ISSUE ID AND CATEGORY -->
+
+                                <div class="mb-[9px] flex flex-wrap items-center gap-[7px]">
+
+                                    <span class="text-[10px] font-extrabold tracking-[.8px] text-[#087b58]">
+
                                         ISSUE #@issue.Id
+
                                     </span>
 
-                                    <span class="mi-meta-divider">·</span>
+                                    <span class="text-[#bdc6d0]">
+                                        ·
+                                    </span>
 
-                                    <span class="mi-category">
+                                    <span class="text-[10px] font-semibold text-[#8593a1]">
+
                                         @report.CategoryName
+
                                     </span>
 
                                 </div>
 
-                                <h3>
+
+                                <!-- ISSUE TITLE -->
+
+                                <h3 class="mt-0 mb-2 text-base leading-[1.4] font-extrabold tracking-[-.35px]">
+
                                     <a asp-controller="Issue"
                                        asp-action="Details"
-                                       asp-route-id="@issue.Id">
+                                       asp-route-id="@issue.Id"
+                                       class="text-[#253b52] hover:text-[#087854]">
+
                                         @issue.Title
+
                                     </a>
+
                                 </h3>
 
-                                <p class="mi-description">
+
+                                <!-- ISSUE DESCRIPTION -->
+
+                                <p class="m-0 max-w-[750px] whitespace-pre-line break-words text-[11px] leading-[1.85] text-[#7b8b9c] [overflow-wrap:anywhere]">
+
                                     @report.Excerpt
+
                                 </p>
 
                             </div>
 
-                            <div class="mi-report-labels">
+
+                            <!-- TYPE AND PRIORITY -->
+
+                            <div class="flex shrink-0 flex-col items-end gap-[9px] max-[800px]:flex-row max-[800px]:flex-wrap max-[800px]:items-center">
 
                                 @if (report.IsPublic)
                                 {
-                                    <span class="mi-type mi-type-public">
+                                    <span class="@typeBadge bg-[#eaf8f1] text-[#186d54]">
+
                                         ◉ Public Civic
+
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="mi-type mi-type-private">
+                                    <span class="@typeBadge bg-[#f1effa] text-[#6c628b]">
+
                                         ♧ Private
+
                                     </span>
                                 }
 
-                                <span class="mi-badge @report.PriorityClass">
+
+                                <span class="@badge @BadgeTone(report.PriorityClass)">
+
                                     @issue.PriorityName Priority
+
                                 </span>
 
                             </div>
@@ -423,78 +816,116 @@
                         </div>
 
 
-                        <!-- TWO SEPARATE STATUSES -->
+                        <!-- =================================
+                             SEPARATE STATUS SYSTEMS
+                        ================================== -->
 
-                        <div class="mi-status-row">
+                        <div class="flex flex-wrap items-center gap-x-8 gap-y-4 border-y border-[#edf1f4] bg-[#f9fbfc] px-[23px] py-[15px] max-[600px]:gap-[15px] max-[600px]:px-4">
 
-                            <div class="mi-status-block">
 
-                                <span class="mi-status-caption">
+                            <!-- MODERATION STATUS -->
+
+                            <div class="flex min-w-[135px] flex-col items-start gap-[7px] max-[600px]:min-w-[130px] max-[600px]:flex-1">
+
+                                <span class="@statusCaption">
+
                                     SUBMISSION APPROVAL
+
                                 </span>
 
-                                <span class="mi-badge @report.ModerationClass">
-                                    <span class="mi-badge-dot"></span>
+                                <span class="@badge @BadgeTone(report.ModerationClass)">
+
+                                    <span class="size-[7px] shrink-0 rounded-full bg-current"></span>
+
                                     @report.ModerationLabel
+
                                 </span>
 
                             </div>
 
-                            <div class="mi-status-block">
 
-                                <span class="mi-status-caption">
+                            <!-- WORKFLOW STATUS -->
+
+                            <div class="flex min-w-[135px] flex-col items-start gap-[7px] max-[600px]:min-w-[130px] max-[600px]:flex-1">
+
+                                <span class="@statusCaption">
+
                                     WORKFLOW STATUS
+
                                 </span>
 
-                                <span class="mi-badge @report.WorkflowClass">
-                                    <span class="mi-badge-dot"></span>
+                                <span class="@badge @BadgeTone(report.WorkflowClass)">
+
+                                    <span class="size-[7px] shrink-0 rounded-full bg-current"></span>
+
                                     @report.WorkflowLabel
+
                                 </span>
 
                             </div>
 
+
+                            <!-- ATTENTION FLAG -->
                             @if (report.NeedsAttention)
                             {
-                                <span class="mi-attention-flag">
+                                <span class="ml-auto self-center text-[10px] font-extrabold text-[#b55530] max-[600px]:ml-0 max-[600px]:w-full">
+
                                     ! Action needed
+
                                 </span>
                             }
 
                         </div>
 
 
-                        <!-- REJECTION DETAILS -->
+                        <!-- =================================
+                             REJECTION DETAILS
+                        ================================== -->
                         @if (report.CanResubmit)
                         {
-                            <div class="mi-rejection-box">
+                            <div class="mx-[22px] my-[17px] flex items-start gap-3 rounded-[9px] border border-[#f2d3c9] bg-[#fff8f5] p-[14px] max-[600px]:mx-[15px] max-[600px]:my-[14px]">
 
-                                <div class="mi-rejection-icon">!</div>
+                                <div class="grid size-[26px] shrink-0 place-items-center rounded-full bg-[#fbe6dd] text-xs font-extrabold text-[#be573d]">
 
-                                <div>
-                                    <strong>
+                                    !
+
+                                </div>
+
+                                <div class="min-w-0">
+
+                                    <strong class="block text-[11px] text-[#aa4738]">
+
                                         Submission rejected —
                                         correction available
+
                                     </strong>
 
                                     @if (!string.IsNullOrWhiteSpace(
                                         report.ModerationReason))
                                     {
-                                        <p>
+                                        <p class="my-[6px] whitespace-pre-wrap break-words text-[11px] leading-[1.7] text-[#8f5b50] [overflow-wrap:anywhere]">
+
                                             @report.ModerationReason
+
                                         </p>
                                     }
                                     else
                                     {
-                                        <p>
+                                        <p class="my-[6px] text-[11px] leading-[1.7] text-[#8f5b50]">
+
                                             Review your submission status
                                             to see the Admin decision.
+
                                         </p>
                                     }
 
-                                    <span>
+                                    <span class="text-[10px] text-[#a87969]">
+
                                         Editing and saving this report
                                         will submit it for approval again.
+
                                     </span>
+
                                 </div>
 
                             </div>
@@ -502,83 +933,125 @@
                         else if (issue.Status ==
                             IssueStatusLookup.NeedsInformation)
                         {
-                            <div class="mi-info-box">
+                            <div class="mx-[22px] my-[17px] flex items-center gap-3 rounded-[9px] border border-[#f1e0b6] bg-[#fffcf1] p-[14px] max-[600px]:mx-[15px] max-[600px]:my-[14px]">
 
-                                <span class="mi-info-icon">i</span>
+                                <span class="grid size-[26px] shrink-0 place-items-center rounded-full bg-[#fff0c8] text-xs font-extrabold text-[#aa7219]">
 
-                                <p>
+                                    i
+
+                                </span>
+
+                                <p class="m-0 text-[11px] leading-[1.7] text-[#8e742f]">
+
                                     Additional information is needed.
                                     Review the issue details and
                                     update your report.
+
                                 </p>
 
                             </div>
                         }
 
 
-                        <!-- LOCATION / DATE / ACTIONS -->
+                        <!-- =================================
+                             REPORT FOOTER
+                        ================================== -->
 
-                        <div class="mi-report-footer">
+                        <div class="flex flex-wrap items-center justify-between gap-[17px] px-[23px] py-[17px] max-[800px]:flex-col max-[800px]:items-start max-[600px]:px-4">
 
-                            <div class="mi-footer-details">
 
-                                <span title="@issue.Address">
-                                    <span aria-hidden="true">⌖</span>
+                            <!-- ADDRESS AND DATE -->
+
+                            <div class="flex min-w-0 flex-wrap items-center gap-x-[18px] gap-y-[9px]">
+
+                                <span title="@issue.Address"
+                                      class="max-w-[300px] break-words text-[10px] leading-[1.6] text-[#8191a3] [overflow-wrap:anywhere]">
+
+                                    <span aria-hidden="true">
+                                        ⌖
+                                    </span>
+
                                     @issue.Address
+
                                 </span>
 
-                                <time datetime="@issue.CreatedAt.ToString("O")">
-                                    <span aria-hidden="true">◷</span>
+                                <time datetime="@issue.CreatedAt.ToString("O")"
+                                      class="text-[10px] leading-[1.6] text-[#8191a3]">
+
+                                    <span aria-hidden="true">
+                                        ◷
+                                    </span>
+
                                     @issue.CreatedAt.ToString("dd MMM yyyy")
                                     UTC
+
                                 </time>
 
                             </div>
 
-                            <div class="mi-actions">
+
+                            <!-- ACTIONS -->
+
+                            <div class="flex flex-wrap items-center gap-[9px] max-[600px]:w-full">
+
+                                <!-- VIEW DETAILS -->
 
                                 <a asp-controller="Issue"
                                    asp-action="Details"
                                    asp-route-id="@issue.Id"
-                                   class="mi-action mi-action-view">
+                                   class="@action bg-[#047857] text-white! hover:bg-[#065f46]">
+
                                     View Details ↗
+
                                 </a>
 
+
+                                <!-- EDIT / RESUBMIT -->
                                 @if (report.CanEdit)
                                 {
                                     <a asp-controller="Issue"
                                        asp-action="Edit"
                                        asp-route-id="@issue.Id"
-                                       class="mi-action mi-action-edit">
+                                       class="@action border-[#c9e2d3] bg-[#f0f9f3] text-[#087755]! hover:bg-[#dff3e8]">
+
                                         @(report.CanResubmit
                                             ? "Correct & Resubmit"
                                             : "Edit Report")
+
                                     </a>
                                 }
 
+
+                                <!-- APPROVAL HISTORY -->
                                 @if (report.IsPublic)
                                 {
                                     <a asp-controller="IssueModeration"
                                        asp-action="Mine"
-                                       class="mi-action mi-action-text">
+                                       class="@action text-[#466d7a]! hover:underline">
+
                                         Approval History
+
                                     </a>
                                 }
 
+
+                                <!-- ARCHIVE -->
                                 @if (report.CanArchive)
                                 {
                                     <form asp-controller="Issue"
                                           asp-action="Archive"
                                           asp-route-id="@issue.Id"
                                           method="post"
-                                          class="mi-archive-form"
+                                          class="m-0"
                                           onsubmit="return confirm('Archive this report? It will disappear from My Issues. Your current application does not yet have an archive browsing or restore page.');">
 
                                         @Html.AntiForgeryToken()
 
                                         <button type="submit"
-                                                class="mi-action mi-action-archive">
+                                                class="@action border-[#e1e5e9] text-[#8792a0] hover:border-[#f1c0c0] hover:bg-[#fff4f4] hover:text-[#b94b4b]">
+
                                             Archive
+
                                         </button>
 
                                     </form>
@@ -594,90 +1067,145 @@
             </div>
 
 
-            <!-- NO MATCHES AFTER FILTERING -->
+            <!-- =====================================
+                 EMPTY FILTER RESULT
+            ====================================== -->
 
             <div id="miNoMatches"
-                 class="mi-empty mi-no-matches"
-                 hidden>
+                 class="@emptyState hidden">
 
-                <div class="mi-empty-icon">⌕</div>
+                <div class="@emptyIcon">
+                    ⌕
+                </div>
 
-                <h3>No matching reports</h3>
+                <h3 class="mt-0 mb-2 text-base font-bold text-[#294258]">
 
-                <p>
+                    No matching reports
+
+                </h3>
+
+                <p class="mx-auto mt-0 mb-5 max-w-[370px] text-xs leading-[1.85] text-[#8291a2]">
+
                     Try a different search term or
                     reset your filters to see all reports.
+
                 </p>
 
                 <button type="button"
                         id="miEmptyReset"
-                        class="mi-btn mi-btn-outline">
+                        class="@button @outlineButton">
+
                     Clear Filters
+
                 </button>
 
             </div>
-
         }
 
     </section>
 
 
-    <!-- ===============================
-         INFORMATION / HELP SECTION
-    ================================ -->
+    <!-- =========================================
+         INFORMATION / HELP CARDS
+    ========================================== -->
 
-    <div class="mi-help-grid">
+    <div class="grid grid-cols-3 gap-[15px] max-[1100px]:grid-cols-2 max-[600px]:grid-cols-1">
 
-        <section class="mi-help-card">
 
-            <div class="mi-help-icon mi-help-green">✓</div>
+        <!-- STATUS SYSTEMS -->
+
+        <section class="@helpCard">
+
+            <div class="@helpIcon bg-[#e9f8ee] text-[#0a8055]">
+
+                ✓
+
+            </div>
 
             <div>
-                <h2>Two different status systems</h2>
 
-                <p>
+                <h2 class="@helpTitle">
+
+                    Two different status systems
+
+                </h2>
+
+                <p class="@helpDescription">
+
                     <strong>Submission Approval</strong> tells
                     you whether an Admin verified your public
                     report. <strong>Workflow Status</strong>
                     tells you what happens to the issue after
                     reporting and operational review.
+
                 </p>
+
             </div>
 
         </section>
 
-        <section class="mi-help-card">
 
-            <div class="mi-help-icon mi-help-amber">◷</div>
+        <!-- REJECTED REPORT HELP -->
+
+        <section class="@helpCard">
+
+            <div class="@helpIcon bg-[#fff4e1] text-[#aa7422]">
+
+                ◷
+
+            </div>
 
             <div>
-                <h2>What if my report is rejected?</h2>
 
-                <p>
+                <h2 class="@helpTitle">
+
+                    What if my report is rejected?
+
+                </h2>
+
+                <p class="@helpDescription">
+
                     If a public submission is rejected and
                     still editable, select
                     <strong>Correct &amp; Resubmit</strong>.
                     After saving, it returns to
                     <strong>Pending Approval</strong>.
+
                 </p>
+
             </div>
 
         </section>
 
-        <section class="mi-help-card">
 
-            <div class="mi-help-icon mi-help-blue">♧</div>
+        <!-- PRIVATE REPORT HELP -->
+
+        <section class="@helpCard max-[1100px]:col-span-full max-[600px]:col-auto">
+
+            <div class="@helpIcon bg-[#edf3ff] text-[#2866be]">
+
+                ♧
+
+            </div>
 
             <div>
-                <h2>Private reports remain restricted</h2>
 
-                <p>
+                <h2 class="@helpTitle">
+
+                    Private reports remain restricted
+
+                </h2>
+
+                <p class="@helpDescription">
+
                     Personal/Private reports do not enter
                     public moderation, civic review or
                     the community publication process.
                     Archived reports are excluded from
                     this active list.
+
                 </p>
+
             </div>
 
         </section>
@@ -687,30 +1215,39 @@
 </div>
 
 
-@section Styles {
-    <link rel="stylesheet"
-          href="~/css/my-issues.css"
-          asp-append-version="true" />
-}
-
-
 @section Scripts {
+
     <script>
         (function () {
             "use strict";
 
             const list = document.getElementById("miReportList");
-            if (!list) return;
+
+            if (!list) {
+                return;
+            }
+
+            // Select the real report cards without using
+            // the old .mi-report CSS class.
 
             const cards = Array.from(
-                list.querySelectorAll(".mi-report")
+                list.querySelectorAll("[data-report-card]")
             );
 
-            const search = document.getElementById("miSearch");
-            const type = document.getElementById("miTypeFilter");
-            const approval = document.getElementById("miApprovalFilter");
-            const workflow = document.getElementById("miWorkflowFilter");
-            const sort = document.getElementById("miSort");
+            const search =
+                document.getElementById("miSearch");
+
+            const type =
+                document.getElementById("miTypeFilter");
+
+            const approval =
+                document.getElementById("miApprovalFilter");
+
+            const workflow =
+                document.getElementById("miWorkflowFilter");
+
+            const sort =
+                document.getElementById("miSort");
 
             const resultCount =
                 document.getElementById("miResultsCount");
@@ -724,13 +1261,21 @@
             const emptyReset =
                 document.getElementById("miEmptyReset");
 
+
+            // =========================================
+            // SEARCH AND FILTER MATCHING
+            // =========================================
+
             function matchesFilter(card) {
-                const term = search.value.trim().toLowerCase();
+
+                const term =
+                    search.value.trim().toLowerCase();
+
+                const searchableText =
+                    (card.dataset.search || "").toLowerCase();
 
                 const matchesSearch =
-                    !term ||
-                    card.dataset.search.toLowerCase()
-                        .includes(term);
+                    !term || searchableText.includes(term);
 
                 const matchesType =
                     type.value === "all" ||
@@ -750,18 +1295,30 @@
                     matchesWorkflow;
             }
 
+
+            // =========================================
+            // SORT AND UPDATE THE REPORT LIST
+            // =========================================
+
             function updateList() {
 
-                // Sort the existing real report cards.
+                // Work with existing server-rendered cards.
+                // No change to controller or backend data.
+
                 const ordered = [...cards].sort((a, b) => {
-                    const aDate = Date.parse(a.dataset.created);
-                    const bDate = Date.parse(b.dataset.created);
+
+                    const aDate =
+                        Date.parse(a.dataset.created);
+
+                    const bDate =
+                        Date.parse(b.dataset.created);
 
                     if (sort.value === "oldest") {
                         return aDate - bDate;
                     }
 
                     if (sort.value === "priority") {
+
                         const difference =
                             Number(b.dataset.priority) -
                             Number(a.dataset.priority);
@@ -772,44 +1329,115 @@
                     return bDate - aDate;
                 });
 
-                ordered.forEach(card => list.appendChild(card));
+
+                // Keep the original sorting behavior.
+
+                ordered.forEach(card => {
+                    list.appendChild(card);
+                });
+
 
                 let visibleCount = 0;
 
                 cards.forEach(card => {
+
                     const visible = matchesFilter(card);
+
+                    // Tailwind visibility utility replaces
+                    // the old .mi-report[hidden] CSS rule.
+
+                    card.classList.toggle(
+                        "hidden",
+                        !visible
+                    );
 
                     card.hidden = !visible;
 
-                    if (visible) visibleCount++;
+                    if (visible) {
+                        visibleCount++;
+                    }
                 });
+
 
                 resultCount.textContent =
                     `Showing ${visibleCount} of ${cards.length} reports`;
 
-                noMatches.hidden = visibleCount !== 0;
+
+                // Display the original no-match state.
+
+                const showNoMatches =
+                    visibleCount === 0;
+
+                noMatches.hidden = !showNoMatches;
+
+                noMatches.classList.toggle(
+                    "hidden",
+                    !showNoMatches
+                );
             }
 
+
+            // =========================================
+            // RESET ALL FILTERS
+            // =========================================
+
             function resetFilters() {
+
                 search.value = "";
+
                 type.value = "all";
+
                 approval.value = "all";
+
                 workflow.value = "all";
+
                 sort.value = "newest";
 
                 updateList();
             }
 
-            search.addEventListener("input", updateList);
-            type.addEventListener("change", updateList);
-            approval.addEventListener("change", updateList);
-            workflow.addEventListener("change", updateList);
-            sort.addEventListener("change", updateList);
 
-            resetButton.addEventListener("click", resetFilters);
-            emptyReset.addEventListener("click", resetFilters);
+            // =========================================
+            // EVENT LISTENERS
+            // =========================================
+
+            search.addEventListener(
+                "input",
+                updateList
+            );
+
+            type.addEventListener(
+                "change",
+                updateList
+            );
+
+            approval.addEventListener(
+                "change",
+                updateList
+            );
+
+            workflow.addEventListener(
+                "change",
+                updateList
+            );
+
+            sort.addEventListener(
+                "change",
+                updateList
+            );
+
+            resetButton.addEventListener(
+                "click",
+                resetFilters
+            );
+
+            emptyReset.addEventListener(
+                "click",
+                resetFilters
+            );
 
             updateList();
+
         })();
     </script>
 }

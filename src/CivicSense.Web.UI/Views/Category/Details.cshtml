@@ -4,40 +4,34 @@
     ViewData["Title"] = "Category Details";
 }
 
-<h2>Category Details</h2>
+<div class="max-w-3xl text-[#212529]">
 
-<dl class="row">
+    <h1 class="mb-5 text-2xl font-semibold">Category Details</h1>
 
-    <dt class="col-sm-3">Name</dt>
+    <dl class="mb-5 grid grid-cols-1 gap-y-3 sm:grid-cols-4">
+        <dt class="font-semibold sm:col-span-1">Name</dt>
+        <dd class="m-0 sm:col-span-3">@Model.Name</dd>
 
-    <dd class="col-sm-9">
-        @Model.Name
-    </dd>
+        <dt class="font-semibold sm:col-span-1">Description</dt>
+        <dd class="m-0 sm:col-span-3">@(Model.Description ?? "No description")</dd>
 
-    <dt class="col-sm-3">Description</dt>
+        <dt class="font-semibold sm:col-span-1">Status</dt>
+        <dd class="m-0 sm:col-span-3">@(Model.IsActive ? "Active" : "Inactive")</dd>
+    </dl>
 
-    <dd class="col-sm-9">
-        @(Model.Description ?? "No description")
-    </dd>
+    <div class="flex flex-wrap gap-2">
+        @if (ViewBag.CanManageCategories is true)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id"
+               class="rounded-md bg-[#ffc107] px-4 py-2 text-sm font-semibold text-black! no-underline! hover:bg-[#ffca2c]">
+                Edit
+            </a>
+        }
 
-    <dt class="col-sm-3">Status</dt>
+        <a asp-action="Index"
+           class="rounded-md bg-[#6c757d] px-4 py-2 text-sm font-semibold text-white! no-underline! hover:bg-[#5c636a]">
+            Back to Categories
+        </a>
+    </div>
 
-    <dd class="col-sm-9">
-        @(Model.IsActive ? "Active" : "Inactive")
-    </dd>
-
-</dl>
-
-@if (ViewBag.CanManageCategories is true)
-{
-    <a asp-action="Edit"
-       asp-route-id="@Model.Id"
-       class="btn btn-warning">
-        Edit
-    </a>
-}
-
-<a asp-action="Index"
-   class="btn btn-secondary">
-    Back to Categories
-</a>
+</div>

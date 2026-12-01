@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using CivicSense.Web.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -166,6 +167,25 @@ builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
 });
+
+
+// =====================================
+// STAGE 15: CIVICSENSE API CLIENT
+// =====================================
+
+string aiApiBaseUrl =
+    builder.Configuration["AiApi:BaseUrl"]
+    ?? "https://localhost:7064/";
+
+builder.Services.AddHttpClient<AiTriageApiClient>(
+    client =>
+    {
+        client.BaseAddress =
+            new Uri(aiApiBaseUrl);
+
+        client.Timeout =
+            TimeSpan.FromSeconds(45);
+    });
 
 var app = builder.Build();
 

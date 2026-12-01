@@ -15,54 +15,168 @@
 
     int rejected = Model.Count(x =>
         x.Status == IssueModerationStatusLookup.Rejected);
+
+    // Tailwind CSS v4 utility groups.
+    // Values match the original submission-status.css.
+
+    string button =
+        "inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-[9px] rounded-[9px] border border-transparent px-4 py-[10px] font-[inherit] text-[11px] leading-[1.5] font-extrabold text-center whitespace-nowrap no-underline! transition-[background-color,transform] duration-200 hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+
+    string primaryButton =
+        "bg-[#047857] text-white! hover:bg-[#065f46]";
+
+    string outlineButton =
+        "border-[#d3e2da] bg-white text-[#166a4d]! hover:bg-[#edf8f1]";
+
+    string smallButton =
+        "min-h-[35px] px-3 py-2 text-[10px]";
+
+    string sectionEyebrow =
+        "text-[9px] font-extrabold tracking-[1.5px] text-[#087e57]";
+
+    string statCard =
+        "min-h-[158px] min-w-0 rounded-[14px] border border-[#e3eaf1] bg-white p-5 shadow-[0_5px_20px_rgba(22,42,61,.04)] max-[600px]:min-h-[138px] max-[600px]:px-[13px] max-[600px]:py-4 max-[390px]:min-h-[120px]";
+
+    string statTop =
+        "flex items-center justify-between gap-[7px]";
+
+    string statIcon =
+        "grid size-9 shrink-0 place-items-center rounded-[10px] text-[21px] leading-none";
+
+    string statCaption =
+        "text-right text-[8px] font-extrabold tracking-[.45px] text-[#9aa8b8] max-[600px]:text-[7px]";
+
+    string statValue =
+        "mt-4 mb-1 block text-[29px] leading-[1.15] font-extrabold text-[#1b3047] tabular-nums max-[600px]:text-[25px]";
+
+    string statTitle =
+        "m-0 text-xs font-extrabold text-[#273b50]";
+
+    string statDescription =
+        "mt-[5px] mb-0 text-[10px] leading-[1.7] text-[#8c9aab]";
+
+    string panel =
+        "mb-[25px] overflow-hidden rounded-[14px] border border-[#e3eaf1] bg-white shadow-[0_5px_23px_rgba(22,42,61,.04)]";
+
+    string filterLabel =
+        "mb-[7px] block text-[10px] font-extrabold text-[#5b6f84]";
+
+    string filterControl =
+        "min-h-[43px] w-full rounded-[9px] border border-[#dbe5ed] bg-white px-[13px] py-[11px] font-[inherit] text-[11px] text-[#334b61] outline-none focus:border-[#047857] focus:shadow-[0_0_0_3px_rgba(4,120,87,.1)]";
+
+    string filterTab =
+        "group mb-[15px] inline-flex min-h-[37px] cursor-pointer items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-[9px] font-[inherit] text-[11px] font-bold text-[#64778b] transition-colors hover:bg-[#f3f8f6] aria-pressed:border-[#bfe3ce] aria-pressed:bg-[#e9f8ef] aria-pressed:font-extrabold aria-pressed:text-[#087750] max-[600px]:mb-[10px] max-[600px]:px-[10px] max-[600px]:py-2 max-[600px]:text-[10px]";
+
+    string filterCount =
+        "grid min-w-[23px] place-items-center rounded-md bg-[#eef2f6] px-[6px] py-[2px] text-[10px] font-extrabold text-[#78899a] group-aria-pressed:bg-[#d1eede] group-aria-pressed:text-[#087750]";
+
+    string submissionCard =
+        "mt-[15px] overflow-hidden rounded-xl border border-[#e0e8ef] bg-white transition-[border-color,box-shadow] duration-200 hover:border-[#bfcfc8] hover:shadow-[0_8px_24px_rgba(22,45,63,.045)]";
+
+    string statusBadge =
+        "inline-flex shrink-0 items-center gap-[7px] rounded-[7px] border border-transparent px-[10px] py-[7px] text-[10px] font-extrabold whitespace-nowrap";
+
+    string decisionMessage =
+        "flex items-start gap-3 rounded-[9px] border border-[#dee7ef] bg-[#f6f9fc] p-[15px]";
+
+    string decisionIcon =
+        "grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#e8eef5] text-[17px] font-extrabold text-[#61758a]";
+
+    string decisionTitle =
+        "block text-xs font-extrabold text-[#34495c]";
+
+    string decisionDescription =
+        "mt-[6px] mb-0 text-[11px] leading-[1.8] text-[#708295]";
+
+    string emptyState =
+        "px-[25px] py-[59px] text-center";
+
+    string emptyIcon =
+        "mx-auto mb-4 grid size-[59px] place-items-center rounded-2xl bg-[#e9f8ef] text-[30px] text-[#0b8056]";
+
+    string emptyTitle =
+        "mt-0 mb-2 text-base font-extrabold text-[#293e53]";
+
+    string emptyDescription =
+        "mx-auto mt-0 mb-5 max-w-[430px] text-xs leading-[1.85] text-[#8090a1]";
+
+    string helpCard =
+        "min-w-0 rounded-xl border border-[#e3eaf1] bg-white p-[22px] max-[850px]:p-[18px]";
+
+    string helpIcon =
+        "mb-4 grid size-10 place-items-center rounded-[11px] text-[23px]";
+
+    string helpTitle =
+        "mt-0 mb-2 text-[13px] font-extrabold text-[#263c50]";
+
+    string helpDescription =
+        "m-0 text-[11px] leading-[1.85] text-[#7f8e9d]";
 }
 
-<div class="ss-page">
+<div class="w-full min-w-0 text-[#203249] [&_*]:box-border [&_a]:no-underline">
 
     <!-- ========================================
          PAGE HEADER
     ========================================= -->
 
-    <header class="ss-page-header">
+    <header class="mb-[25px] flex items-center justify-between gap-[22px] max-[1200px]:flex-col max-[1200px]:items-start">
 
-        <div class="ss-header-copy">
+        <div class="min-w-0 flex-1">
 
             <a asp-controller="Dashboard"
                asp-action="Index"
-               class="ss-back-link">
-                <span aria-hidden="true">←</span>
+               class="mb-[18px] inline-flex items-center gap-2 text-xs font-bold text-[#718195] no-underline! hover:text-[#047857]!">
+
+                <span class="text-[17px]" aria-hidden="true">←</span>
+
                 Back to Dashboard
+
             </a>
 
-            <div class="ss-eyebrow">
+            <div class="@sectionEyebrow">
                 RESIDENT WORKSPACE / MODERATION
             </div>
 
-            <h1>My Submission Status</h1>
+            <h1 class="mt-[7px] mb-[7px] text-[clamp(27px,2.8vw,35px)] leading-[1.3] font-extrabold tracking-[-.9px] text-[#1c3047] max-[600px]:text-[27px]">
 
-            <p>
+                My Submission Status
+
+            </h1>
+
+            <p class="m-0 max-w-[660px] text-xs leading-[1.85] text-[#7c8b9d]">
+
                 Track Admin verification decisions for
                 your Public Civic reports, understand
                 rejection reasons, and correct submissions
                 when necessary.
+
             </p>
 
         </div>
 
-        <div class="ss-header-actions">
+
+        <!-- HEADER ACTIONS -->
+
+        <div class="flex flex-wrap items-center gap-[10px] max-[600px]:w-full max-[600px]:[&_a]:flex-1">
 
             <a asp-controller="Issue"
                asp-action="Index"
-               class="ss-button ss-button-outline">
+               class="@button @outlineButton">
+
                 <span aria-hidden="true">▤</span>
+
                 My Issues
+
             </a>
 
             <a asp-controller="Issue"
                asp-action="Create"
-               class="ss-button ss-button-primary">
+               class="@button @primaryButton">
+
                 <span aria-hidden="true">＋</span>
+
                 Report New Issue
+
             </a>
 
         </div>
@@ -74,78 +188,137 @@
          PROCESS INFORMATION BANNER
     ========================================= -->
 
-    <section class="ss-hero">
+    <section class="mb-[23px] grid grid-cols-[minmax(0,1.3fr)_minmax(265px,.7fr)] items-center gap-7 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_92%_7%,rgba(80,205,153,.22),transparent_44%),linear-gradient(115deg,#123f35,#11674e)] px-[34px] py-[30px] text-white max-[1200px]:grid-cols-1 max-[600px]:px-5 max-[600px]:py-6">
 
-        <div class="ss-hero-copy">
+        <div>
 
-            <span class="ss-hero-eyebrow">
+            <span class="inline-block rounded-full border border-white/20 bg-white/[.07] px-[10px] py-[5px] text-[9px] font-extrabold tracking-[1px] text-[#b8f0d3]">
+
                 PUBLIC CIVIC VERIFICATION
+
             </span>
 
-            <h2>
+            <h2 class="mt-[17px] mb-[11px] max-w-[540px] text-[clamp(23px,2.5vw,32px)] leading-[1.3] font-extrabold tracking-[-.8px] text-white max-[600px]:text-[25px]">
+
                 Every civic report deserves
-                <span>proper review.</span>
+
+                <span class="text-[#a7eec8]">
+                    proper review.
+                </span>
+
             </h2>
 
-            <p>
+            <p class="m-0 max-w-[560px] text-xs leading-[1.9] text-[#c9e5d9]">
+
                 Public Civic submissions must be approved
                 by an authorized Admin before entering
                 the normal civic issue review process.
                 Approval does not mean an issue is already
                 assigned, resolved, or publicly visible.
+
             </p>
 
             <a asp-controller="Issue"
                asp-action="Index"
-               class="ss-hero-link">
+               class="mt-5 inline-flex items-center gap-[9px] text-[11px] font-extrabold text-[#f3fff8]! no-underline! hover:underline!">
+
                 Track Full Issue Progress
+
                 <span aria-hidden="true">↗</span>
+
             </a>
 
         </div>
 
-        <div class="ss-hero-flow"
-             aria-label="Normal public submission process">
 
-            <div class="ss-hero-flow-title">
+        <!-- HOW VERIFICATION WORKS -->
+
+        <div aria-label="Normal public submission process"
+             class="rounded-[13px] border border-white/20 bg-[rgba(3,38,31,.22)] p-[19px] max-[1200px]:max-w-[580px] max-[600px]:p-[15px]">
+
+            <div class="mb-1 text-[9px] font-extrabold tracking-[1.1px] text-[#b9f1d6]">
+
                 HOW VERIFICATION WORKS
+
             </div>
 
-            <div class="ss-flow-item">
 
-                <span class="ss-flow-number">01</span>
+            <!-- STEP 01 -->
+
+            <div class="flex items-center gap-3 border-b border-white/[.11] py-[13px]">
+
+                <span class="grid size-[31px] shrink-0 place-items-center rounded-[9px] bg-white/15 text-[11px] font-extrabold text-[#e5fff0]">
+
+                    01
+
+                </span>
 
                 <div>
-                    <strong>Report Submitted</strong>
-                    <small>
+
+                    <strong class="block text-[11px] text-white">
+                        Report Submitted
+                    </strong>
+
+                    <small class="mt-[3px] block text-[10px] text-[#baddcc]">
+
                         Your public issue is recorded.
+
                     </small>
+
                 </div>
 
             </div>
 
-            <div class="ss-flow-item">
 
-                <span class="ss-flow-number">02</span>
+            <!-- STEP 02 -->
+
+            <div class="flex items-center gap-3 border-b border-white/[.11] py-[13px]">
+
+                <span class="grid size-[31px] shrink-0 place-items-center rounded-[9px] bg-white/15 text-[11px] font-extrabold text-[#e5fff0]">
+
+                    02
+
+                </span>
 
                 <div>
-                    <strong>Admin Verification</strong>
-                    <small>
+
+                    <strong class="block text-[11px] text-white">
+                        Admin Verification
+                    </strong>
+
+                    <small class="mt-[3px] block text-[10px] text-[#baddcc]">
+
                         An Admin approves or rejects it.
+
                     </small>
+
                 </div>
 
             </div>
 
-            <div class="ss-flow-item">
 
-                <span class="ss-flow-number">03</span>
+            <!-- STEP 03 -->
+
+            <div class="flex items-center gap-3 pt-[13px]">
+
+                <span class="grid size-[31px] shrink-0 place-items-center rounded-[9px] bg-white/15 text-[11px] font-extrabold text-[#e5fff0]">
+
+                    03
+
+                </span>
 
                 <div>
-                    <strong>Operational Review</strong>
-                    <small>
+
+                    <strong class="block text-[11px] text-white">
+                        Operational Review
+                    </strong>
+
+                    <small class="mt-[3px] block text-[10px] text-[#baddcc]">
+
                         Approved issues can enter review.
+
                     </small>
+
                 </div>
 
             </div>
@@ -159,97 +332,134 @@
          LIVE MODERATION STATISTICS
     ========================================= -->
 
-    <section class="ss-stat-grid"
-             aria-label="Submission approval statistics">
+    <section aria-label="Submission approval statistics"
+             class="mb-[25px] grid grid-cols-4 gap-[15px] max-[850px]:grid-cols-2 max-[600px]:gap-[10px] max-[390px]:grid-cols-1">
 
-        <div class="ss-stat-card">
 
-            <div class="ss-stat-top">
-                <span class="ss-stat-icon ss-icon-slate">
+        <!-- TOTAL SUBMISSIONS -->
+
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#eef2f7] text-[#5c7085]">
                     ▤
                 </span>
 
-                <span class="ss-stat-caption">
+                <span class="@statCaption">
                     PUBLIC REPORTS
                 </span>
+
             </div>
 
-            <strong class="ss-stat-value">
+            <strong class="@statValue">
                 @total
             </strong>
 
-            <h2>Total Submissions</h2>
+            <h2 class="@statTitle">
+                Total Submissions
+            </h2>
 
-            <p>Non-archived public civic reports</p>
+            <p class="@statDescription">
+
+                Non-archived public civic reports
+
+            </p>
 
         </div>
 
 
-        <div class="ss-stat-card">
+        <!-- PENDING APPROVAL -->
 
-            <div class="ss-stat-top">
-                <span class="ss-stat-icon ss-icon-amber">
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#fff4e0] text-[#a77420]">
                     ◷
                 </span>
 
-                <span class="ss-stat-caption">
+                <span class="@statCaption">
                     WAITING
                 </span>
+
             </div>
 
-            <strong class="ss-stat-value">
+            <strong class="@statValue">
                 @pending
             </strong>
 
-            <h2>Pending Approval</h2>
+            <h2 class="@statTitle">
+                Pending Approval
+            </h2>
 
-            <p>Awaiting an Admin decision</p>
+            <p class="@statDescription">
+                Awaiting an Admin decision
+            </p>
 
         </div>
 
 
-        <div class="ss-stat-card">
+        <!-- APPROVED -->
 
-            <div class="ss-stat-top">
-                <span class="ss-stat-icon ss-icon-green">
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#e8f8ef] text-[#087e56]">
                     ✓
                 </span>
 
-                <span class="ss-stat-caption">
+                <span class="@statCaption">
                     VERIFIED
                 </span>
+
             </div>
 
-            <strong class="ss-stat-value">
+            <strong class="@statValue">
                 @approved
             </strong>
 
-            <h2>Approved</h2>
+            <h2 class="@statTitle">
+                Approved
+            </h2>
 
-            <p>Accepted for normal civic review</p>
+            <p class="@statDescription">
+                Accepted for normal civic review
+            </p>
 
         </div>
 
 
-        <div class="ss-stat-card">
+        <!-- REJECTED -->
 
-            <div class="ss-stat-top">
-                <span class="ss-stat-icon ss-icon-red">
+        <div class="@statCard">
+
+            <div class="@statTop">
+
+                <span class="@statIcon bg-[#fff0f1] text-[#c54a55]">
                     !
                 </span>
 
-                <span class="ss-stat-caption">
+                <span class="@statCaption">
                     NEEDS CORRECTION
                 </span>
+
             </div>
 
-            <strong class="ss-stat-value">
+            <strong class="@statValue">
                 @rejected
             </strong>
 
-            <h2>Rejected</h2>
+            <h2 class="@statTitle">
+                Rejected
+            </h2>
 
-            <p>Review the reasons and resubmit</p>
+            <p class="@statDescription">
+
+                Review the reasons and resubmit
+
+            </p>
 
         </div>
 
@@ -260,30 +470,39 @@
          SUBMISSION LIST PANEL
     ========================================= -->
 
-    <section class="ss-panel"
-             aria-labelledby="ss-list-heading">
+    <section aria-labelledby="ss-list-heading"
+             class="@panel">
 
-        <div class="ss-panel-heading">
+        <!-- PANEL HEADING -->
+
+        <div class="flex items-center justify-between gap-[15px] border-b border-[#eaf0f4] px-[25px] py-6 max-[600px]:px-[17px] max-[600px]:py-5">
 
             <div>
 
-                <span class="ss-section-eyebrow">
+                <span class="@sectionEyebrow">
                     YOUR PUBLIC CIVIC REPORTS
                 </span>
 
-                <h2 id="ss-list-heading">
+                <h2 id="ss-list-heading"
+                    class="mt-[5px] mb-1 text-[19px] font-extrabold tracking-[-.4px] text-[#23384f] max-[600px]:text-base">
+
                     Submission Tracker
+
                 </h2>
 
-                <p>
+                <p class="m-0 text-[11px] text-[#8290a0]">
+
                     Current approval decisions for
                     the public issues you've submitted.
+
                 </p>
 
             </div>
 
-            <span class="ss-panel-count">
+            <span class="whitespace-nowrap rounded-full bg-[#edf8f1] px-[11px] py-[7px] text-[10px] font-extrabold text-[#087750] max-[390px]:hidden">
+
                 @total submissions
+
             </span>
 
         </div>
@@ -291,59 +510,91 @@
 
         @if (total == 0)
         {
-            <div class="ss-empty-state">
+            <!-- NO PUBLIC SUBMISSIONS -->
 
-                <span class="ss-empty-icon">▤</span>
+            <div class="@emptyState">
 
-                <h3>No public submissions yet</h3>
+                <span class="@emptyIcon">
+                    ▤
+                </span>
 
-                <p>
+                <h3 class="@emptyTitle">
+                    No public submissions yet
+                </h3>
+
+                <p class="@emptyDescription">
+
                     You haven't submitted a Public Civic
                     report, or your previous reports have
                     been archived. Personal/Private reports
                     are not shown on this page.
+
                 </p>
 
                 <a asp-controller="Issue"
                    asp-action="Create"
-                   class="ss-button ss-button-primary">
+                   class="@button @primaryButton">
+
                     ＋ Create Your First Public Report
+
                 </a>
 
             </div>
         }
         else
         {
-            <!-- FILTERS AND SEARCH -->
+            <!-- =====================================
+                 FILTERS AND SEARCH
+            ====================================== -->
 
-            <div class="ss-controls">
+            <div class="grid grid-cols-[minmax(0,1fr)_minmax(155px,200px)] gap-[15px] border-b border-[#edf1f4] bg-[#fbfcfd] px-[25px] py-5 max-[600px]:grid-cols-1 max-[600px]:gap-[13px] max-[600px]:p-[17px]">
 
-                <div class="ss-search-group">
 
-                    <label for="ssSearch">
+                <!-- SEARCH -->
+
+                <div class="min-w-0">
+
+                    <label for="ssSearch"
+                           class="@filterLabel">
+
                         Search submissions
+
                     </label>
 
-                    <div class="ss-search-field">
+                    <div class="relative">
 
-                        <span aria-hidden="true">⌕</span>
+                        <span aria-hidden="true"
+                              class="pointer-events-none absolute top-1/2 left-[13px] -translate-y-1/2 text-2xl leading-none text-[#8093a5]">
+
+                            ⌕
+
+                        </span>
 
                         <input type="search"
                                id="ssSearch"
                                placeholder="Search issue title or ID..."
-                               autocomplete="off" />
+                               autocomplete="off"
+                               class="@filterControl pl-[39px] placeholder:text-[#9daab8]" />
 
                     </div>
 
                 </div>
 
-                <div class="ss-sort-group">
 
-                    <label for="ssSort">
+                <!-- SORT -->
+
+                <div class="min-w-0">
+
+                    <label for="ssSort"
+                           class="@filterLabel">
+
                         Sort by
+
                     </label>
 
-                    <select id="ssSort">
+                    <select id="ssSort"
+                            class="@filterControl cursor-pointer">
+
                         <option value="newest">
                             Newest first
                         </option>
@@ -351,6 +602,7 @@
                         <option value="oldest">
                             Oldest first
                         </option>
+
                     </select>
 
                 </div>
@@ -358,51 +610,81 @@
             </div>
 
 
-            <!-- STATUS FILTER TABS -->
+            <!-- =====================================
+                 STATUS FILTER TABS
+            ====================================== -->
 
-            <div class="ss-filter-bar">
+            <div class="border-b border-[#edf1f5] px-[25px] pt-4 max-[600px]:px-[15px] max-[600px]:pt-3">
 
-                <div class="ss-filter-tabs"
-                     role="group"
-                     aria-label="Filter by approval status">
+                <div role="group"
+                     aria-label="Filter by approval status"
+                     class="flex flex-wrap items-center gap-[7px] max-[600px]:gap-[6px]">
+
+
+                    <!-- ALL -->
 
                     <button type="button"
-                            class="ss-filter-tab is-active"
+                            class="@filterTab"
+                            data-status-tab
                             data-filter="all"
                             aria-pressed="true">
 
                         All Submissions
-                        <span>@total</span>
+
+                        <span class="@filterCount">
+                            @total
+                        </span>
 
                     </button>
 
+
+                    <!-- PENDING -->
+
                     <button type="button"
-                            class="ss-filter-tab"
+                            class="@filterTab"
+                            data-status-tab
                             data-filter="@IssueModerationStatusLookup.Pending"
                             aria-pressed="false">
 
                         Pending
-                        <span>@pending</span>
+
+                        <span class="@filterCount">
+                            @pending
+                        </span>
 
                     </button>
 
+
+                    <!-- APPROVED -->
+
                     <button type="button"
-                            class="ss-filter-tab"
+                            class="@filterTab"
+                            data-status-tab
                             data-filter="@IssueModerationStatusLookup.Approved"
                             aria-pressed="false">
 
                         Approved
-                        <span>@approved</span>
+
+                        <span class="@filterCount">
+                            @approved
+                        </span>
 
                     </button>
 
+
+                    <!-- REJECTED -->
+
                     <button type="button"
-                            class="ss-filter-tab"
+                            class="@filterTab"
+                            data-status-tab
                             data-filter="@IssueModerationStatusLookup.Rejected"
                             aria-pressed="false">
 
                         Rejected
-                        <span>@rejected</span>
+
+                        <span class="@filterCount">
+                            @rejected
+                        </span>
 
                     </button>
 
@@ -411,27 +693,38 @@
             </div>
 
 
-            <div class="ss-results-bar">
+            <!-- =====================================
+                 RESULTS BAR
+            ====================================== -->
+
+            <div class="flex items-center justify-between gap-[15px] px-[25px] py-[15px] max-[600px]:px-[17px] max-[600px]:py-[13px]">
 
                 <span id="ssResultsCount"
                       role="status"
-                      aria-live="polite">
+                      aria-live="polite"
+                      class="text-[11px] font-semibold text-[#8492a2]">
+
                     Showing @total of @total submissions
+
                 </span>
 
                 <button type="button"
                         id="ssClearFilters"
-                        class="ss-clear-button">
+                        class="cursor-pointer border-0 bg-transparent p-1 font-[inherit] text-[11px] font-extrabold text-[#087750] hover:underline">
+
                     Clear Filters
+
                 </button>
 
             </div>
 
 
-            <!-- ACTUAL REPORT RECORDS -->
+            <!-- =====================================
+                 ACTUAL SUBMISSION RECORDS
+            ====================================== -->
 
-            <div class="ss-submission-list"
-                 id="ssSubmissionList">
+            <div id="ssSubmissionList"
+                 class="px-[25px] pb-[25px] max-[600px]:px-[13px] max-[600px]:pb-[17px]">
 
                 @foreach (var item in Model)
                 {
@@ -448,32 +741,47 @@
                         IssueModerationStatusLookup.Rejected;
 
                     string badgeClass = isApproved
-                        ? "ss-badge-green"
+                        ? "border-[#bde6ce] bg-[#eaf9f0] text-[#0b7b52]"
                         : isRejected
-                            ? "ss-badge-red"
-                            : "ss-badge-amber";
+                            ? "border-[#efc7cb] bg-[#fff0f1] text-[#ba434c]"
+                            : "border-[#f0dfb5] bg-[#fff7e6] text-[#a36d1a]";
 
                     string cardClass = isRejected
-                        ? "ss-card-rejected"
+                        ? "border-l-[3px] border-l-[#d7636b]"
                         : isApproved
-                            ? "ss-card-approved"
-                            : "ss-card-pending";
+                            ? "border-l-[3px] border-l-[#14a36f]"
+                            : "border-l-[3px] border-l-[#d2a04c]";
 
-                    <article class="ss-submission-card @cardClass"
+                    string recordDotClass = isRejected
+                        ? "text-[#d3616b]"
+                        : isApproved
+                            ? "text-[#13a46e]"
+                            : "text-[#d6a24d]";
+
+                    <article data-submission-card
                              data-status="@item.Status"
                              data-search="@(item.IssueId + " " + item.Title)"
-                             data-submitted="@item.SubmittedAt.ToString("yyyy-MM-ddTHH:mm:ss.fffffff")">
+                             data-submitted="@item.SubmittedAt.ToString("yyyy-MM-ddTHH:mm:ss.fffffff")"
+                             class="@submissionCard @cardClass">
 
-                        <!-- CARD TITLE -->
 
-                        <div class="ss-submission-header">
+                        <!-- =================================
+                             SUBMISSION TITLE
+                        ================================== -->
 
-                            <div class="ss-submission-main">
+                        <div class="flex items-start justify-between gap-[18px] px-[23px] pt-[23px] pb-[17px] max-[600px]:flex-col max-[600px]:gap-[13px] max-[600px]:px-4 max-[600px]:py-[18px]">
 
-                                <div class="ss-submission-overline">
+                            <div class="min-w-0 flex-1">
 
-                                    <span class="ss-issue-number">
+
+                                <!-- OVERLINE -->
+
+                                <div class="mb-[9px] flex flex-wrap items-center gap-2 text-[9px] font-extrabold tracking-[.7px] text-[#94a2b0]">
+
+                                    <span class="text-[#0d8058]">
+
                                         ISSUE #@item.IssueId
+
                                     </span>
 
                                     <span aria-hidden="true">
@@ -486,18 +794,32 @@
 
                                 </div>
 
-                                <h3>
+
+                                <!-- TITLE -->
+
+                                <h3 class="mt-0 mb-[9px] text-base leading-[1.45] font-extrabold tracking-[-.3px] [overflow-wrap:anywhere]">
+
                                     <a asp-controller="Issue"
                                        asp-action="Details"
-                                       asp-route-id="@item.IssueId">
+                                       asp-route-id="@item.IssueId"
+                                       class="text-[#253c51]! no-underline! hover:text-[#047857]!">
+
                                         @item.Title
+
                                     </a>
+
                                 </h3>
 
-                                <div class="ss-submission-date">
 
-                                    <span aria-hidden="true">
+                                <!-- SUBMITTED DATE -->
+
+                                <div class="text-[10px] text-[#93a1af]">
+
+                                    <span aria-hidden="true"
+                                          class="text-[13px]">
+
                                         ◷
+
                                     </span>
 
                                     Originally reported
@@ -508,9 +830,12 @@
 
                             </div>
 
-                            <span class="ss-status-badge @badgeClass">
 
-                                <span class="ss-badge-dot"></span>
+                            <!-- MODERATION BADGE -->
+
+                            <span class="@statusBadge @badgeClass">
+
+                                <span class="size-[7px] rounded-full bg-current"></span>
 
                                 @item.StatusName
 
@@ -519,30 +844,38 @@
                         </div>
 
 
-                        <!-- CURRENT APPROVAL STATE -->
+                        <!-- =================================
+                             CURRENT APPROVAL DECISION
+                        ================================== -->
 
-                        <div class="ss-decision-content">
+                        <div class="px-[23px] pb-5 max-[600px]:px-4 max-[600px]:pb-[17px]">
 
                             @if (isPending)
                             {
-                                <div class="ss-decision-message ss-message-pending">
+                                <div class="@decisionMessage border-[#f1e2bd] bg-[#fffaf0]">
 
-                                    <span class="ss-message-icon">
+                                    <span class="@decisionIcon bg-[#ffefd0] text-[#a87520]">
+
                                         ◷
+
                                     </span>
 
-                                    <div>
+                                    <div class="min-w-0">
 
-                                        <strong>
+                                        <strong class="@decisionTitle text-[#966b26]">
+
                                             Awaiting Admin verification
+
                                         </strong>
 
-                                        <p>
+                                        <p class="@decisionDescription">
+
                                             Your submission is currently
                                             Pending Approval. An authorized
                                             Admin must review it before
                                             the normal operational
                                             workflow can begin.
+
                                         </p>
 
                                     </div>
@@ -551,24 +884,30 @@
                             }
                             else if (isApproved)
                             {
-                                <div class="ss-decision-message ss-message-approved">
+                                <div class="@decisionMessage border-[#c9ead7] bg-[#f1faf5]">
 
-                                    <span class="ss-message-icon">
+                                    <span class="@decisionIcon bg-[#dcf3e5] text-[#0b8157]">
+
                                         ✓
+
                                     </span>
 
-                                    <div>
+                                    <div class="min-w-0">
 
-                                        <strong>
+                                        <strong class="@decisionTitle text-[#126e4d]">
+
                                             Submission approved
+
                                         </strong>
 
-                                        <p>
+                                        <p class="@decisionDescription">
+
                                             Your report passed submission
                                             verification and can proceed
                                             through normal civic review.
                                             Check Issue Details to see
                                             its actual workflow progress.
+
                                         </p>
 
                                     </div>
@@ -577,23 +916,31 @@
                             }
                             else if (isRejected)
                             {
-                                <div class="ss-decision-message ss-message-rejected">
+                                <!-- REJECTED SUBMISSION -->
 
-                                    <span class="ss-message-icon">
+                                <div class="@decisionMessage border-[#f0d2d5] bg-[#fff6f6]">
+
+                                    <span class="@decisionIcon bg-[#fbe4e7] text-[#c04955]">
+
                                         !
+
                                     </span>
 
-                                    <div>
+                                    <div class="min-w-0">
 
-                                        <strong>
+                                        <strong class="@decisionTitle text-[#a93e49]">
+
                                             Submission rejected
+
                                         </strong>
 
-                                        <p>
+                                        <p class="@decisionDescription">
+
                                             Review the Admin's explanation,
                                             correct your report, and
                                             save your changes to request
                                             verification again.
+
                                         </p>
 
                                     </div>
@@ -601,26 +948,34 @@
                                 </div>
 
 
-                                <div class="ss-rejection-reason">
+                                <!-- REJECTION REASON -->
 
-                                    <span class="ss-reason-label">
+                                <div class="mt-3 rounded-lg border border-[#efd9d7] border-l-[3px] border-l-[#d16964] bg-[#fffafa] px-[17px] py-4">
+
+                                    <span class="mb-[7px] block text-[9px] font-extrabold tracking-[1px] text-[#a74f49]">
+
                                         REJECTION REASON
+
                                     </span>
 
                                     @if (!string.IsNullOrWhiteSpace(
                                         item.RejectionReason))
                                     {
-                                        <p>
+                                        <p class="m-0 whitespace-pre-wrap text-[11px] leading-[1.85] text-[#805d59] [overflow-wrap:anywhere]">
+
                                             @item.RejectionReason
+
                                         </p>
                                     }
                                     else
                                     {
-                                        <p>
+                                        <p class="m-0 whitespace-pre-wrap text-[11px] leading-[1.85] text-[#805d59] [overflow-wrap:anywhere]">
+
                                             A detailed reason is not
                                             available in this record.
                                             Review your related
                                             notification or issue details.
+
                                         </p>
                                     }
 
@@ -628,23 +983,29 @@
                             }
                             else
                             {
-                                <div class="ss-decision-message">
+                                <div class="@decisionMessage">
 
-                                    <span class="ss-message-icon">
+                                    <span class="@decisionIcon">
+
                                         i
+
                                     </span>
 
-                                    <div>
+                                    <div class="min-w-0">
 
-                                        <strong>
+                                        <strong class="@decisionTitle">
+
                                             Status information
+
                                         </strong>
 
-                                        <p>
+                                        <p class="@decisionDescription">
+
                                             This submission has an
                                             unrecognized approval state.
                                             Open Issue Details for
                                             additional information.
+
                                         </p>
 
                                     </div>
@@ -655,42 +1016,73 @@
                         </div>
 
 
-                        <!-- CARD ACTIONS -->
+                        <!-- =================================
+                             SUBMISSION FOOTER
+                        ================================== -->
 
-                        <div class="ss-submission-footer">
+                        <div class="flex flex-wrap items-center justify-between gap-x-[18px] gap-y-3 border-t border-[#edf1f5] bg-[#fbfcfd] px-[23px] py-[15px] max-[600px]:px-4">
 
-                            <div class="ss-record-note">
+                            <!-- STATUS NOTE -->
+
+                            <div class="text-[10px] font-bold text-[#8a98a6]">
 
                                 @if (isPending)
                                 {
                                     <span>
-                                        <span aria-hidden="true">●</span>
+
+                                        <span aria-hidden="true"
+                                              class="@recordDotClass mr-1 text-[9px]">
+
+                                            ●
+
+                                        </span>
+
                                         Awaiting decision
+
                                     </span>
                                 }
                                 else if (isApproved)
                                 {
                                     <span>
-                                        <span aria-hidden="true">●</span>
+
+                                        <span aria-hidden="true"
+                                              class="@recordDotClass mr-1 text-[9px]">
+
+                                            ●
+
+                                        </span>
+
                                         Verification completed
+
                                     </span>
                                 }
                                 else if (isRejected)
                                 {
                                     <span>
-                                        <span aria-hidden="true">●</span>
+
+                                        <span aria-hidden="true"
+                                              class="@recordDotClass mr-1 text-[9px]">
+
+                                            ●
+
+                                        </span>
+
                                         Correction available
+
                                     </span>
                                 }
 
                             </div>
 
-                            <div class="ss-card-actions">
+
+                            <!-- ACTION BUTTONS -->
+
+                            <div class="flex flex-wrap items-center gap-[9px] max-[600px]:w-full max-[600px]:[&_a]:flex-1 max-[390px]:flex-col max-[390px]:items-stretch max-[390px]:[&_a]:w-full">
 
                                 <a asp-controller="Issue"
                                    asp-action="Details"
                                    asp-route-id="@item.IssueId"
-                                   class="ss-button ss-button-outline ss-button-small">
+                                   class="@button @outlineButton @smallButton">
 
                                     View Issue Details ↗
 
@@ -701,7 +1093,7 @@
                                     <a asp-controller="Issue"
                                        asp-action="Edit"
                                        asp-route-id="@item.IssueId"
-                                       class="ss-button ss-button-primary ss-button-small">
+                                       class="@button @primaryButton @smallButton">
 
                                         ✎ Correct &amp; Resubmit
 
@@ -718,25 +1110,35 @@
             </div>
 
 
-            <!-- NO SEARCH/FILTER RESULTS -->
+            <!-- =====================================
+                 NO SEARCH / FILTER RESULTS
+            ====================================== -->
 
-            <div class="ss-empty-state ss-no-results"
-                 id="ssNoResults"
-                 hidden>
+            <div id="ssNoResults"
+                 hidden
+                 class="@emptyState hidden">
 
-                <span class="ss-empty-icon">⌕</span>
+                <span class="@emptyIcon">
+                    ⌕
+                </span>
 
-                <h3>No matching submissions</h3>
+                <h3 class="@emptyTitle">
 
-                <p>
+                    No matching submissions
+
+                </h3>
+
+                <p class="@emptyDescription">
+
                     Try another issue title or number,
                     or clear your filters to view
                     all public submissions.
+
                 </p>
 
                 <button type="button"
                         id="ssResetEmpty"
-                        class="ss-button ss-button-outline">
+                        class="@button @outlineButton">
 
                     Clear Filters
 
@@ -753,75 +1155,113 @@
          ADDITIONAL GUIDANCE
     ========================================= -->
 
-    <section class="ss-help-section">
+    <section class="mb-[23px]">
 
-        <div class="ss-help-heading">
+        <!-- HELP HEADING -->
 
-            <span class="ss-section-eyebrow">
+        <div class="mb-[17px]">
+
+            <span class="@sectionEyebrow">
+
                 UNDERSTANDING THE PROCESS
+
             </span>
 
-            <h2>What each decision means</h2>
+            <h2 class="mt-[5px] mb-[5px] text-xl font-extrabold text-[#24384c]">
 
-            <p>
+                What each decision means
+
+            </h2>
+
+            <p class="m-0 text-[11px] text-[#8291a1]">
+
                 Submission verification is separate
                 from the later operational workflow.
+
             </p>
 
         </div>
 
-        <div class="ss-help-grid">
 
-            <article class="ss-help-card">
+        <!-- THREE HELP CARDS -->
 
-                <span class="ss-help-icon ss-icon-amber">
+        <div class="grid grid-cols-3 gap-[15px] max-[850px]:grid-cols-1">
+
+
+            <!-- PENDING -->
+
+            <article class="@helpCard">
+
+                <span class="@helpIcon bg-[#fff4e0] text-[#a77420]">
+
                     ◷
+
                 </span>
 
-                <h3>Pending Approval</h3>
+                <h3 class="@helpTitle">
+                    Pending Approval
+                </h3>
 
-                <p>
+                <p class="@helpDescription">
+
                     Your public submission is waiting
                     for an Admin decision. It is not
                     yet in the normal operational
                     review or Staff assignment process.
+
                 </p>
 
             </article>
 
 
-            <article class="ss-help-card">
+            <!-- APPROVED -->
 
-                <span class="ss-help-icon ss-icon-green">
+            <article class="@helpCard">
+
+                <span class="@helpIcon bg-[#e8f8ef] text-[#087e56]">
+
                     ✓
+
                 </span>
 
-                <h3>Approved</h3>
+                <h3 class="@helpTitle">
+                    Approved
+                </h3>
 
-                <p>
+                <p class="@helpDescription">
+
                     Your submission passed verification.
                     It is eligible for normal review,
                     but it may still be Reported,
                     Under Review, or at a later
                     workflow stage.
+
                 </p>
 
             </article>
 
 
-            <article class="ss-help-card">
+            <!-- REJECTED -->
 
-                <span class="ss-help-icon ss-icon-red">
+            <article class="@helpCard">
+
+                <span class="@helpIcon bg-[#fff0f1] text-[#c54a55]">
+
                     !
+
                 </span>
 
-                <h3>Rejected</h3>
+                <h3 class="@helpTitle">
+                    Rejected
+                </h3>
 
-                <p>
+                <p class="@helpDescription">
+
                     Read the rejection explanation
                     carefully. You can edit an eligible
                     rejected submission and save it
                     to restart the approval process.
+
                 </p>
 
             </article>
@@ -831,33 +1271,44 @@
     </section>
 
 
-    <!-- PRIVACY REMINDER -->
+    <!-- ========================================
+         PRIVACY REMINDER
+    ========================================= -->
 
-    <div class="ss-privacy-note">
+    <div class="flex items-center gap-[15px] rounded-xl border border-[#dce8e1] bg-[#f5faf7] px-[22px] py-[19px] max-[850px]:flex-wrap max-[600px]:items-start max-[600px]:p-[17px]">
 
-        <span class="ss-privacy-icon">
+        <span class="grid size-[41px] shrink-0 place-items-center rounded-[11px] bg-[#e3f2e9] text-[23px] text-[#0c7c55]">
+
             ♧
+
         </span>
 
-        <div>
+        <div class="min-w-0 flex-1">
 
-            <strong>
+            <strong class="block text-xs font-extrabold text-[#2a5943]">
+
                 Looking for a Personal / Private report?
+
             </strong>
 
-            <p>
+            <p class="mt-1 mb-0 text-[10px] leading-[1.8] text-[#708b79]">
+
                 This page shows only your Public Civic
                 submissions. Personal/Private issues
                 are owner-restricted and do not
                 require public civic submission approval.
                 Find them in My Issues.
+
             </p>
 
         </div>
 
         <a asp-controller="Issue"
-           asp-action="Index">
+           asp-action="Index"
+           class="text-[11px] font-extrabold whitespace-nowrap text-[#087b55]! no-underline! hover:underline! max-[600px]:ml-14 max-[390px]:ml-0">
+
             My Issues ↗
+
         </a>
 
     </div>
@@ -865,13 +1316,9 @@
 </div>
 
 
-@section Styles {
-    <link rel="stylesheet"
-          href="~/css/submission-status.css"
-          asp-append-version="true" />
-}
-
-
+<!-- ============================================
+     CLIENT-SIDE FILTERING AND SORTING
+============================================= -->
 @section Scripts {
 
     <script>
@@ -885,12 +1332,15 @@
                 return;
             }
 
+            // Use data attributes rather than
+            // the old custom CSS class selectors.
+
             const cards = Array.from(
-                list.querySelectorAll(".ss-submission-card")
+                list.querySelectorAll("[data-submission-card]")
             );
 
             const tabs = Array.from(
-                document.querySelectorAll(".ss-filter-tab")
+                document.querySelectorAll("[data-status-tab]")
             );
 
             const search =
@@ -913,87 +1363,159 @@
 
             let selectedStatus = "all";
 
+
+            // =========================================
+            // SORT, SEARCH AND FILTER
+            // =========================================
+
             function updateCards() {
+
                 const searchTerm =
-                    search.value.trim().toLocaleLowerCase();
+                    search.value.trim().toLowerCase();
 
                 const ordered = [...cards].sort((a, b) => {
-                    const first = a.dataset.submitted;
-                    const second = b.dataset.submitted;
+
+                    const first =
+                        a.dataset.submitted || "";
+
+                    const second =
+                        b.dataset.submitted || "";
 
                     return sort.value === "oldest"
                         ? first.localeCompare(second)
                         : second.localeCompare(first);
                 });
 
+
+                // Reorder the existing server-rendered
+                // submission records.
+
                 ordered.forEach(card => {
                     list.appendChild(card);
                 });
 
+
                 let visible = 0;
 
                 cards.forEach(card => {
+
                     const statusMatches =
                         selectedStatus === "all" ||
                         card.dataset.status === selectedStatus;
 
                     const textMatches =
                         searchTerm.length === 0 ||
-                        card.dataset.search
-                            .toLocaleLowerCase()
+                        (card.dataset.search || "")
+                            .toLowerCase()
                             .includes(searchTerm);
 
-                    const show = statusMatches && textMatches;
+                    const show =
+                        statusMatches && textMatches;
+
+                    // Preserve native visibility and
+                    // Tailwind's hidden utility together.
 
                     card.hidden = !show;
+
+                    card.classList.toggle(
+                        "hidden",
+                        !show
+                    );
 
                     if (show) {
                         visible++;
                     }
                 });
 
+
                 results.textContent =
                     `Showing ${visible} of ${cards.length} submissions`;
 
-                noResults.hidden = visible !== 0;
+
+                // Original no-results display.
+
+                const showNoResults = visible === 0;
+
+                noResults.hidden = !showNoResults;
+
+                noResults.classList.toggle(
+                    "hidden",
+                    !showNoResults
+                );
             }
 
+
+            // =========================================
+            // ACTIVE STATUS TAB
+            // =========================================
+
             function setStatus(value) {
+
                 selectedStatus = value;
 
                 tabs.forEach(tab => {
+
                     const active =
                         tab.dataset.filter === value;
 
-                    tab.classList.toggle(
-                        "is-active",
-                        active
-                    );
+                    // Tailwind aria-pressed utilities
+                    // handle the original active-tab
+                    // background, text and count styles.
 
                     tab.setAttribute(
                         "aria-pressed",
                         active ? "true" : "false"
                     );
+
                 });
 
                 updateCards();
             }
 
+
+            // =========================================
+            // RESET FILTERS
+            // =========================================
+
             function resetFilters() {
+
                 search.value = "";
+
                 sort.value = "newest";
 
                 setStatus("all");
             }
 
+
+            // =========================================
+            // EVENTS
+            // =========================================
+
             tabs.forEach(tab => {
-                tab.addEventListener("click", function () {
-                    setStatus(tab.dataset.filter);
-                });
+
+                tab.addEventListener(
+                    "click",
+                    function () {
+
+                        setStatus(
+                            tab.dataset.filter
+                        );
+
+                    }
+                );
+
             });
 
-            search.addEventListener("input", updateCards);
-            sort.addEventListener("change", updateCards);
+
+            search.addEventListener(
+                "input",
+                updateCards
+            );
+
+            sort.addEventListener(
+                "change",
+                updateCards
+            );
 
             clearButton.addEventListener(
                 "click",
@@ -1005,7 +1527,11 @@
                 resetFilters
             );
 
+
+            // Initial state.
+
             updateCards();
+
         })();
     </script>
 }

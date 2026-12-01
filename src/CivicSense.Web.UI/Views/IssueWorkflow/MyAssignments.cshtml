@@ -1,75 +1,128 @@
 ﻿@model List<CivicSense.Facade.DTOs.WorkflowAssignmentDto>
 @using CivicSense.Entities
+
 @{
     ViewData["Title"] = "My Assigned Issues";
+    string button = "inline-flex min-h-9 items-center justify-center rounded-md border px-3 py-2 text-xs font-semibold no-underline! transition-colors";
 }
-<h2>Staff — My Assigned Issues</h2>
-<p class="text-muted">Manage your assigned public civic issues.</p>
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-}
-<p><a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Back to Dashboard</a></p>
-@if (Model.Count == 0)
-{
-    <div class="alert alert-info">No issues are currently assigned to you.</div>
-}
-else
-{
-    <div class="row">
-        @foreach (var assignment in Model)
-        {
-            <div class="col-md-6 mb-4">
-                <div class="card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">@assignment.Title</h5>
-                        <p class="text-muted">Issue #@assignment.IssueId</p>
-                        <p><strong>Category:</strong> @assignment.CategoryName</p>
-                        <p><strong>Description:</strong> @assignment.Description</p>
-                        <p><strong>Address:</strong> @assignment.Address</p>
-                        <p><strong>Status:</strong> <span class="badge bg-primary">@assignment.StatusName</span></p>
-                        <p><strong>Priority:</strong> @assignment.PriorityName</p>
-                        <p><strong>Assigned:</strong> @assignment.AssignedAt.ToString("dd MMM yyyy HH:mm") UTC</p>
+
+<div class="w-full text-[#212529]">
+
+    <h1 class="mb-2 text-2xl font-semibold">Staff — My Assigned Issues</h1>
+    <p class="mb-4 text-sm text-[#6c757d]">Manage your assigned public civic issues.</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status" class="mb-4 rounded-md border border-[#badbcc] bg-[#d1e7dd] p-4 text-sm text-[#0f5132]">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert" class="mb-4 rounded-md border border-[#f5c2c7] bg-[#f8d7da] p-4 text-sm text-[#842029]">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <a asp-controller="Dashboard" asp-action="Index"
+       class="@button mb-4 border-[#6c757d] bg-[#6c757d] text-white! hover:bg-[#5c636a]">
+        Back to Dashboard
+    </a>
+
+    @if (Model.Count == 0)
+    {
+        <div role="status" class="rounded-md border border-[#b6d4fe] bg-[#cff4fc] p-4 text-sm text-[#055160]">
+            No issues are currently assigned to you.
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            @foreach (var assignment in Model)
+            {
+                <article class="flex h-full flex-col rounded-md border border-[#dee2e6] bg-white">
+                    <div class="flex-1 p-4">
+                        <h2 class="mb-2 text-xl font-medium">@assignment.Title</h2>
+                        <p class="mb-3 text-sm text-[#6c757d]">Issue #@assignment.IssueId</p>
+                        <p class="mb-2"><strong>Category:</strong> @assignment.CategoryName</p>
+                        <p class="mb-2 whitespace-pre-wrap break-words"><strong>Description:</strong> @assignment.Description</p>
+                        <p class="mb-2 break-words"><strong>Address:</strong> @assignment.Address</p>
+                        <p class="mb-2">
+                            <strong>Status:</strong>
+                            <span class="rounded bg-[#0d6efd] px-2 py-1 text-xs font-bold text-white">
+                                @assignment.StatusName
+                            </span>
+                        </p>
+                        <p class="mb-2"><strong>Priority:</strong> @assignment.PriorityName</p>
+                        <p class="mb-2"><strong>Assigned:</strong> @assignment.AssignedAt.ToString("dd MMM yyyy HH:mm") UTC</p>
+
                         @if (assignment.ExpectedCompletionAt.HasValue)
                         {
-                            <p><strong>Expected completion:</strong> @assignment.ExpectedCompletionAt.Value.ToString("dd MMM yyyy")</p>
+                            <p class="mb-2">
+                                <strong>Expected completion:</strong>
+                                @assignment.ExpectedCompletionAt.Value.ToString("dd MMM yyyy")
+                            </p>
                         }
+
                         @if (!string.IsNullOrWhiteSpace(assignment.AssignmentNote))
                         {
-                            <p><strong>Assignment note:</strong> @assignment.AssignmentNote</p>
+                            <p class="mb-2 whitespace-pre-wrap break-words">
+                                <strong>Assignment note:</strong> @assignment.AssignmentNote
+                            </p>
                         }
-                        <a asp-controller="Issue" asp-action="Details" asp-route-id="@assignment.IssueId" class="btn btn-outline-primary btn-sm">View Issue</a>
-                        <a asp-action="History" asp-route-id="@assignment.IssueId" class="btn btn-outline-secondary btn-sm">View History</a>
-                        <hr />
+
+                        <div class="flex flex-wrap gap-2">
+                            <a asp-controller="Issue" asp-action="Details"
+                               asp-route-id="@assignment.IssueId"
+                               class="@button border-[#0d6efd] text-[#0d6efd]! hover:bg-blue-50">
+                                View Issue
+                            </a>
+                            <a asp-action="History" asp-route-id="@assignment.IssueId"
+                               class="@button border-[#6c757d] text-[#6c757d]! hover:bg-slate-50">
+                                View History
+                            </a>
+                        </div>
+
+                        <hr class="my-4 border-[#dee2e6]" />
+
                         @if (assignment.Status == IssueStatusLookup.Assigned)
                         {
                             <form asp-action="StartWork" asp-route-id="@assignment.IssueId" method="post">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-primary w-100">Start Work</button>
+                                <button type="submit"
+                                        class="@button w-full border-[#0d6efd] bg-[#0d6efd] text-white hover:bg-[#0a58ca]">
+                                    Start Work
+                                </button>
                             </form>
                         }
                         else if (assignment.Status == IssueStatusLookup.InProgress)
                         {
                             <form asp-action="Resolve" asp-route-id="@assignment.IssueId" method="post">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-success w-100" onclick="return confirm('Mark this issue as resolved?');">Mark as Resolved</button>
+                                <button type="submit"
+                                        onclick="return confirm('Mark this issue as resolved?');"
+                                        class="@button w-full border-[#198754] bg-[#198754] text-white hover:bg-[#146c43]">
+                                    Mark as Resolved
+                                </button>
                             </form>
                         }
                         else if (assignment.Status == IssueStatusLookup.Resolved)
                         {
-                            <div class="alert alert-success mb-0">This issue is resolved.</div>
+                            <div role="status" class="rounded-md border border-[#badbcc] bg-[#d1e7dd] p-3 text-sm text-[#0f5132]">
+                                This issue is resolved.
+                            </div>
                         }
                         else
                         {
-                            <p class="text-muted mb-0">No workflow action is available for the current status.</p>
+                            <p class="mb-0 text-sm text-[#6c757d]">
+                                No workflow action is available for the current status.
+                            </p>
                         }
                     </div>
-                </div>
-            </div>
-        }
-    </div>
-}
+                </article>
+            }
+        </div>
+    }
+
+</div>

@@ -9,10 +9,153 @@
             ? "A"
             : Model.FullName.Trim()[0]
                 .ToString().ToUpperInvariant();
+
+    // Tailwind utility groups matching the original
+    // admin-dashboard.css design.
+
+    string navLink =
+        "my-[3px] flex min-h-[43px] items-center gap-[11px] rounded-[9px] border border-transparent px-3 py-[10px] text-xs font-semibold text-[#b8c7da] no-underline transition-colors duration-200 hover:bg-[#22344d] hover:text-white";
+
+    string navIcon =
+        "grid h-[22px] w-[21px] min-w-[21px] place-items-center text-[19px] leading-none text-[#92a8c5]";
+
+    string navCaption =
+        "mx-[13px] mt-0 mb-[10px] text-[9px] font-extrabold tracking-[1.45px] text-[#72869f]";
+
+    string navCount =
+        "ml-auto min-w-6 rounded-md bg-[#30415e] px-[7px] py-[2px] text-center text-[10px] font-extrabold text-[#d5e6ff]";
+
+    string button =
+        "inline-flex min-h-[42px] items-center justify-center gap-[10px] whitespace-nowrap rounded-[9px] border border-transparent px-4 py-[11px] text-[11px] font-extrabold no-underline transition-all duration-200 hover:-translate-y-[2px] max-[620px]:flex-1 max-[380px]:w-full max-[380px]:basis-full";
+
+    string panel =
+        "min-w-0 overflow-hidden rounded-[14px] border border-[#e3eaf2] bg-white shadow-[0_5px_26px_rgba(18,36,63,.045)]";
+
+    string panelHeading =
+        "flex items-start justify-between gap-3 px-[23px] pt-[23px] pb-[18px] max-[620px]:px-[17px] max-[620px]:pt-[19px] max-[620px]:pb-[15px]";
+
+    string sectionLabel =
+        "text-[9px] font-extrabold tracking-[1.5px] text-[#285ed0]";
+
+    string panelTitle =
+        "mt-[6px] mb-[3px] text-base leading-[1.35] font-extrabold tracking-[-.35px] text-[#142238] max-[620px]:text-[15px]";
+
+    string panelDescription =
+        "m-0 text-[11px] leading-[1.65] text-[#738197]";
+
+    string viewLink =
+        "pt-[14px] text-[11px] font-extrabold whitespace-nowrap text-[#245cc6] no-underline hover:underline";
+
+    string statCard =
+        "min-h-[163px] min-w-0 rounded-[14px] border border-[#e3eaf2] bg-white px-4 py-5 shadow-[0_5px_26px_rgba(18,36,63,.045)] min-[1500px]:p-[22px] max-[1420px]:min-h-[139px] max-[620px]:min-h-[139px] max-[620px]:px-[13px] max-[620px]:py-4 max-[380px]:min-h-[122px]";
+
+    string statIcon =
+        "grid size-[34px] place-items-center rounded-[10px] text-xl leading-none";
+
+    string statTag =
+        "text-right text-[8px] font-extrabold tracking-[.45px] text-[#a0aab6] max-[620px]:text-[7px]";
+
+    string statNumber =
+        "mt-[17px] mb-1 text-[29px] leading-[1.1] font-extrabold tracking-[-.7px] tabular-nums max-[620px]:text-[25px]";
+
+    string statTitle =
+        "m-0 text-[11px] font-extrabold";
+
+    string statDescription =
+        "mt-[5px] mb-0 text-[9px] leading-[1.5] text-[#8c99aa]";
+
+    string mainGrid =
+        "mb-6 grid grid-cols-2 gap-5 max-[1180px]:grid-cols-1 max-[620px]:mb-4 max-[620px]:gap-[15px]";
+
+    string secondaryGrid =
+        "mb-6 grid grid-cols-2 gap-5 max-[900px]:grid-cols-1 max-[620px]:mb-4 max-[620px]:gap-[15px]";
+
+    string table =
+        "w-full min-w-[485px] border-collapse max-[1180px]:min-w-[600px] max-[620px]:min-w-[510px]";
+
+    string tableHead =
+        "border-y border-[#e9eef4] bg-[#f9fbfd] px-[13px] py-3 text-left text-[9px] font-extrabold tracking-[.6px] whitespace-nowrap text-[#96a3b3]";
+
+    string tableCell =
+        "border-b border-[#eef2f6] px-[13px] py-[17px] align-middle";
+
+    string tableIssueTitle =
+        "max-w-[210px] text-xs leading-[1.45] font-extrabold text-[#293b53]";
+
+    string tableIssueSub =
+        "mt-[5px] text-[10px] text-[#95a2b2]";
+
+    string tableAction =
+        "text-[11px] font-extrabold whitespace-nowrap text-[#2459c3] no-underline hover:underline";
+
+    string badge =
+        "inline-flex items-center whitespace-nowrap rounded-md border border-transparent px-2 py-[5px] text-[10px] font-extrabold";
+
+    string panelFooter =
+        "flex items-center justify-between gap-[10px] border-t border-[#edf1f6] px-[23px] py-[14px] text-[10px] text-[#8b99aa]";
+
+    string emptyState =
+        "px-[23px] py-[43px] text-center";
+
+    string emptyIcon =
+        "mx-auto mb-[13px] grid size-[50px] place-items-center rounded-[14px] bg-[#edf3ff] text-[25px] text-[#4775cb]";
+
+    string emptyTitle =
+        "mt-0 mb-[6px] text-[13px] font-bold text-[#31435b]";
+
+    string emptyDescription =
+        "mx-auto my-0 max-w-[310px] text-[11px] leading-[1.8] text-[#8a99a8]";
+
+    string shortcut =
+        "flex items-center gap-[13px] border-t border-[#edf1f6] py-[13px] text-inherit no-underline transition-colors duration-200 hover:bg-[#fafcff]";
+
+    string shortcutIcon =
+        "grid size-[38px] shrink-0 place-items-center rounded-[10px] text-[21px]";
+
+    string shortcutTitle =
+        "block text-xs font-bold text-[#293c56]";
+
+    string shortcutDescription =
+        "mt-1 block text-[10px] text-[#92a0ad]";
+}
+
+@functions {
+    // Existing ViewModel returns the old badge class names.
+    // Translate those names into Tailwind classes.
+    // No change to AdminDashboardViewModel.cs is needed.
+
+    private static string BadgeTone(string? original) =>
+        original switch
+        {
+            "ad-gray" =>
+                "bg-[#f1f4f8] text-[#64748b] border-[#e3e8ee]",
+
+            "ad-amber" =>
+                "bg-[#fff7e6] text-[#a66b17] border-[#f3e0b2]",
+
+            "ad-blue" =>
+                "bg-[#edf4ff] text-[#2868ca] border-[#d3e2fd]",
+
+            "ad-indigo" =>
+                "bg-[#f1efff] text-[#6250af] border-[#ded8fc]",
+
+            "ad-cyan" =>
+                "bg-[#ebfbff] text-[#097d96] border-[#c3ebf5]",
+
+            "ad-green" =>
+                "bg-[#eafaf1] text-[#087d53] border-[#bce9cc]",
+
+            "ad-red" =>
+                "bg-[#fff1f2] text-[#c2414b] border-[#f4cbd0]",
+
+            _ =>
+                "bg-[#f1f4f8] text-[#64748b] border-[#e3e8ee]"
+        };
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
+
 <head>
     <meta charset="utf-8" />
 
@@ -34,216 +177,331 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
           rel="stylesheet" />
 
+    <!-- COMPILED TAILWIND CSS -->
     <link rel="stylesheet"
-          href="~/css/admin-dashboard.css"
+          href="~/css/civicsense-tailwind.css"
           asp-append-version="true" />
+
 </head>
 
-<body class="ad-body">
+<body class="m-0 bg-[#f4f7fb] font-['Inter',Arial,sans-serif] text-[13px] leading-[1.65] text-[#142238] antialiased [&_*]:box-border">
 
-    <div class="ad-app">
+    <div class="flex min-h-screen">
 
-        <!-- ======================================
+        <!-- ========================================
          ADMIN SIDEBAR
-    ======================================= -->
+    ========================================= -->
 
-        <aside class="ad-sidebar">
+        <aside class="sticky top-0 flex h-screen w-[264px] min-w-[264px] flex-col overflow-y-auto bg-[#101c2e] text-[#d5e1f0] [scrollbar-width:thin] [scrollbar-color:#394e68_transparent] max-[1180px]:w-[238px] max-[1180px]:min-w-[238px] max-[900px]:hidden">
+
+            <!-- BRAND -->
 
             <a asp-controller="Home"
                asp-action="Index"
-               class="ad-brand">
+               class="flex min-h-[86px] items-center gap-3 border-b border-white/[.08] px-[22px] py-[22px] no-underline">
 
-                <span class="ad-brand-icon">C</span>
+                <span class="grid size-[43px] shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#3c79ee,#234bb6)] text-2xl font-extrabold text-white shadow-[0_8px_22px_rgba(0,0,0,.15)]">
+                    C
+                </span>
 
                 <span>
-                    <strong>CivicSense <em>AI</em></strong>
-                    <small>ADMINISTRATION CONSOLE</small>
+
+                    <strong class="block text-[17px] leading-[1.3] font-extrabold tracking-[-.6px] text-white">
+                        CivicSense
+                        <em class="not-italic text-[#90b8ff]">
+                            AI
+                        </em>
+                    </strong>
+
+                    <small class="mt-[5px] block text-[8px] font-extrabold tracking-[1.1px] text-[#8ba0bb]">
+                        ADMINISTRATION CONSOLE
+                    </small>
+
                 </span>
 
             </a>
 
-            <div class="ad-sidebar-content">
 
-                <div class="ad-workspace-tag">
-                    <span class="ad-online-dot"></span>
+            <!-- SIDEBAR CONTENT -->
+
+            <div class="flex-1 px-[13px] py-[23px]">
+
+                <div class="mx-[11px] mb-[25px] flex items-center gap-[9px] text-[10px] font-extrabold tracking-[1px] text-[#9caec4]">
+
+                    <span class="size-2 rounded-full bg-[#38cf9b] shadow-[0_0_0_4px_rgba(56,207,155,.1)]"></span>
+
                     ADMIN WORKSPACE
+
                 </div>
 
-                <div class="ad-nav-section">
 
-                    <div class="ad-nav-caption">
+                <!-- OVERVIEW -->
+
+                <div class="mb-[27px]">
+
+                    <div class="@navCaption">
                         OVERVIEW
                     </div>
 
                     <a asp-controller="AdminDashboard"
                        asp-action="Index"
-                       class="ad-nav-link ad-nav-active"
-                       aria-current="page">
-                        <span class="ad-nav-icon">▦</span>
+                       aria-current="page"
+                       class="@navLink border-[rgba(100,157,255,.14)] bg-[rgba(59,130,246,.18)] text-[#e4eeff]">
+
+                        <span class="@navIcon text-[#91b8ff]">
+                            ▦
+                        </span>
+
                         Dashboard
+
                     </a>
 
                 </div>
 
-                <div class="ad-nav-section">
 
-                    <div class="ad-nav-caption">
+                <!-- CIVIC OPERATIONS -->
+
+                <div class="mb-[27px]">
+
+                    <div class="@navCaption">
                         CIVIC OPERATIONS
                     </div>
+
 
                     @if (Model.CanModerate)
                     {
                         <a asp-controller="IssueModeration"
                            asp-action="Pending"
-                           class="ad-nav-link">
-                            <span class="ad-nav-icon">◇</span>
+                           class="@navLink">
+
+                            <span class="@navIcon">
+                                ◇
+                            </span>
+
                             Submission Approval
 
                             @if (Model.PendingApprovals > 0)
                             {
-                                <span class="ad-nav-count ad-nav-amber">
+                                <span class="@navCount bg-[#624c26] text-[#ffe09a]">
                                     @Model.PendingApprovals
                                 </span>
                             }
+
                         </a>
                     }
 
+
                     <a asp-controller="IssueWorkflow"
                        asp-action="AdminQueue"
-                       class="ad-nav-link">
-                        <span class="ad-nav-icon">▤</span>
+                       class="@navLink">
+
+                        <span class="@navIcon">▤</span>
+
                         Normal Review Queue
 
                         @if (Model.NormalReviewQueue > 0)
                         {
-                            <span class="ad-nav-count">
+                            <span class="@navCount">
                                 @Model.NormalReviewQueue
                             </span>
                         }
+
                     </a>
 
-                    <span class="ad-nav-link ad-nav-disabled">
-                        <span class="ad-nav-icon">▣</span>
+
+                    <span class="@navLink cursor-not-allowed opacity-[.53]">
+
+                        <span class="@navIcon">▣</span>
+
                         All Civic Issues
-                        <small>SOON</small>
+
+                        <small class="ml-auto text-[9px] font-extrabold">
+                            SOON
+                        </small>
+
                     </span>
+
 
                     <a asp-controller="Category"
                        asp-action="Index"
-                       class="ad-nav-link">
-                        <span class="ad-nav-icon">▥</span>
+                       class="@navLink">
+
+                        <span class="@navIcon">▥</span>
+
                         @(Model.CanManageCategories
                             ? "Manage Categories"
                             : "Browse Categories")
+
                     </a>
 
                 </div>
 
+
+                <!-- ACCESS CONTROL -->
                 @if (Model.CanManageAccess)
                 {
-                    <div class="ad-nav-section">
+                    <div class="mb-[27px]">
 
-                        <div class="ad-nav-caption">
+                        <div class="@navCaption">
                             ACCESS CONTROL
                         </div>
 
                         <a asp-controller="AccessAdmin"
                            asp-action="Users"
-                           class="ad-nav-link">
-                            <span class="ad-nav-icon">♙</span>
+                           class="@navLink">
+
+                            <span class="@navIcon">
+                                ♙
+                            </span>
+
                             Manage Users
+
                         </a>
+
 
                         <a asp-controller="AccessAdmin"
                            asp-action="Roles"
-                           class="ad-nav-link">
-                            <span class="ad-nav-icon">✧</span>
+                           class="@navLink">
+
+                            <span class="@navIcon">
+                                ✧
+                            </span>
+
                             Manage Roles
+
                         </a>
+
 
                         <a asp-controller="AccessAdmin"
                            asp-action="Groups"
-                           class="ad-nav-link">
-                            <span class="ad-nav-icon">▧</span>
+                           class="@navLink">
+
+                            <span class="@navIcon">
+                                ▧
+                            </span>
+
                             Permission Groups
+
                         </a>
 
                     </div>
                 }
 
-                <div class="ad-nav-section">
 
-                    <div class="ad-nav-caption">
+                <!-- INSIGHTS & ACCOUNT -->
+
+                <div class="mb-[27px]">
+
+                    <div class="@navCaption">
                         INSIGHTS &amp; ACCOUNT
                     </div>
 
-                    <span class="ad-nav-link ad-nav-disabled">
-                        <span class="ad-nav-icon">▥</span>
+                    <span class="@navLink cursor-not-allowed opacity-[.53]">
+
+                        <span class="@navIcon">▥</span>
+
                         Analytics
-                        <small>SOON</small>
+
+                        <small class="ml-auto text-[9px] font-extrabold">
+                            SOON
+                        </small>
+
                     </span>
 
-                    <span class="ad-nav-link ad-nav-disabled">
-                        <span class="ad-nav-icon">◇</span>
+
+                    <span class="@navLink cursor-not-allowed opacity-[.53]">
+
+                        <span class="@navIcon">◇</span>
+
                         Provider Verification
-                        <small>SOON</small>
+
+                        <small class="ml-auto text-[9px] font-extrabold">
+                            SOON
+                        </small>
+
                     </span>
+
 
                     <a asp-controller="Notification"
                        asp-action="Index"
-                       class="ad-nav-link">
+                       class="@navLink">
 
-                        <span class="ad-nav-icon">✉</span>
+                        <span class="@navIcon">✉</span>
+
                         Notifications
 
                         @if (Model.UnreadNotifications > 0)
                         {
-                            <span class="ad-nav-count ad-nav-blue">
+                            <span class="@navCount bg-[#214677] text-[#bfdbfe]">
                                 @Model.UnreadNotifications
                             </span>
                         }
 
                     </a>
 
+
                     <a asp-controller="Home"
                        asp-action="Index"
-                       class="ad-nav-link">
-                        <span class="ad-nav-icon">⌂</span>
+                       class="@navLink">
+
+                        <span class="@navIcon">⌂</span>
+
                         Public Landing Page
+
                     </a>
 
                 </div>
 
-                <div class="ad-privacy-sidebar">
 
-                    <span class="ad-shield">✦</span>
+                <!-- PRIVACY SIDEBAR CARD -->
 
-                    <strong>Protected Civic Workspace</strong>
+                <div class="mx-[5px] mt-6 rounded-xl border border-[rgba(115,160,224,.2)] bg-[linear-gradient(140deg,rgba(31,75,133,.35),rgba(10,31,52,.5))] p-[17px]">
 
-                    <p>
+                    <span class="mb-3 grid size-[30px] place-items-center rounded-lg bg-[#235185] text-[19px] text-[#b5d9ff]">
+                        ✦
+                    </span>
+
+                    <strong class="block text-[11px] text-[#f0f6ff]">
+                        Protected Civic Workspace
+                    </strong>
+
+                    <p class="mt-2 mb-0 text-[10px] leading-[1.8] text-[#a8bfd8]">
+
                         Admin civic views contain only Public Civic
                         issues. Personal/Private household reports
                         remain outside this workspace.
+
                     </p>
 
                 </div>
 
             </div>
 
-            <div class="ad-sidebar-footer">
 
-                <div class="ad-profile">
+            <!-- PROFILE AND LOGOUT -->
 
-                    <span class="ad-avatar">
+            <div class="border-t border-white/[.08] px-[18px] pt-[17px] pb-5">
+
+                <div class="flex min-w-0 items-center gap-[10px]">
+
+                    <span class="grid size-[38px] shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#386dde,#1b429f)] text-sm font-extrabold text-white">
                         @avatarLetter
                     </span>
 
-                    <span class="ad-profile-details">
-                        <strong>@Model.FullName</strong>
-                        <small>Administrator · #@Model.UserId</small>
+                    <span class="min-w-0">
+
+                        <strong class="block truncate text-[11px] text-[#f1f6ff]">
+                            @Model.FullName
+                        </strong>
+
+                        <small class="block text-[10px] text-[#92a8c2]">
+                            Administrator · #@Model.UserId
+                        </small>
+
                     </span>
 
                 </div>
+
 
                 <form asp-controller="Account"
                       asp-action="Logout"
@@ -252,9 +510,12 @@
                     @Html.AntiForgeryToken()
 
                     <button type="submit"
-                            class="ad-signout">
-                        <span>↪</span>
+                            class="mt-[15px] flex w-full cursor-pointer items-center gap-[10px] rounded-lg border border-[#3c4f68] bg-transparent px-3 py-[9px] text-left text-[11px] text-[#c5d2e1] hover:bg-[#2b3d55] hover:text-white">
+
+                        <span aria-hidden="true">↪</span>
+
                         Sign Out
+
                     </button>
 
                 </form>
@@ -264,23 +525,32 @@
         </aside>
 
 
-        <!-- ======================================
+        <!-- ========================================
          MAIN WORKSPACE
-    ======================================= -->
+    ========================================= -->
 
-        <div class="ad-main">
+        <div class="flex min-w-0 flex-1 flex-col">
 
-            <header class="ad-topbar">
 
-                <div class="ad-topbar-left">
+            <!-- TOPBAR -->
 
-                    <details class="ad-mobile-menu">
+            <header class="sticky top-0 z-40 flex min-h-[72px] items-center justify-between gap-[15px] border-b border-[#e3eaf2] bg-white/[.96] px-[33px] py-3 backdrop-blur-[14px] max-[900px]:px-[23px] max-[620px]:min-h-[63px] max-[620px]:px-4 max-[620px]:py-[10px]">
 
-                        <summary aria-label="Open dashboard menu">
+                <div class="flex items-center">
+
+                    <!-- MOBILE NAVIGATION -->
+
+                    <details class="group relative mr-[13px] hidden max-[900px]:block">
+
+                        <summary aria-label="Open dashboard menu"
+                                 class="grid size-[38px] cursor-pointer list-none place-items-center rounded-[10px] border border-[#e3eaf2] bg-white text-lg text-[#2d4669] [&::-webkit-details-marker]:hidden">
+
                             ☰
+
                         </summary>
 
-                        <nav aria-label="Mobile Admin navigation">
+                        <nav aria-label="Mobile Admin navigation"
+                             class="absolute top-[calc(100%+11px)] left-0 z-[80] flex w-[min(300px,86vw)] flex-col rounded-xl border border-[#e0e7f1] bg-white p-[10px] shadow-[0_18px_40px_rgba(18,36,63,.18)] [&_a]:block [&_a]:w-full [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-[11px] [&_a]:text-xs [&_a]:font-semibold [&_a]:text-[#314762] [&_a]:no-underline [&_a:hover]:bg-[#edf4ff] [&_button]:block [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-[11px] [&_button]:text-left [&_button]:text-xs [&_button]:font-semibold [&_button]:text-[#314762] [&_button:hover]:bg-[#edf4ff]">
 
                             <a asp-controller="AdminDashboard"
                                asp-action="Index">
@@ -336,50 +606,76 @@
                             <form asp-controller="Account"
                                   asp-action="Logout"
                                   method="post">
+
                                 @Html.AntiForgeryToken()
 
                                 <button type="submit">
                                     Sign Out
                                 </button>
+
                             </form>
 
                         </nav>
 
                     </details>
 
-                    <div class="ad-breadcrumb">
+
+                    <!-- BREADCRUMB -->
+
+                    <div class="flex items-center gap-[11px] text-xs text-[#9ca8b7] max-[620px]:gap-[7px] max-[620px]:text-[11px]">
+
                         <span>Administration</span>
+
                         <span>/</span>
-                        <strong>Dashboard</strong>
+
+                        <strong class="font-bold text-[#293d57]">
+                            Dashboard
+                        </strong>
+
                     </div>
 
                 </div>
 
-                <div class="ad-topbar-actions">
 
-                    <span class="ad-admin-pill">
-                        <span></span>
+                <div class="flex items-center gap-[17px] max-[620px]:gap-[9px]">
+
+                    <!-- ROLE BADGE -->
+
+                    <span class="inline-flex items-center gap-2 rounded-full bg-[#eaf1ff] px-3 py-[6px] text-[11px] font-extrabold text-[#2453bf] max-[620px]:hidden">
+
+                        <span class="size-[7px] rounded-full bg-[#3b82f6]"></span>
+
                         Administrator
+
                     </span>
+
+
+                    <!-- NOTIFICATION BUTTON -->
 
                     <a asp-controller="Notification"
                        asp-action="Index"
-                       class="ad-notification-button"
-                       aria-label="Notifications">
+                       aria-label="Notifications"
+                       class="relative grid size-[38px] place-items-center rounded-[10px] border border-[#e5eaf2] bg-[#f9fbff] text-[19px] text-[#435b7b] no-underline hover:bg-[#eff5ff]">
 
                         ✉
 
                         @if (Model.UnreadNotifications > 0)
                         {
-                            <span class="ad-notification-count">
+                            <span class="absolute -top-[7px] -right-[7px] grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-[#dc4f58] px-1 text-[9px] font-extrabold text-white">
                                 @Model.UnreadNotifications
                             </span>
                         }
+
                     </a>
 
-                    <span class="ad-top-avatar"
+
+                    <!-- AVATAR -->
+
+                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#386dde,#1b429f)] text-[13px] font-extrabold text-white"
                           title="@Model.FullName">
+
                         @avatarLetter
+
                     </span>
 
                 </div>
@@ -387,61 +683,84 @@
             </header>
 
 
-            <main class="ad-content" id="main-content">
+            <!-- ========================================
+             DASHBOARD CONTENT
+        ========================================= -->
 
+            <main id="main-content"
+                  class="mx-auto w-full max-w-[1750px] p-8 min-[1500px]:px-11 min-[1500px]:py-[38px] max-[1180px]:p-[25px] max-[620px]:px-[15px] max-[620px]:py-[21px]">
+
+
+                <!-- SUCCESS / ERROR MESSAGES -->
                 @if (TempData["SuccessMessage"] != null)
                 {
-                    <div class="ad-alert ad-alert-success"
-                         role="status">
+                    <div role="status"
+                         class="mb-5 rounded-[10px] border border-[#b7e5c9] bg-[#eafaf1] px-[18px] py-[13px] text-xs text-[#13744d]">
+
                         @TempData["SuccessMessage"]
+
                     </div>
                 }
 
                 @if (TempData["ErrorMessage"] != null)
                 {
-                    <div class="ad-alert ad-alert-error"
-                         role="alert">
+                    <div role="alert"
+                         class="mb-5 rounded-[10px] border border-[#f1c3c3] bg-[#fff0f0] px-[18px] py-[13px] text-xs text-[#ad3636]">
+
                         @TempData["ErrorMessage"]
+
                     </div>
                 }
 
+
                 <!-- PAGE HEADING -->
 
-                <div class="ad-page-heading">
+                <div class="mb-6 flex items-center justify-between gap-[22px] max-[620px]:flex-col max-[620px]:items-start max-[620px]:gap-4">
 
                     <div>
 
-                        <span class="ad-page-eyebrow">
+                        <span class="@sectionLabel">
                             CIVIC OPERATIONS CONTROL CENTER
                         </span>
 
-                        <h1>Admin Dashboard</h1>
+                        <h1 class="mt-[6px] mb-[5px] text-[28px] leading-[1.25] font-extrabold tracking-[-.8px] max-[620px]:text-[25px]">
+                            Admin Dashboard
+                        </h1>
 
-                        <p>
+                        <p class="m-0 text-xs text-[#738197]">
+
                             Welcome back, @Model.FullName.
                             Monitor civic submissions, operational
                             progress and administration.
+
                         </p>
 
                     </div>
 
-                    <div class="ad-heading-actions">
+
+                    <div class="flex flex-wrap items-center gap-[10px] max-[620px]:w-full">
 
                         @if (Model.CanModerate)
                         {
                             <a asp-controller="IssueModeration"
                                asp-action="Pending"
-                               class="ad-button ad-button-primary">
+                               class="@button bg-[#2459d3] text-white shadow-[0_7px_17px_rgba(36,89,211,.13)] hover:bg-[#1d49b3]">
+
                                 <span>◇</span>
+
                                 Review Submissions
+
                             </a>
                         }
 
                         <a asp-controller="IssueWorkflow"
                            asp-action="AdminQueue"
-                           class="ad-button ad-button-outline">
+                           class="@button border-[#d4dfeb] bg-white text-[#31516f] hover:bg-[#eff5ff]">
+
                             Open Review Queue
+
                             <span>↗</span>
+
                         </a>
 
                     </div>
@@ -449,321 +768,441 @@
                 </div>
 
 
-                <!-- PRIVACY INFORMATION -->
+                <!-- PRIVACY BANNER -->
 
-                <div class="ad-privacy-banner">
+                <div class="mb-[22px] flex items-center gap-[14px] rounded-xl border border-[#d5e4fb] bg-[#edf5ff] px-5 py-[17px] max-[620px]:flex-wrap max-[620px]:items-start max-[620px]:p-[15px]">
 
-                    <span class="ad-banner-icon">✦</span>
+                    <span class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[#dceaff] text-xl text-[#275ecb]">
+                        ✦
+                    </span>
 
-                    <div>
-                        <strong>
+                    <div class="flex-1">
+
+                        <strong class="block text-xs text-[#244c92]">
                             Privacy-aware civic administration
                         </strong>
 
-                        <p>
+                        <p class="mt-[3px] mb-0 text-[11px] leading-[1.65] text-[#5f7eac]">
+
                             Statistics and queues here include
                             Public Civic reports only. Submission
                             verification and normal operational
                             review are separate processes.
+
                         </p>
+
                     </div>
 
-                    <span class="ad-banner-badge">
+                    <span class="whitespace-nowrap rounded-md bg-[#dce9fd] px-[9px] py-[6px] text-[9px] font-extrabold tracking-[.5px] text-[#315daf] max-[620px]:ml-[49px]">
                         PUBLIC CIVIC ONLY
                     </span>
 
                 </div>
 
 
-                <!-- =====================================
-                 LIVE STATISTICS
-            ====================================== -->
+                <!-- ========================================
+                 SIX LIVE STATISTICS
+            ========================================= -->
 
                 <section aria-label="Civic issue statistics"
-                         class="ad-stats-grid">
+                         class="mb-[25px] grid grid-cols-6 gap-[14px] max-[1420px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-[11px] max-[380px]:grid-cols-1">
 
-                    <div class="ad-stat-card">
+                    <!-- TOTAL PUBLIC ISSUES -->
 
-                        <div class="ad-stat-top">
+                    <div class="@statCard">
 
-                            <span class="ad-stat-icon ad-stat-slate">
+                        <div class="flex items-center justify-between gap-[5px]">
+
+                            <span class="@statIcon bg-[#eff3f8] text-[#607086]">
                                 ▤
                             </span>
 
-                            <span class="ad-stat-tag">ALL PUBLIC</span>
+                            <span class="@statTag">
+                                ALL PUBLIC
+                            </span>
 
                         </div>
 
-                        <div class="ad-stat-number">
+                        <div class="@statNumber">
                             @Model.TotalPublicIssues
                         </div>
 
-                        <h2>Total Civic Issues</h2>
-                        <p>Active, non-archived public reports</p>
+                        <h2 class="@statTitle">
+                            Total Civic Issues
+                        </h2>
 
-                    </div>
-
-
-                    @if (Model.CanModerate)
-                    {
-                        <div class="ad-stat-card ad-stat-featured">
-
-                            <div class="ad-stat-top">
-
-                                <span class="ad-stat-icon ad-stat-amber">
-                                    ◷
-                                </span>
-
-                                <span class="ad-stat-tag">
-                                    NEEDS VERIFICATION
-                                </span>
-
-                            </div>
-
-                            <div class="ad-stat-number">
-                                @Model.PendingApprovals
-                            </div>
-
-                            <h2>Pending Approval</h2>
-                            <p>Awaiting submission verification</p>
-
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="ad-stat-card">
-
-                            <div class="ad-stat-top">
-
-                                <span class="ad-stat-icon ad-stat-slate">
-                                    ◇
-                                </span>
-
-                                <span class="ad-stat-tag">RESTRICTED</span>
-
-                            </div>
-
-                            <div class="ad-stat-number">—</div>
-
-                            <h2>Submission Moderation</h2>
-                            <p>Additional permission required</p>
-
-                        </div>
-                    }
-
-
-                    <div class="ad-stat-card">
-
-                        <div class="ad-stat-top">
-
-                            <span class="ad-stat-icon ad-stat-blue">
-                                ◈
-                            </span>
-
-                            <span class="ad-stat-tag">OPERATIONS</span>
-
-                        </div>
-
-                        <div class="ad-stat-number">
-                            @Model.NormalReviewQueue
-                        </div>
-
-                        <h2>Review Queue</h2>
-                        <p>Approved issues eligible for review</p>
-
-                    </div>
-
-
-                    <div class="ad-stat-card">
-
-                        <div class="ad-stat-top">
-
-                            <span class="ad-stat-icon ad-stat-indigo">
-                                ↗
-                            </span>
-
-                            <span class="ad-stat-tag">FIELD WORK</span>
-
-                        </div>
-
-                        <div class="ad-stat-number">
-                            @(Model.Assigned + Model.InProgress)
-                        </div>
-
-                        <h2>Active Work</h2>
-                        <p>
-                            @Model.Assigned assigned ·
-                            @Model.InProgress in progress
+                        <p class="@statDescription">
+                            Active, non-archived public reports
                         </p>
 
                     </div>
 
 
-                    <div class="ad-stat-card">
+                    <!-- PENDING APPROVAL -->
+                    @if (Model.CanModerate)
+                    {
+                        <div class="@statCard border-[#f4dfab] bg-[linear-gradient(160deg,#fff,#fffaf0)]">
 
-                        <div class="ad-stat-top">
+                            <div class="flex items-center justify-between gap-[5px]">
 
-                            <span class="ad-stat-icon ad-stat-green">
-                                ✓
+                                <span class="@statIcon bg-[#fff2d8] text-[#ab6c18]">
+                                    ◷
+                                </span>
+
+                                <span class="@statTag">
+                                    NEEDS VERIFICATION
+                                </span>
+
+                            </div>
+
+                            <div class="@statNumber">
+                                @Model.PendingApprovals
+                            </div>
+
+                            <h2 class="@statTitle">
+                                Pending Approval
+                            </h2>
+
+                            <p class="@statDescription">
+                                Awaiting submission verification
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="@statCard">
+
+                            <div class="flex items-center justify-between gap-[5px]">
+
+                                <span class="@statIcon bg-[#eff3f8] text-[#607086]">
+                                    ◇
+                                </span>
+
+                                <span class="@statTag">
+                                    RESTRICTED
+                                </span>
+
+                            </div>
+
+                            <div class="@statNumber">
+                                —
+                            </div>
+
+                            <h2 class="@statTitle">
+                                Submission Moderation
+                            </h2>
+
+                            <p class="@statDescription">
+                                Additional permission required
+                            </p>
+
+                        </div>
+                    }
+
+
+                    <!-- REVIEW QUEUE -->
+
+                    <div class="@statCard">
+
+                        <div class="flex items-center justify-between gap-[5px]">
+
+                            <span class="@statIcon bg-[#eaf1ff] text-[#2b69d6]">
+                                ◈
                             </span>
 
-                            <span class="ad-stat-tag">COMPLETED</span>
+                            <span class="@statTag">
+                                OPERATIONS
+                            </span>
 
                         </div>
 
-                        <div class="ad-stat-number">
-                            @Model.Resolved
+                        <div class="@statNumber">
+                            @Model.NormalReviewQueue
                         </div>
 
-                        <h2>Resolved Issues</h2>
-                        <p>Public civic reports marked resolved</p>
+                        <h2 class="@statTitle">
+                            Review Queue
+                        </h2>
+
+                        <p class="@statDescription">
+                            Approved issues eligible for review
+                        </p>
 
                     </div>
 
 
-                    <div class="ad-stat-card">
+                    <!-- ACTIVE WORK -->
 
-                        <div class="ad-stat-top">
+                    <div class="@statCard">
 
-                            <span class="ad-stat-icon ad-stat-red">
+                        <div class="flex items-center justify-between gap-[5px]">
+
+                            <span class="@statIcon bg-[#efedff] text-[#6650b7]">
+                                ↗
+                            </span>
+
+                            <span class="@statTag">
+                                FIELD WORK
+                            </span>
+
+                        </div>
+
+                        <div class="@statNumber">
+                            @(Model.Assigned + Model.InProgress)
+                        </div>
+
+                        <h2 class="@statTitle">
+                            Active Work
+                        </h2>
+
+                        <p class="@statDescription">
+
+                            @Model.Assigned assigned ·
+                            @Model.InProgress in progress
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- RESOLVED ISSUES -->
+
+                    <div class="@statCard">
+
+                        <div class="flex items-center justify-between gap-[5px]">
+
+                            <span class="@statIcon bg-[#e6f9ef] text-[#0b8b60]">
+                                ✓
+                            </span>
+
+                            <span class="@statTag">
+                                COMPLETED
+                            </span>
+
+                        </div>
+
+                        <div class="@statNumber">
+                            @Model.Resolved
+                        </div>
+
+                        <h2 class="@statTitle">
+                            Resolved Issues
+                        </h2>
+
+                        <p class="@statDescription">
+                            Public civic reports marked resolved
+                        </p>
+
+                    </div>
+
+
+                    <!-- REJECTED ISSUES -->
+
+                    <div class="@statCard">
+
+                        <div class="flex items-center justify-between gap-[5px]">
+
+                            <span class="@statIcon bg-[#fff0f0] text-[#d25454]">
                                 ×
                             </span>
 
-                            <span class="ad-stat-tag">DECISIONS</span>
+                            <span class="@statTag">
+                                DECISIONS
+                            </span>
 
                         </div>
 
-                        <div class="ad-stat-number">
+                        <div class="@statNumber">
                             @Model.Rejected
                         </div>
 
-                        <h2>Rejected Issues</h2>
-                        <p>Submission or operational rejection</p>
+                        <h2 class="@statTitle">
+                            Rejected Issues
+                        </h2>
+
+                        <p class="@statDescription">
+                            Submission or operational rejection
+                        </p>
 
                     </div>
 
                 </section>
 
 
-                <!-- =====================================
-                 QUEUES: TWO SEPARATE PROCESSES
-            ====================================== -->
+                <!-- ========================================
+                 APPROVAL AND REVIEW QUEUES
+            ========================================= -->
 
-                <div class="ad-main-grid">
+                <div class="@mainGrid">
 
-                    <section class="ad-panel">
+                    <!-- SUBMISSION APPROVAL QUEUE -->
 
-                        <div class="ad-panel-heading">
+                    <section class="@panel">
+
+                        <div class="@panelHeading">
 
                             <div>
-                                <span class="ad-section-label">
+
+                                <span class="@sectionLabel">
                                     MODERATION STAGE
                                 </span>
 
-                                <h2>Pending Submission Approvals</h2>
+                                <h2 class="@panelTitle">
+                                    Pending Submission Approvals
+                                </h2>
 
-                                <p>
+                                <p class="@panelDescription">
+
                                     Verify reports before normal
                                     civic review begins.
+
                                 </p>
+
                             </div>
+
 
                             @if (Model.CanModerate)
                             {
                                 <a asp-controller="IssueModeration"
                                    asp-action="Pending"
-                                   class="ad-view-link">
+                                   class="@viewLink">
+
                                     Open Queue ↗
+
                                 </a>
                             }
 
                         </div>
 
+
                         @if (!Model.CanModerate)
                         {
-                            <div class="ad-empty">
+                            <div class="@emptyState">
 
-                                <span class="ad-empty-icon">◇</span>
+                                <span class="@emptyIcon">
+                                    ◇
+                                </span>
 
-                                <h3>Moderation access restricted</h3>
+                                <h3 class="@emptyTitle">
+                                    Moderation access restricted
+                                </h3>
 
-                                <p>
+                                <p class="@emptyDescription">
+
                                     This account does not have
                                     the Issues.Moderate permission.
+
                                 </p>
 
                             </div>
                         }
                         else if (Model.PendingItems.Count == 0)
                         {
-                            <div class="ad-empty">
+                            <div class="@emptyState">
 
-                                <span class="ad-empty-icon">✓</span>
+                                <span class="@emptyIcon">
+                                    ✓
+                                </span>
 
-                                <h3>Approval queue is clear</h3>
+                                <h3 class="@emptyTitle">
+                                    Approval queue is clear
+                                </h3>
 
-                                <p>
+                                <p class="@emptyDescription">
+
                                     There are no public submissions
                                     awaiting verification right now.
+
                                 </p>
 
                             </div>
                         }
                         else
                         {
-                            <div class="ad-table-scroll">
+                            <div class="overflow-x-auto">
 
-                                <table class="ad-table">
+                                <table class="@table">
 
                                     <thead>
+
                                         <tr>
-                                            <th>SUBMISSION</th>
-                                            <th>CATEGORY</th>
-                                            <th>SUBMITTED</th>
-                                            <th>ACTION</th>
+
+                                            <th class="@tableHead pl-[23px] max-[620px]:pl-[17px]">
+                                                SUBMISSION
+                                            </th>
+
+                                            <th class="@tableHead">
+                                                CATEGORY
+                                            </th>
+
+                                            <th class="@tableHead">
+                                                SUBMITTED
+                                            </th>
+
+                                            <th class="@tableHead">
+                                                ACTION
+                                            </th>
+
                                         </tr>
+
                                     </thead>
 
                                     <tbody>
+
                                         @foreach (var item in Model.PendingItems)
                                         {
-                                            <tr>
+                                            <tr class="hover:bg-[#fafcff]">
 
-                                                <td>
+                                                <td class="@tableCell pl-[23px] max-[620px]:pl-[17px]">
 
-                                                    <div class="ad-issue-title">
+                                                    <div class="@tableIssueTitle">
                                                         @item.Title
                                                     </div>
 
-                                                    <div class="ad-issue-subtext">
+                                                    <div class="@tableIssueSub">
+
                                                         #@item.IssueId
                                                         · @item.ReporterName
+
                                                     </div>
 
                                                 </td>
 
-                                                <td>
-                                                    <span class="ad-category-text">
+
+                                                <td class="@tableCell">
+
+                                                    <span class="text-[10px] text-[#607289]">
                                                         @item.CategoryName
                                                     </span>
+
                                                 </td>
 
-                                                <td>
-                                                    <span class="ad-table-date">
+
+                                                <td class="@tableCell">
+
+                                                    <span class="text-[10px] text-[#607289]">
                                                         @item.CreatedAt.ToString("dd MMM yyyy")
                                                     </span>
+
                                                 </td>
 
-                                                <td>
+
+                                                <td class="@tableCell">
+
                                                     <a asp-controller="IssueModeration"
                                                        asp-action="Pending"
-                                                       class="ad-action-link">
+                                                       class="@tableAction">
+
                                                         Verify ↗
+
                                                     </a>
+
                                                 </td>
 
                                             </tr>
                                         }
+
                                     </tbody>
 
                                 </table>
@@ -771,17 +1210,21 @@
                             </div>
                         }
 
+
                         @if (Model.CanModerate)
                         {
-                            <div class="ad-panel-footer">
+                            <div class="@panelFooter">
 
                                 <span>
                                     @Model.PendingApprovals awaiting approval
                                 </span>
 
                                 <a asp-controller="IssueModeration"
-                                   asp-action="Pending">
+                                   asp-action="Pending"
+                                   class="text-[11px] font-extrabold text-[#245cc6] no-underline hover:underline">
+
                                     View All →
+
                                 </a>
 
                             </div>
@@ -792,105 +1235,140 @@
 
                     <!-- NORMAL REVIEW QUEUE -->
 
-                    <section class="ad-panel">
+                    <section class="@panel">
 
-                        <div class="ad-panel-heading">
+                        <div class="@panelHeading">
 
                             <div>
 
-                                <span class="ad-section-label">
+                                <span class="@sectionLabel">
                                     OPERATIONAL WORKFLOW
                                 </span>
 
-                                <h2>Normal Review Queue</h2>
+                                <h2 class="@panelTitle">
+                                    Normal Review Queue
+                                </h2>
 
-                                <p>
+                                <p class="@panelDescription">
+
                                     Approved public issues awaiting
                                     review or further decisions.
+
                                 </p>
 
                             </div>
 
                             <a asp-controller="IssueWorkflow"
                                asp-action="AdminQueue"
-                               class="ad-view-link">
+                               class="@viewLink">
+
                                 Open Queue ↗
+
                             </a>
 
                         </div>
 
+
                         @if (Model.ReviewItems.Count == 0)
                         {
-                            <div class="ad-empty">
+                            <div class="@emptyState">
 
-                                <span class="ad-empty-icon">▤</span>
+                                <span class="@emptyIcon">
+                                    ▤
+                                </span>
 
-                                <h3>No issues in the review queue</h3>
+                                <h3 class="@emptyTitle">
+                                    No issues in the review queue
+                                </h3>
 
-                                <p>
+                                <p class="@emptyDescription">
+
                                     Approved submissions will
                                     appear here when they are
                                     eligible for normal review.
+
                                 </p>
 
                             </div>
                         }
                         else
                         {
-                            <div class="ad-table-scroll">
+                            <div class="overflow-x-auto">
 
-                                <table class="ad-table">
+                                <table class="@table">
 
                                     <thead>
+
                                         <tr>
-                                            <th>ISSUE</th>
-                                            <th>PRIORITY</th>
-                                            <th>STATUS</th>
-                                            <th>ACTION</th>
+
+                                            <th class="@tableHead pl-[23px] max-[620px]:pl-[17px]">
+                                                ISSUE
+                                            </th>
+
+                                            <th class="@tableHead">
+                                                PRIORITY
+                                            </th>
+
+                                            <th class="@tableHead">
+                                                STATUS
+                                            </th>
+
+                                            <th class="@tableHead">
+                                                ACTION
+                                            </th>
+
                                         </tr>
+
                                     </thead>
 
                                     <tbody>
 
                                         @foreach (var item in Model.ReviewItems)
                                         {
-                                            <tr>
+                                            <tr class="hover:bg-[#fafcff]">
 
-                                                <td>
+                                                <td class="@tableCell pl-[23px] max-[620px]:pl-[17px]">
 
-                                                    <div class="ad-issue-title">
+                                                    <div class="@tableIssueTitle">
                                                         @item.Title
                                                     </div>
 
-                                                    <div class="ad-issue-subtext">
+                                                    <div class="@tableIssueSub">
+
                                                         #@item.IssueId
                                                         · @item.CategoryName
+
                                                     </div>
 
                                                 </td>
 
-                                                <td>
 
-                                                    <span class="ad-badge @item.PriorityClass">
+                                                <td class="@tableCell">
+
+                                                    <span class="@badge @BadgeTone(item.PriorityClass)">
                                                         @item.PriorityLabel
                                                     </span>
 
                                                 </td>
 
-                                                <td>
 
-                                                    <span class="ad-badge @item.StatusClass">
+                                                <td class="@tableCell">
+
+                                                    <span class="@badge @BadgeTone(item.StatusClass)">
                                                         @item.StatusLabel
                                                     </span>
 
                                                 </td>
 
-                                                <td>
+
+                                                <td class="@tableCell">
 
                                                     <a asp-controller="IssueWorkflow"
                                                        asp-action="AdminQueue"
-                                                       class="ad-action-link">
+                                                       class="@tableAction">
+
                                                         Review ↗
+
                                                     </a>
 
                                                 </td>
@@ -905,15 +1383,19 @@
                             </div>
                         }
 
-                        <div class="ad-panel-footer">
+
+                        <div class="@panelFooter">
 
                             <span>
                                 @Model.NormalReviewQueue eligible issues
                             </span>
 
                             <a asp-controller="IssueWorkflow"
-                               asp-action="AdminQueue">
+                               asp-action="AdminQueue"
+                               class="text-[11px] font-extrabold text-[#245cc6] no-underline hover:underline">
+
                                 View All →
+
                             </a>
 
                         </div>
@@ -923,54 +1405,65 @@
                 </div>
 
 
-                <!-- =====================================
-                 WORKLOAD AND AUDIT
-            ====================================== -->
+                <!-- ========================================
+                 STAFF WORKLOAD + ACTIVITY
+            ========================================= -->
 
-                <div class="ad-secondary-grid">
+                <div class="@secondaryGrid">
 
                     <!-- STAFF WORKLOAD -->
 
-                    <section class="ad-panel">
+                    <section class="@panel">
 
-                        <div class="ad-panel-heading">
+                        <div class="@panelHeading">
 
                             <div>
 
-                                <span class="ad-section-label">
+                                <span class="@sectionLabel">
                                     FIELD OPERATIONS
                                 </span>
 
-                                <h2>Staff Workload</h2>
+                                <h2 class="@panelTitle">
+                                    Staff Workload
+                                </h2>
 
-                                <p>
+                                <p class="@panelDescription">
+
                                     @Model.ActiveStaff active
                                     Staff accounts
+
                                 </p>
 
                             </div>
 
                         </div>
 
+
                         @if (Model.StaffWorkloads.Count == 0)
                         {
-                            <div class="ad-empty ad-empty-compact">
+                            <div class="@emptyState py-[30px]">
 
-                                <span class="ad-empty-icon">♙</span>
+                                <span class="@emptyIcon">
+                                    ♙
+                                </span>
 
-                                <h3>No active assignments</h3>
+                                <h3 class="@emptyTitle">
+                                    No active assignments
+                                </h3>
 
-                                <p>
+                                <p class="@emptyDescription">
+
                                     Staff workload will appear
                                     once approved civic issues
                                     are assigned.
+
                                 </p>
 
                             </div>
                         }
                         else
                         {
-                            <div class="ad-workload-list">
+                            <div class="px-[23px] pt-0 pb-4 max-[620px]:px-[17px]">
 
                                 @foreach (var staff in Model.StaffWorkloads)
                                 {
@@ -981,29 +1474,39 @@
                                             .ToString()
                                             .ToUpperInvariant();
 
-                                    <div class="ad-workload-row">
+                                    <div class="flex items-center gap-[13px] border-t border-[#edf1f6] py-[15px]">
 
-                                        <span class="ad-staff-avatar">
+                                        <span class="grid size-[37px] shrink-0 place-items-center rounded-[11px] bg-[#e8effe] text-sm font-extrabold text-[#295dbe]">
+
                                             @initial
+
                                         </span>
 
-                                        <div class="ad-workload-person">
 
-                                            <strong>@staff.FullName</strong>
+                                        <div class="min-w-0 flex-1">
 
-                                            <small>
+                                            <strong class="block truncate text-xs">
+                                                @staff.FullName
+                                            </strong>
+
+                                            <small class="block text-[10px] text-[#91a0ae]">
+
                                                 @staff.InProgress in progress
+
                                             </small>
 
                                         </div>
 
-                                        <div class="ad-workload-total">
 
-                                            <strong>
+                                        <div class="text-right">
+
+                                            <strong class="block text-base leading-[1.2] text-[#2a62bd]">
                                                 @staff.ActiveAssignments
                                             </strong>
 
-                                            <small>active</small>
+                                            <small class="text-[9px] text-[#95a2b0]">
+                                                active
+                                            </small>
 
                                         </div>
 
@@ -1018,70 +1521,86 @@
 
                     <!-- RECENT ACTIVITY -->
 
-                    <section class="ad-panel">
+                    <section class="@panel">
 
-                        <div class="ad-panel-heading">
+                        <div class="@panelHeading">
 
                             <div>
 
-                                <span class="ad-section-label">
+                                <span class="@sectionLabel">
                                     TRACEABLE OPERATIONS
                                 </span>
 
-                                <h2>Recent Activity</h2>
+                                <h2 class="@panelTitle">
+                                    Recent Activity
+                                </h2>
 
-                                <p>
+                                <p class="@panelDescription">
+
                                     Public civic workflow and
                                     authorized moderation events.
+
                                 </p>
 
                             </div>
 
                         </div>
 
+
                         @if (Model.RecentActivity.Count == 0)
                         {
-                            <div class="ad-empty ad-empty-compact">
+                            <div class="@emptyState py-[30px]">
 
-                                <span class="ad-empty-icon">◷</span>
+                                <span class="@emptyIcon">
+                                    ◷
+                                </span>
 
-                                <h3>No recent activity</h3>
+                                <h3 class="@emptyTitle">
+                                    No recent activity
+                                </h3>
 
-                                <p>
+                                <p class="@emptyDescription">
+
                                     Approval and workflow events
                                     will appear here.
+
                                 </p>
 
                             </div>
                         }
                         else
                         {
-                            <div class="ad-timeline">
+                            <div class="px-[23px] pt-px pb-[18px] max-[620px]:px-[17px]">
 
                                 @foreach (var item in Model.RecentActivity)
                                 {
-                                    <div class="ad-timeline-item">
+                                    <div class="flex gap-[14px] py-3">
 
-                                        <span class="ad-timeline-dot
-                                            @(item.Kind == "Moderation"
-      ? "ad-timeline-green"
-      : "ad-timeline-blue")">
+                                        <span class="relative mt-[5px] w-3 min-w-3 before:absolute before:top-px before:left-0 before:z-[2] before:size-[11px] before:rounded-full before:border-[3px] before:border-current before:bg-white before:content-[''] after:absolute after:top-3 after:left-[5px] after:h-[calc(100%+13px)] after:w-px after:bg-[#e5eaf1] after:content-[''] @(item.Kind == "Moderation" ? "text-[#10a977]" : "text-[#3b82f6]")">
                                         </span>
 
-                                        <div class="ad-timeline-content">
 
-                                            <strong>
+                                        <div class="min-w-0 flex-1">
+
+                                            <strong class="text-[11px] text-[#2c4058]">
+
                                                 @item.Description
+
                                             </strong>
 
-                                            <p>
+                                            <p class="my-[5px] break-words text-[11px] leading-[1.6] text-[#728297]">
+
                                                 Issue #@item.IssueId
                                                 · @item.IssueTitle
+
                                             </p>
 
-                                            <time datetime="@item.OccurredAt.ToString("O")">
+                                            <time datetime="@item.OccurredAt.ToString("O")"
+                                                  class="text-[10px] text-[#9ba8b6]">
+
                                                 @item.OccurredAt.ToString("dd MMM yyyy · HH:mm")
                                                 UTC
+
                                             </time>
 
                                         </div>
@@ -1097,56 +1616,69 @@
                 </div>
 
 
-                <!-- =====================================
-                 SUBMISSION CHART & ACTIONS
-            ====================================== -->
+                <!-- ========================================
+                 TREND CHART + SHORTCUTS
+            ========================================= -->
 
-                <div class="ad-secondary-grid">
+                <div class="@secondaryGrid">
 
-                    <section class="ad-panel">
+                    <!-- SIX-MONTH SUBMISSION CHART -->
 
-                        <div class="ad-panel-heading">
+                    <section class="@panel">
+
+                        <div class="@panelHeading">
 
                             <div>
 
-                                <span class="ad-section-label">
+                                <span class="@sectionLabel">
                                     SIX-MONTH OVERVIEW
                                 </span>
 
-                                <h2>Civic Submission Trend</h2>
+                                <h2 class="@panelTitle">
+                                    Civic Submission Trend
+                                </h2>
 
-                                <p>
+                                <p class="@panelDescription">
+
                                     Number of public civic reports
                                     submitted each month.
+
                                 </p>
 
                             </div>
 
                         </div>
 
-                        <div class="ad-chart">
 
-                            <div class="ad-chart-grid" aria-hidden="true">
+                        <div class="px-[23px] pt-2 pb-[22px] max-[620px]:px-[17px]">
+
+                            <div class="grid min-h-[220px] grid-cols-6 items-end gap-[14px] max-[620px]:gap-2"
+                                 aria-hidden="true">
 
                                 @foreach (var month in Model.MonthlyTrend)
                                 {
-                                    <div class="ad-chart-column">
+                                    <div class="flex min-w-0 flex-col items-center gap-2">
 
-                                        <div class="ad-chart-bar-area">
+                                        <div class="flex h-40 w-full items-end border-b border-[#e6ecf5] bg-[repeating-linear-gradient(to_top,transparent_0,transparent_39px,#f0f3f8_39px,#f0f3f8_40px)] px-[12%] max-[620px]:px-[7%]">
 
-                                            <div class="ad-chart-bar"
+                                            <div class="min-h-0 w-full rounded-t-md bg-[linear-gradient(180deg,#78a7ff,#326ad6)] transition-[height] duration-300"
                                                  style="height: @(month.HeightPercent)%"
                                                  title="@month.Count submissions">
                                             </div>
 
                                         </div>
 
-                                        <span class="ad-chart-month">
+
+                                        <span class="text-[10px] font-bold text-[#8491a3] max-[620px]:text-[9px]">
+
                                             @month.Label
+
                                         </span>
 
-                                        <strong class="ad-chart-count">
+                                        <strong class="text-[11px] font-extrabold text-[#2c425c]">
+
                                             @month.Count
+
                                         </strong>
 
                                     </div>
@@ -1154,10 +1686,13 @@
 
                             </div>
 
-                            <p class="ad-chart-footnote">
+
+                            <p class="mt-[18px] mb-0 text-[10px] leading-[1.75] text-[#95a3b0]">
+
                                 Based on actual issue submission dates.
                                 Archived civic reports are included
                                 in the historical submission trend.
+
                             </p>
 
                         </div>
@@ -1167,145 +1702,190 @@
 
                     <!-- MANAGEMENT SHORTCUTS -->
 
-                    <section class="ad-panel">
+                    <section class="@panel">
 
-                        <div class="ad-panel-heading">
+                        <div class="@panelHeading">
 
                             <div>
 
-                                <span class="ad-section-label">
+                                <span class="@sectionLabel">
                                     ADMINISTRATION
                                 </span>
 
-                                <h2>Management Shortcuts</h2>
+                                <h2 class="@panelTitle">
+                                    Management Shortcuts
+                                </h2>
 
-                                <p>
+                                <p class="@panelDescription">
+
                                     Quickly access the management
                                     tools available to your account.
+
                                 </p>
 
                             </div>
 
                         </div>
 
-                        <div class="ad-shortcut-list">
+
+                        <div class="px-[23px] pt-0 pb-[18px] max-[620px]:px-[17px]">
+
+                            <!-- CATEGORIES -->
 
                             <a asp-controller="Category"
                                asp-action="Index"
-                               class="ad-shortcut">
+                               class="@shortcut">
 
-                                <span class="ad-shortcut-icon ad-shortcut-blue">
+                                <span class="@shortcutIcon bg-[#eaf1ff] text-[#2865c6]">
                                     ▥
                                 </span>
 
-                                <span>
+                                <span class="min-w-0 flex-1">
 
-                                    <strong>
+                                    <strong class="@shortcutTitle">
+
                                         @(Model.CanManageCategories
                                             ? "Manage Categories"
                                             : "Browse Categories")
+
                                     </strong>
 
-                                    <small>
+                                    <small class="@shortcutDescription">
+
                                         @(Model.CanManageCategories
                                             ? "Create, edit and organize categories"
                                             : "View available issue categories")
+
                                     </small>
 
                                 </span>
 
-                                <span class="ad-shortcut-arrow">↗</span>
+                                <span class="text-[17px] text-[#8196b2]">
+                                    ↗
+                                </span>
 
                             </a>
 
+
                             @if (Model.CanManageAccess)
                             {
+                                <!-- MANAGE USERS -->
+
                                 <a asp-controller="AccessAdmin"
                                    asp-action="Users"
-                                   class="ad-shortcut">
+                                   class="@shortcut">
 
-                                    <span class="ad-shortcut-icon ad-shortcut-indigo">
+                                    <span class="@shortcutIcon bg-[#f0efff] text-[#6754b4]">
                                         ♙
                                     </span>
 
-                                    <span>
+                                    <span class="min-w-0 flex-1">
 
-                                        <strong>Manage Users</strong>
+                                        <strong class="@shortcutTitle">
+                                            Manage Users
+                                        </strong>
 
-                                        <small>
+                                        <small class="@shortcutDescription">
+
                                             @Model.RegisteredUsers registered accounts
+
                                         </small>
 
                                     </span>
 
-                                    <span class="ad-shortcut-arrow">↗</span>
+                                    <span class="text-[17px] text-[#8196b2]">
+                                        ↗
+                                    </span>
 
                                 </a>
 
+
+                                <!-- MANAGE ROLES -->
+
                                 <a asp-controller="AccessAdmin"
                                    asp-action="Roles"
-                                   class="ad-shortcut">
+                                   class="@shortcut">
 
-                                    <span class="ad-shortcut-icon ad-shortcut-green">
+                                    <span class="@shortcutIcon bg-[#e9f8f0] text-[#0d8659]">
                                         ✧
                                     </span>
 
-                                    <span>
+                                    <span class="min-w-0 flex-1">
 
-                                        <strong>Manage Roles</strong>
+                                        <strong class="@shortcutTitle">
+                                            Manage Roles
+                                        </strong>
 
-                                        <small>
+                                        <small class="@shortcutDescription">
                                             Built-in and custom roles
                                         </small>
 
                                     </span>
 
-                                    <span class="ad-shortcut-arrow">↗</span>
+                                    <span class="text-[17px] text-[#8196b2]">
+                                        ↗
+                                    </span>
 
                                 </a>
 
+
+                                <!-- PERMISSION GROUPS -->
+
                                 <a asp-controller="AccessAdmin"
                                    asp-action="Groups"
-                                   class="ad-shortcut">
+                                   class="@shortcut">
 
-                                    <span class="ad-shortcut-icon ad-shortcut-amber">
+                                    <span class="@shortcutIcon bg-[#fff5e5] text-[#a97921]">
                                         ▧
                                     </span>
 
-                                    <span>
+                                    <span class="min-w-0 flex-1">
 
-                                        <strong>Permission Groups</strong>
+                                        <strong class="@shortcutTitle">
+                                            Permission Groups
+                                        </strong>
 
-                                        <small>
+                                        <small class="@shortcutDescription">
                                             Optional permission bundles
                                         </small>
 
                                     </span>
 
-                                    <span class="ad-shortcut-arrow">↗</span>
+                                    <span class="text-[17px] text-[#8196b2]">
+                                        ↗
+                                    </span>
 
                                 </a>
                             }
 
+
+                            <!-- NOTIFICATIONS -->
+
                             <a asp-controller="Notification"
                                asp-action="Index"
-                               class="ad-shortcut">
+                               class="@shortcut">
 
-                                <span class="ad-shortcut-icon ad-shortcut-slate">
+                                <span class="@shortcutIcon bg-[#eef2f7] text-[#566d89]">
                                     ✉
                                 </span>
 
-                                <span>
+                                <span class="min-w-0 flex-1">
 
-                                    <strong>My Notifications</strong>
+                                    <strong class="@shortcutTitle">
+                                        My Notifications
+                                    </strong>
 
-                                    <small>
+                                    <small class="@shortcutDescription">
+
                                         @Model.UnreadNotifications unread messages
+
                                     </small>
 
                                 </span>
 
-                                <span class="ad-shortcut-arrow">↗</span>
+                                <span class="text-[17px] text-[#8196b2]">
+                                    ↗
+                                </span>
 
                             </a>
 
@@ -1316,86 +1896,113 @@
                 </div>
 
 
-                <!-- =====================================
-                 NOTIFICATIONS
-            ====================================== -->
+                <!-- ========================================
+                 RECENT NOTIFICATIONS
+            ========================================= -->
 
-                <section class="ad-panel ad-notices-panel">
+                <section class="@panel">
 
-                    <div class="ad-panel-heading">
+                    <div class="@panelHeading">
 
                         <div>
 
-                            <span class="ad-section-label">
+                            <span class="@sectionLabel">
                                 PERSONAL UPDATES
                             </span>
 
-                            <h2>Recent Notifications</h2>
+                            <h2 class="@panelTitle">
+                                Recent Notifications
+                            </h2>
 
-                            <p>
+                            <p class="@panelDescription">
+
                                 Messages addressed to your
                                 Admin account.
+
                             </p>
 
                         </div>
 
                         <a asp-controller="Notification"
                            asp-action="Index"
-                           class="ad-view-link">
+                           class="@viewLink">
+
                             View All ↗
+
                         </a>
 
                     </div>
 
+
                     @if (Model.RecentNotifications.Count == 0)
                     {
-                        <div class="ad-empty ad-empty-compact">
+                        <div class="@emptyState py-[30px]">
 
-                            <span class="ad-empty-icon">✉</span>
+                            <span class="@emptyIcon">
+                                ✉
+                            </span>
 
-                            <h3>No notifications</h3>
+                            <h3 class="@emptyTitle">
+                                No notifications
+                            </h3>
 
-                            <p>
+                            <p class="@emptyDescription">
+
                                 Your account notifications
                                 will appear here.
+
                             </p>
 
                         </div>
                     }
                     else
                     {
-                        <div class="ad-notice-list">
+                        <div class="px-[23px] pt-0 pb-[14px] max-[620px]:px-[17px]">
 
                             @foreach (var item in Model.RecentNotifications)
                             {
-                                <div class="ad-notice">
+                                <div class="flex items-start gap-[14px] border-t border-[#eef1f6] py-[15px] max-[620px]:flex-wrap">
 
-                                    <span class="ad-notice-symbol">
+                                    <span class="grid size-[35px] shrink-0 place-items-center rounded-[10px] bg-[#eff4ff] text-lg text-[#356bc7]">
                                         ✉
                                     </span>
 
-                                    <div>
 
-                                        <div class="ad-notice-title">
+                                    <div class="min-w-0 flex-1">
 
-                                            <strong>@item.Title</strong>
+                                        <div class="flex flex-wrap items-center gap-[9px]">
+
+                                            <strong class="text-xs text-[#2b3c54]">
+                                                @item.Title
+                                            </strong>
 
                                             @if (!item.IsRead)
                                             {
-                                                <span class="ad-new-pill">
+                                                <span class="rounded-[5px] bg-[#e7f9ee] px-[6px] py-[2px] text-[8px] font-extrabold text-[#087e54]">
+
                                                     NEW
+
                                                 </span>
                                             }
 
                                         </div>
 
-                                        <p>@item.Message</p>
+
+                                        <p class="mt-[5px] mb-0 break-words text-[11px] leading-[1.7] text-[#7b8a9b]">
+
+                                            @item.Message
+
+                                        </p>
 
                                     </div>
 
-                                    <time datetime="@item.CreatedAt.ToString("O")">
+
+                                    <time datetime="@item.CreatedAt.ToString("O")"
+                                          class="pt-[3px] text-[10px] whitespace-nowrap text-[#9aa6b6] max-[620px]:ml-[49px]">
+
                                         @item.CreatedAt.ToString("dd MMM · HH:mm")
                                         UTC
+
                                     </time>
 
                                 </div>
@@ -1407,7 +2014,9 @@
                 </section>
 
 
-                <footer class="ad-footer">
+                <!-- DASHBOARD FOOTER -->
+
+                <footer class="mt-[27px] flex flex-wrap justify-between gap-[10px] border-t border-[#e4eaf0] px-[2px] pt-[18px] pb-2 text-[10px] text-[#9aa7b5]">
 
                     <span>
                         © @DateTime.UtcNow.Year CivicSense AI
@@ -1427,4 +2036,3 @@
 
 </body>
 </html>
-

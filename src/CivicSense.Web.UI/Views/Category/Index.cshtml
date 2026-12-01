@@ -2,128 +2,108 @@
 
 @{
     ViewData["Title"] = "Issue Categories";
+    bool canManage = ViewBag.CanManageCategories is true;
 
-    bool canManage =
-        ViewBag.CanManageCategories is true;
+    string smallButton = "inline-flex min-h-8 items-center justify-center rounded-md border px-3 py-1.5 text-xs font-semibold no-underline!";
 }
 
-<h2>Issue Categories</h2>
+<div class="w-full min-w-0 text-[#212529]">
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
-    </div>
-}
+    <h1 class="mb-4 text-2xl font-semibold">Issue Categories</h1>
 
-@if (canManage)
-{
-    <p>
-        <a asp-controller="Category"
-           asp-action="Create"
-           class="btn btn-primary">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status" class="mb-4 rounded-md border border-[#badbcc] bg-[#d1e7dd] p-4 text-sm text-[#0f5132]">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (canManage)
+    {
+        <a asp-controller="Category" asp-action="Create"
+           class="mb-4 inline-flex rounded-md bg-[#0d6efd] px-4 py-2 text-sm font-semibold text-white! no-underline! hover:bg-[#0a58ca]">
             Add Category
         </a>
-    </p>
-}
+    }
 
-<table class="table table-striped">
+    <div class="w-full overflow-x-auto">
+        <table class="w-full min-w-[600px] border-collapse text-left text-sm">
 
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Description</th>
-
-            @if (canManage)
-            {
-                <th>Status</th>
-            }
-
-            <th>Actions</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        @foreach (var category in Model)
-        {
-            <tr>
-
-                <td>@category.Name</td>
-
-                <td>@category.Description</td>
-
-                @if (canManage)
-                {
-                    <td>
-                        @(category.IsActive
-                            ? "Active"
-                            : "Inactive")
-                    </td>
-                }
-
-                <td>
-
-                    <a asp-action="Details"
-                       asp-route-id="@category.Id"
-                       class="btn btn-sm btn-info">
-                        Details
-                    </a>
-
+            <thead>
+                <tr class="border-b-2 border-[#dee2e6] [&_th]:px-3 [&_th]:py-3">
+                    <th>Name</th>
+                    <th>Description</th>
                     @if (canManage)
                     {
-                        <a asp-action="Edit"
-                           asp-route-id="@category.Id"
-                           class="btn btn-sm btn-warning">
-                            Edit
-                        </a>
-
-                        @if (category.IsActive)
-                        {
-                            <form asp-action="Deactivate"
-                                  asp-route-id="@category.Id"
-                                  method="post"
-                                  class="d-inline">
-
-                                @Html.AntiForgeryToken()
-
-                                <button type="submit"
-                                        class="btn btn-sm btn-danger"
-                                        onclick="return confirm('Deactivate this category?');">
-                                    Deactivate
-                                </button>
-
-                            </form>
-                        }
-                        else
-                        {
-                            <form asp-action="Reactivate"
-                                  asp-route-id="@category.Id"
-                                  method="post"
-                                  class="d-inline">
-
-                                @Html.AntiForgeryToken()
-
-                                <button type="submit"
-                                        class="btn btn-sm btn-success"
-                                        onclick="return confirm('Reactivate this category?');">
-                                    Reactivate
-                                </button>
-
-                            </form>
-                        }
+                        <th>Status</th>
                     }
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-                </td>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr class="border-b border-[#dee2e6] odd:bg-white even:bg-[#f2f2f2] [&_td]:px-3 [&_td]:py-3 [&_td]:align-middle">
 
-            </tr>
-        }
+                        <td>@category.Name</td>
+                        <td>@category.Description</td>
 
-    </tbody>
+                        @if (canManage)
+                        {
+                            <td>@(category.IsActive ? "Active" : "Inactive")</td>
+                        }
 
-</table>
+                        <td>
+                            <div class="flex flex-wrap gap-2">
 
-@if (Model.Count == 0)
-{
-    <p>No categories found.</p>
-}
+                                <a asp-action="Details" asp-route-id="@category.Id"
+                                   class="@smallButton border-[#0dcaf0] bg-[#0dcaf0] text-black!">
+                                    Details
+                                </a>
+
+                                @if (canManage)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@category.Id"
+                                       class="@smallButton border-[#ffc107] bg-[#ffc107] text-black!">
+                                        Edit
+                                    </a>
+
+                                    @if (category.IsActive)
+                                    {
+                                        <form asp-action="Deactivate" asp-route-id="@category.Id" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    onclick="return confirm('Deactivate this category?');"
+                                                    class="@smallButton border-[#dc3545] bg-[#dc3545] text-white">
+                                                Deactivate
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Reactivate" asp-route-id="@category.Id" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    onclick="return confirm('Reactivate this category?');"
+                                                    class="@smallButton border-[#198754] bg-[#198754] text-white">
+                                                Reactivate
+                                            </button>
+                                        </form>
+                                    }
+                                }
+
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="mt-4">No categories found.</p>
+    }
+
+</div>

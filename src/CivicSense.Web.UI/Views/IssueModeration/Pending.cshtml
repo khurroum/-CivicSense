@@ -431,6 +431,41 @@
                         </div>
 
 
+
+
+                        
+                        <!-- STAGE 15: OPTIONAL AI ANALYSIS -->
+
+                        <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
+
+                            <div class="min-w-0">
+
+                                <strong class="block text-xs font-extrabold text-blue-900">
+
+                                    AI-Assisted Civic Issue Analysis
+
+                                </strong>
+
+                                <p class="mt-1 mb-0 text-xs leading-6 text-blue-700">
+
+                                    Get suggested category, priority and summary.
+                                    Admin approval remains a separate decision.
+
+                                </p>
+
+                            </div>
+
+                            <a asp-controller="AIAnalysis"
+                               asp-action="Index"
+                               asp-route-id="@item.IssueId"
+                               class="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#2459d3] px-4 py-2.5 text-xs font-extrabold text-white no-underline hover:bg-[#194bb9]">
+
+                                ✦ Analyze Issue
+
+                            </a>
+
+                        </div>
+
                         <!-- ===================================
                              APPROVE / REJECT CONTROLS
                         ==================================== -->

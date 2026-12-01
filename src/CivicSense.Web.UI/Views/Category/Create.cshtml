@@ -2,48 +2,46 @@
 
 @{
     ViewData["Title"] = "Create Category";
+    string input = "block w-full rounded-md border border-[#ced4da] bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100";
+    string error = "mt-1 block text-xs text-[#dc3545] empty:hidden";
 }
 
-<h2>Create Category</h2>
+<div class="max-w-3xl text-[#212529]">
 
-<form asp-action="Create" method="post">
-    @Html.AntiForgeryToken()
+    <h1 class="mb-5 text-2xl font-semibold">Create Category</h1>
 
-    <div asp-validation-summary="All"
-         class="text-danger"></div>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
+        <div asp-validation-summary="All"
+             class="mb-4 text-sm text-[#dc3545] [&.validation-summary-valid]:hidden"></div>
 
-        <input asp-for="Name"
-               class="form-control" />
+        <div class="mb-4">
+            <label asp-for="Name" class="mb-2 block text-sm font-medium"></label>
+            <input asp-for="Name" class="@input" />
+            <span asp-validation-for="Name" class="@error"></span>
+        </div>
 
-        <span asp-validation-for="Name"
-              class="text-danger"></span>
-    </div>
+        <div class="mb-4">
+            <label asp-for="Description" class="mb-2 block text-sm font-medium"></label>
+            <textarea asp-for="Description" rows="4" class="@input"></textarea>
+            <span asp-validation-for="Description" class="@error"></span>
+        </div>
 
-    <div class="mb-3">
-        <label asp-for="Description"
-               class="form-label"></label>
+        <div class="flex flex-wrap gap-2">
+            <button type="submit"
+                    class="rounded-md bg-[#0d6efd] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a58ca]">
+                Save Category
+            </button>
 
-        <textarea asp-for="Description"
-                  class="form-control"
-                  rows="4"></textarea>
+            <a asp-action="Index"
+               class="rounded-md bg-[#6c757d] px-4 py-2 text-sm font-semibold text-white! no-underline! hover:bg-[#5c636a]">
+                Cancel
+            </a>
+        </div>
+    </form>
 
-        <span asp-validation-for="Description"
-              class="text-danger"></span>
-    </div>
-
-    <button type="submit"
-            class="btn btn-primary">
-        Save Category
-    </button>
-
-    <a asp-action="Index"
-       class="btn btn-secondary">
-        Cancel
-    </a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

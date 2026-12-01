@@ -5,102 +5,92 @@
     ViewData["Title"] = "Manage Users";
     ViewData["ActiveAccessTab"] = "users";
 
-    int.TryParse(
-        User.FindFirstValue(ClaimTypes.NameIdentifier),
-        out int currentUserId);
+    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int currentUserId);
+
+    string panel = "mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]";
+    string button = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
+    string primary = "border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]";
+    string secondary = "border-[rgba(103,133,168,.23)] bg-white/80 text-[#245c87]! hover:bg-[#e6eff8]";
+    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
 }
 
-<header class="ac-header">
+<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
 
     <div>
-        <div class="ac-kicker">Identity management</div>
-        <h1>Manage Users</h1>
-        <p>Search accounts, manage roles and configure access.</p>
+        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
+            Identity management
+        </div>
+        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
+            Manage Users
+        </h1>
+        <p class="m-0 text-[#60728a]">
+            Search accounts, manage roles and configure access.
+        </p>
     </div>
 
-    <a asp-action="EditUser"
-       asp-route-id="0"
-       class="ac-btn ac-btn-primary">
+    <a asp-action="EditUser" asp-route-id="0" class="@button @primary">
         + Create User
     </a>
 
 </header>
 
-<div class="ac-stats">
+<div class="grid grid-cols-3 gap-[15px] max-[600px]:grid-cols-1">
 
-    <div class="ac-panel">
-        <span class="ac-stat-label">Total registered accounts</span>
-        <strong class="ac-stat-value">@ViewBag.TotalUsers</strong>
+    <div class="@panel">
+        <span class="text-xs text-[#60728a]">Total registered accounts</span>
+        <strong class="mt-1 block text-[30px] font-semibold tracking-[-1px]">@ViewBag.TotalUsers</strong>
     </div>
 
-    <div class="ac-panel">
-        <span class="ac-stat-label">Active results</span>
-        <strong class="ac-stat-value">
+    <div class="@panel">
+        <span class="text-xs text-[#60728a]">Active results</span>
+        <strong class="mt-1 block text-[30px] font-semibold tracking-[-1px]">
             @Model.Count(x => x.IsActive)
         </strong>
     </div>
 
-    <div class="ac-panel">
-        <span class="ac-stat-label">Inactive results</span>
-        <strong class="ac-stat-value">
+    <div class="@panel">
+        <span class="text-xs text-[#60728a]">Inactive results</span>
+        <strong class="mt-1 block text-[30px] font-semibold tracking-[-1px]">
             @Model.Count(x => !x.IsActive)
         </strong>
     </div>
 
 </div>
 
-<section class="ac-panel">
+<section class="@panel">
 
-    <div class="ac-toolbar">
-
+    <div class="mb-[18px] flex flex-wrap items-center justify-between gap-[10px]">
         <div>
-            <h2>User Directory</h2>
-            <span class="ac-muted">
-                @Model.Count matching accounts
-            </span>
+            <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">User Directory</h2>
+            <span class="text-[#60728a]">@Model.Count matching accounts</span>
         </div>
 
-        <form asp-action="Users"
-              method="get"
-              class="ac-search">
-
-            <input type="search"
-                   name="q"
-                   value="@ViewBag.Query"
+        <form asp-action="Users" method="get" class="flex flex-wrap items-center gap-[10px]">
+            <input type="search" name="q" value="@ViewBag.Query"
                    aria-label="Search users"
                    placeholder="Search name, email or role..."
-                   class="ac-input" />
+                   class="min-h-[43px] w-[min(320px,100%)] rounded-[10px] border border-[rgba(103,133,168,.23)] bg-white/80 px-[13px] py-[11px] focus:outline-2 focus:outline-[#8fb6d6]" />
 
-            <button type="submit"
-                    class="ac-btn ac-btn-secondary">
-                Search
-            </button>
+            <button type="submit" class="@button @secondary">Search</button>
 
-            @if (!string.IsNullOrWhiteSpace(
-                ViewBag.Query as string))
+            @if (!string.IsNullOrWhiteSpace(ViewBag.Query as string))
             {
-                <a asp-action="Users"
-                   class="ac-btn ac-btn-secondary">
-                    Clear
-                </a>
+                <a asp-action="Users" class="@button @secondary">Clear</a>
             }
-
         </form>
-
     </div>
 
     @if (Model.Count == 0)
     {
-        <div class="ac-empty">No matching users found.</div>
+        <div class="px-3 py-[30px] text-center text-[#60728a]">No matching users found.</div>
     }
     else
     {
-        <div class="ac-table-wrap">
-
-            <table class="ac-table">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[650px] border-collapse text-left">
 
                 <thead>
-                    <tr>
+                    <tr class="bg-[rgba(227,237,247,.65)] text-[11px] tracking-[.7px] text-[#60728a] uppercase [&_th]:px-3 [&_th]:py-[14px]">
                         <th>User</th>
                         <th>Assigned Role</th>
                         <th>Status</th>
@@ -109,90 +99,52 @@
                 </thead>
 
                 <tbody>
-
                     @foreach (var account in Model)
                     {
-                        <tr>
+                        <tr class="hover:bg-[rgba(228,237,248,.37)] [&_td]:border-b [&_td]:border-[rgba(103,133,168,.23)] [&_td]:px-3 [&_td]:py-4 [&_td]:align-middle last:[&_td]:border-b-0">
 
                             <td>
-
-                                <div class="ac-user">
-
-                                    <div class="ac-avatar">
-                                        @(string.IsNullOrWhiteSpace(
-                                            account.FullName)
-                                            ? "U"
-                                            : account.FullName
-                                                .Substring(0, 1)
-                                                .ToUpperInvariant())
+                                <div class="flex items-center gap-3">
+                                    <div class="grid size-[42px] shrink-0 place-items-center rounded-[13px] border border-[#d7e5f0] bg-[#e3eef8] font-bold text-[#245c87]">
+                                        @(string.IsNullOrWhiteSpace(account.FullName) ? "U" : account.FullName.Substring(0, 1).ToUpperInvariant())
                                     </div>
-
-                                    <div>
-
+                                    <div class="min-w-0">
                                         <strong>@account.FullName</strong>
-
                                         @if (account.Id == currentUserId)
                                         {
-                                            <span class="ac-pill">You</span>
+                                            <span class="@pill ml-2">You</span>
                                         }
-
-                                        <small>@account.Email</small>
-
+                                        <small class="block break-words text-xs text-[#60728a]">@account.Email</small>
                                     </div>
-
                                 </div>
-
                             </td>
 
+                            <td><span class="@pill">@account.RoleName</span></td>
+
                             <td>
-                                <span class="ac-pill">
-                                    @account.RoleName
+                                <span class="@pill @(account.IsActive ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]")">
+                                    @(account.IsActive ? "Active" : "Inactive")
                                 </span>
                             </td>
 
                             <td>
-                                <span class="ac-pill @(account.IsActive
-                                      ? "ac-pill-active"
-                                      : "ac-pill-inactive")">
-
-                                    @(account.IsActive
-                                        ? "Active"
-                                        : "Inactive")
-
-                                </span>
-                            </td>
-
-                            <td>
-
-                                <div class="ac-actions">
-
-                                    <a asp-action="EditUser"
-                                       asp-route-id="@account.Id"
-                                       class="ac-btn ac-btn-secondary ac-btn-small">
+                                <div class="flex flex-wrap items-center gap-[10px]">
+                                    <a asp-action="EditUser" asp-route-id="@account.Id"
+                                       class="@button @secondary min-h-[34px] px-3 py-[7px] text-xs">
                                         Account
                                     </a>
 
-                                    <a asp-action="EditPermissions"
-                                       asp-route-id="@account.Id"
-                                       class="ac-btn ac-btn-primary ac-btn-small">
-
-                                        @(account.Id == currentUserId
-                                            ? "View Permissions"
-                                            : "Edit Permissions")
-
+                                    <a asp-action="EditPermissions" asp-route-id="@account.Id"
+                                       class="@button @primary min-h-[34px] px-3 py-[7px] text-xs">
+                                        @(account.Id == currentUserId ? "View Permissions" : "Edit Permissions")
                                     </a>
-
                                 </div>
-
                             </td>
 
                         </tr>
                     }
-
                 </tbody>
-
             </table>
-
         </div>
     }
 

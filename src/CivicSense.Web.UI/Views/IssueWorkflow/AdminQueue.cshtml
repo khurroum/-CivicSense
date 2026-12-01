@@ -1,66 +1,396 @@
 ﻿@model List<CivicSense.Facade.DTOs.WorkflowQueueItemDto>
 @using CivicSense.Entities
+
 @{
     ViewData["Title"] = "Admin Review Queue";
+
+    // Tailwind equivalents of the original
+    // Bootstrap table, form and button styling.
+
+    string tableHeading =
+        "border border-[#dee2e6] bg-[#f8f9fa] px-3 py-3 text-left text-[12px] font-bold text-[#283a4d]";
+
+    string tableCell =
+        "border border-[#dee2e6] px-3 py-3 align-top text-[12px] text-[#34465a]";
+
+    string actionButton =
+        "inline-flex min-h-[32px] w-full cursor-pointer items-center justify-center rounded-md border px-3 py-[6px] text-center text-[12px] font-semibold no-underline! transition-colors duration-150";
+
+    string primaryButton =
+        "border-[#0d6efd] bg-[#0d6efd] text-white! hover:border-[#0a58ca] hover:bg-[#0a58ca]";
+
+    string outlinePrimaryButton =
+        "border-[#0d6efd] bg-white text-[#0d6efd]! hover:bg-[#0d6efd] hover:text-white!";
+
+    string outlineSecondaryButton =
+        "border-[#6c757d] bg-white text-[#6c757d]! hover:bg-[#6c757d] hover:text-white!";
+
+    string successButton =
+        "border-[#198754] bg-[#198754] text-white! hover:border-[#146c43] hover:bg-[#146c43]";
+
+    string dangerButton =
+        "border-[#dc3545] bg-[#dc3545] text-white! hover:border-[#b02a37] hover:bg-[#b02a37]";
+
+    string textareaClass =
+        "mb-2 block w-full rounded-md border border-[#ced4da] bg-white px-3 py-2 text-[13px] leading-[1.5] text-[#212529] outline-none transition-colors focus:border-[#86b7fe] focus:ring-[3px] focus:ring-[#0d6efd]/20";
 }
 
-<h2>Admin — Civic Issue Review Queue</h2>
-<p class="text-muted">Review public civic issues, assign staff members, or reject reports that do not qualify.</p>
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-}
-<p><a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Back to Dashboard</a></p>
-@if (Model.Count == 0)
-{
-    <div class="alert alert-info">No civic issues are currently waiting for administrative action.</div>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped">
-            <thead><tr><th>Issue</th><th>Category</th><th>Reporter</th><th>Status</th><th>Priority</th><th>Reported</th><th>Actions</th></tr></thead>
-            <tbody>
-                @foreach (var issue in Model)
-                {
-                    <tr>
-                        <td><strong>@issue.Title</strong><div class="text-muted">#@issue.IssueId</div></td>
-                        <td>@issue.CategoryName</td>
-                        <td>@issue.ReporterName</td>
-                        <td><span class="badge bg-secondary">@issue.StatusName</span></td>
-                        <td>@issue.PriorityName</td>
-                        <td>@issue.ReportedAt.ToString("dd MMM yyyy HH:mm") UTC</td>
-                        <td>
-                            <div class="d-flex flex-column gap-2">
-                                <a asp-controller="Issue" asp-action="Details" asp-route-id="@issue.IssueId" class="btn btn-sm btn-outline-primary">View Issue</a>
-                                <a asp-action="History" asp-route-id="@issue.IssueId" class="btn btn-sm btn-outline-secondary">View History</a>
-                                @if (issue.Status == IssueStatusLookup.Reported || issue.Status == IssueStatusLookup.NeedsInformation || issue.Status == IssueStatusLookup.Reopened)
-                                {
-                                    <form asp-action="Review" asp-route-id="@issue.IssueId" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-primary w-100">Start Review</button>
-                                    </form>
-                                }
-                                @if (issue.Status == IssueStatusLookup.UnderReview)
-                                {
-                                    <a asp-action="Assign" asp-route-id="@issue.IssueId" class="btn btn-sm btn-success">Assign Staff</a>
-                                    <form asp-action="Reject" asp-route-id="@issue.IssueId" method="post">
-                                        @Html.AntiForgeryToken()
-                                        <label class="form-label small" for="reason-@issue.IssueId">Rejection reason</label>
-                                        <textarea id="reason-@issue.IssueId" name="reason" required maxlength="1000" rows="2" class="form-control mb-2" placeholder="Explain why this issue is rejected" aria-describedby="reason-help-@issue.IssueId"></textarea>
-                                        <p id="reason-help-@issue.IssueId" class="form-text">This explanation will be visible to the issue creator and included in their notification. Do not enter confidential internal notes here.</p>
-                                        <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('Reject this issue?');">Reject Issue</button>
-                                    </form>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<div class="w-full min-w-0 text-[#212529]">
+
+    <!-- ========================================
+         PAGE HEADING
+    ========================================= -->
+
+    <header class="mb-5">
+
+        <h1 class="mt-0 mb-2 text-[24px] leading-[1.3] font-semibold text-[#212529]">
+
+            Admin — Civic Issue Review Queue
+
+        </h1>
+
+        <p class="mb-4 text-[14px] leading-[1.6] text-[#6c757d]">
+
+            Review public civic issues, assign staff members,
+            or reject reports that do not qualify.
+
+        </p>
+
+    </header>
+
+
+    <!-- ========================================
+         SUCCESS MESSAGE
+    ========================================= -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status"
+             class="mb-4 rounded-md border border-[#badbcc] bg-[#d1e7dd] px-4 py-3 text-[14px] text-[#0f5132]">
+
+            @TempData["SuccessMessage"]
+
+        </div>
+    }
+
+
+    <!-- ========================================
+         ERROR MESSAGE
+    ========================================= -->
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="mb-4 rounded-md border border-[#f5c2c7] bg-[#f8d7da] px-4 py-3 text-[14px] text-[#842029]">
+
+            @TempData["ErrorMessage"]
+
+        </div>
+    }
+
+
+    <!-- ========================================
+         BACK TO DASHBOARD
+    ========================================= -->
+
+    <div class="mb-4">
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="inline-flex min-h-[38px] items-center justify-center rounded-md border border-[#6c757d] bg-[#6c757d] px-4 py-2 text-[14px] font-semibold text-white! no-underline! hover:bg-[#5c636a]">
+
+            Back to Dashboard
+
+        </a>
+
     </div>
-}
+
+
+    <!-- ========================================
+         EMPTY QUEUE
+    ========================================= -->
+    @if (Model.Count == 0)
+    {
+        <div role="status"
+             class="rounded-md border border-[#b6d4fe] bg-[#cff4fc] px-4 py-3 text-[14px] text-[#055160]">
+
+            No civic issues are currently waiting for
+            administrative action.
+
+        </div>
+    }
+    else
+    {
+        <!-- ====================================
+             RESPONSIVE ISSUE TABLE
+        ===================================== -->
+
+        <div class="w-full overflow-x-auto">
+
+            <table class="mb-4 w-full min-w-[940px] border-collapse text-left">
+
+                <!-- TABLE HEADER -->
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col" class="@tableHeading">
+                            Issue
+                        </th>
+
+                        <th scope="col" class="@tableHeading">
+                            Category
+                        </th>
+
+                        <th scope="col" class="@tableHeading">
+                            Reporter
+                        </th>
+
+                        <th scope="col" class="@tableHeading">
+                            Status
+                        </th>
+
+                        <th scope="col" class="@tableHeading">
+                            Priority
+                        </th>
+
+                        <th scope="col" class="@tableHeading">
+                            Reported
+                        </th>
+
+                        <th scope="col" class="@tableHeading min-w-[215px]">
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <!-- TABLE BODY -->
+
+                <tbody>
+
+                    @foreach (var issue in Model)
+                    {
+                        <tr class="odd:bg-white even:bg-[#f2f2f2] hover:bg-[#e9ecef]">
+
+                            <!-- ISSUE TITLE AND ID -->
+
+                            <td class="@tableCell">
+
+                                <strong class="block font-bold text-[#212529]">
+
+                                    @issue.Title
+
+                                </strong>
+
+                                <div class="mt-1 text-[12px] text-[#6c757d]">
+
+                                    #@issue.IssueId
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- CATEGORY -->
+
+                            <td class="@tableCell">
+
+                                @issue.CategoryName
+
+                            </td>
+
+
+                            <!-- REPORTER -->
+
+                            <td class="@tableCell">
+
+                                @issue.ReporterName
+
+                            </td>
+
+
+                            <!-- WORKFLOW STATUS -->
+
+                            <td class="@tableCell">
+
+                                <span class="inline-flex rounded-md bg-[#6c757d] px-2 py-[5px] text-[11px] font-bold text-white">
+
+                                    @issue.StatusName
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- PRIORITY -->
+
+                            <td class="@tableCell">
+
+                                @issue.PriorityName
+
+                            </td>
+
+
+                            <!-- REPORTED DATE -->
+
+                            <td class="@tableCell whitespace-nowrap">
+
+                                @issue.ReportedAt.ToString("dd MMM yyyy HH:mm")
+                                UTC
+
+                            </td>
+
+
+                            <!-- =================================
+                                 ACTIONS
+                            ================================== -->
+
+                            <td class="@tableCell">
+
+                                <div class="flex flex-col gap-2">
+
+                                    <!-- VIEW ISSUE -->
+
+                                    <a asp-controller="Issue"
+                                       asp-action="Details"
+                                       asp-route-id="@issue.IssueId"
+                                       class="@actionButton @outlinePrimaryButton">
+
+                                        View Issue
+
+                                    </a>
+
+
+                                    <!-- VIEW WORKFLOW HISTORY -->
+
+                                    <a asp-action="History"
+                                       asp-route-id="@issue.IssueId"
+                                       class="@actionButton @outlineSecondaryButton">
+
+                                        View History
+
+                                    </a>
+
+
+                                    <!-- =================================
+                                         START REVIEW
+                                    ================================== -->
+                                    @if (
+                                                                            issue.Status == IssueStatusLookup.Reported ||
+                                                                            issue.Status == IssueStatusLookup.NeedsInformation ||
+                                                                            issue.Status == IssueStatusLookup.Reopened
+                                                                        )
+                                    {
+                                        <form asp-controller="IssueWorkflow"
+                                              asp-action="Review"
+                                              asp-route-id="@issue.IssueId"
+                                              method="post"
+                                              class="m-0">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="@actionButton @primaryButton">
+
+                                                Start Review
+
+                                            </button>
+
+                                        </form>
+                                    }
+
+
+                                    <!-- =================================
+                                         ASSIGN OR REJECT
+                                    ================================== -->
+                                    @if (issue.Status == IssueStatusLookup.UnderReview)
+                                    {
+                                        <!-- ASSIGN STAFF -->
+
+                                        <a asp-controller="IssueWorkflow"
+                                           asp-action="Assign"
+                                           asp-route-id="@issue.IssueId"
+                                           class="@actionButton @successButton">
+
+                                            Assign Staff
+
+                                        </a>
+
+
+                                        <!-- REJECT ISSUE -->
+
+                                        <form asp-controller="IssueWorkflow"
+                                              asp-action="Reject"
+                                              asp-route-id="@issue.IssueId"
+                                              method="post"
+                                              class="m-0">
+
+                                            @Html.AntiForgeryToken()
+
+
+                                            <!-- REJECTION REASON -->
+
+                                            <label for="reason-@issue.IssueId"
+                                                   class="mb-2 block text-[12px] font-semibold text-[#212529]">
+
+                                                Rejection reason
+
+                                            </label>
+
+
+                                            <textarea id="reason-@issue.IssueId"
+                                                      name="reason"
+                                                      rows="2"
+                                                      required
+                                                      maxlength="1000"
+                                                      placeholder="Explain why this issue is rejected"
+                                                      aria-describedby="reason-help-@issue.IssueId"
+                                                      class="@textareaClass"></textarea>
+
+
+                                            <!-- HELPER TEXT -->
+
+                                            <p id="reason-help-@issue.IssueId"
+                                               class="mb-3 text-[12px] leading-[1.5] text-[#6c757d]">
+
+                                                This explanation will be
+                                                visible to the issue creator
+                                                and included in their
+                                                notification.
+
+                                                Do not enter confidential
+                                                internal notes here.
+
+                                            </p>
+
+
+                                            <!-- REJECT BUTTON -->
+
+                                            <button type="submit"
+                                                    class="@actionButton @dangerButton"
+                                                    onclick="return confirm('Reject this issue?');">
+
+                                                Reject Issue
+
+                                            </button>
+
+                                        </form>
+                                    }
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>

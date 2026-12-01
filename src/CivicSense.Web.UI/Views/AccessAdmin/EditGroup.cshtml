@@ -7,205 +7,180 @@
 
     string type = isRole ? "Role" : "Permission Group";
 
-    ViewData["Title"] =
-        $"{(isNew ? "Create" : "Edit")} {type}";
+    ViewData["Title"] = $"{(isNew ? "Create" : "Edit")} {type}";
+    ViewData["ActiveAccessTab"] = isRole ? "roles" : "groups";
 
-    ViewData["ActiveAccessTab"] = isRole
-        ? "roles"
-        : "groups";
+    string panel = "mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]";
+    string title = "mb-2 text-[19px] font-semibold tracking-[-.3px]";
+    string field = "mb-[18px]";
+    string label = "mb-[7px] block text-[13px] font-semibold";
+    string input = "block min-h-[43px] w-full rounded-[10px] border border-[rgba(103,133,168,.23)] bg-white/80 px-[13px] py-[11px] text-[#17263c] focus:bg-white focus:outline-2 focus:outline-[#8fb6d6] focus:outline-offset-1";
+    string check = "mt-[2px] size-[19px] shrink-0 cursor-pointer accent-[#245c87]";
+    string row = "grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-[13px] border-b border-[rgba(103,133,168,.23)] py-[17px] last:border-b-0 max-[600px]:grid-cols-[24px_minmax(0,1fr)]";
+    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
+    string button = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
+    string primary = "border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]";
+    string secondary = "border-[rgba(103,133,168,.23)] bg-white/80 text-[#245c87]! hover:bg-[#e6eff8]";
 }
 
-<header class="ac-header">
+<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
 
     <div>
+        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
+            Access configuration
+        </div>
 
-        <div class="ac-kicker">Access configuration</div>
+        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
+            @ViewData["Title"]
+        </h1>
 
-        <h1>@ViewData["Title"]</h1>
-
-        <p>Choose the privileges assigned to this @type.ToLowerInvariant().</p>
-
+        <p class="m-0 text-[#60728a]">
+            Choose the privileges assigned to this @type.ToLowerInvariant().
+        </p>
     </div>
 
-    <a asp-action="@(isRole ? "Roles" : "Groups")"
-       class="ac-btn ac-btn-secondary">
+    <a asp-action="@(isRole ? "Roles" : "Groups")" class="@button @secondary">
         Back to list
     </a>
 
 </header>
 
-<form asp-action="EditGroup"
-      asp-route-id="@Model.Id"
-      method="post">
-
+<form asp-action="EditGroup" asp-route-id="@Model.Id" method="post">
     @Html.AntiForgeryToken()
 
     <input asp-for="Form.Version" type="hidden" />
 
     <div asp-validation-summary="All"
-         class="ac-validation"></div>
+         class="mb-4 text-[13px] text-[#a52929] [&.validation-summary-valid]:hidden"></div>
 
-    <section class="ac-panel">
+    <!-- GROUP INFORMATION -->
 
-        <h2>@type Information</h2>
+    <section class="@panel">
 
-        <div class="ac-field">
+        <h2 class="@title">@type Information</h2>
 
-            <label asp-for="Form.Name">Name</label>
-
-            <input asp-for="Form.Name"
-                   class="ac-input"
-                   required
-                   maxlength="100"
-                   minlength="2" />
-
+        <div class="@field">
+            <label asp-for="Form.Name" class="@label">Name</label>
+            <input asp-for="Form.Name" class="@input"
+                   required maxlength="100" minlength="2" />
         </div>
 
-        <div class="ac-field">
-
-            <label asp-for="Form.Tag">Description</label>
-
-            <textarea asp-for="Form.Tag"
-                      class="ac-input"
-                      maxlength="500"
-                      rows="3"></textarea>
-
+        <div class="@field">
+            <label asp-for="Form.Tag" class="@label">Description</label>
+            <textarea asp-for="Form.Tag" rows="3" maxlength="500" class="@input"></textarea>
         </div>
 
         @if (isRole && isNew)
         {
-            <div class="ac-field">
-
-                <label asp-for="Form.CustomRoleBaseId">
+            <div class="@field">
+                <label asp-for="Form.CustomRoleBaseId" class="@label">
                     Account Classification
                 </label>
 
-                <select asp-for="Form.CustomRoleBaseId"
-                        class="ac-input"
-                        required>
-
+                <select asp-for="Form.CustomRoleBaseId" class="@input" required>
                     <option value="1">Resident</option>
                     <option value="2">Staff</option>
-
                 </select>
 
-                <div class="ac-help">
+                <div class="mt-[7px] text-xs text-[#60728a]">
                     Classification preserves the existing account
                     and issue-assignment business rules.
                 </div>
-
             </div>
         }
         else if (isRole)
         {
-            <input asp-for="Form.CustomRoleBaseId"
-                   type="hidden" />
+            <input asp-for="Form.CustomRoleBaseId" type="hidden" />
 
-            <div class="ac-field">
-
-                <label>Account Classification</label>
-
-                <input type="text"
-                       class="ac-input"
-                       readonly
-                       value="@UserRoleLookup.NameOf(
-                           Model.DefaultRoleId ??
-                           Model.Form.CustomRoleBaseId)" />
-
+            <div class="@field">
+                <label class="@label">Account Classification</label>
+                <input type="text" class="@input" readonly
+                       value="@UserRoleLookup.NameOf(Model.DefaultRoleId ?? Model.Form.CustomRoleBaseId)" />
             </div>
         }
 
         @if (Model.IsProtected)
         {
-            <input type="hidden"
-                   name="Form.IsActive"
-                   value="true" />
+            <input type="hidden" name="Form.IsActive" value="true" />
 
-            <div class="ac-alert">
+            <div class="mb-[18px] rounded-xl bg-[#e7edf6] px-[17px] py-[14px] text-[#3d5570]">
                 The built-in Admin role is protected.
             </div>
         }
         else
         {
-            <div class="ac-check-row">
-
-                <input asp-for="Form.IsActive" />
-
-                <label asp-for="Form.IsActive">
+            <div class="flex items-start gap-3 py-[13px]">
+                <input asp-for="Form.IsActive" class="@check" />
+                <label asp-for="Form.IsActive" class="cursor-pointer">
                     Active @type
                 </label>
-
             </div>
         }
 
     </section>
 
-    <section class="ac-panel">
+    <!-- PERMISSIONS -->
 
-        <h2>Permission Checklist</h2>
+    <section class="@panel">
 
-        <p class="ac-muted">
+        <h2 class="@title">Permission Checklist</h2>
+
+        <p class="text-[#60728a]">
             Check each permission that should be granted.
             Unchecked permissions will not be granted by this @type.ToLowerInvariant().
         </p>
 
-        <div class="ac-permission-list">
-
+        <div class="grid">
             @foreach (var permission in Model.Permissions)
             {
-                <div class="ac-permission-row">
+                <div class="@row">
 
                     <input type="checkbox"
                            name="Form.PermissionIds"
                            value="@permission.Id"
                            id="permission-@permission.Id"
                            checked="@permission.IsSelected"
-                           disabled="@(!permission.IsActive ||
-                                       permission.IsReserved)" />
+                           disabled="@(!permission.IsActive || permission.IsReserved)"
+                           class="@check" />
 
-                    <div>
-
+                    <div class="min-w-0">
                         <label for="permission-@permission.Id"
-                               class="ac-permission-name">
+                               class="cursor-pointer text-sm font-semibold break-words">
                             @permission.Label
                         </label>
-
-                        <span class="ac-permission-code">
+                        <span class="block text-xs break-words text-[#60728a]">
                             @permission.Code
                         </span>
-
                     </div>
 
                     @if (permission.IsReserved)
                     {
-                        <span class="ac-pill">Protected</span>
+                        <span class="@pill max-[600px]:col-start-2 max-[600px]:justify-self-start">
+                            Protected
+                        </span>
                     }
                     else if (!permission.IsActive)
                     {
-                        <span class="ac-pill ac-pill-inactive">
+                        <span class="@pill bg-[#f5e5e5] text-[#943d3d] max-[600px]:col-start-2 max-[600px]:justify-self-start">
                             Inactive
                         </span>
                     }
 
                 </div>
             }
-
         </div>
 
     </section>
 
-    <div class="ac-actions">
-
-        <button type="submit"
-                class="ac-btn ac-btn-primary">
+    <div class="flex flex-wrap items-center gap-[10px]">
+        <button type="submit" class="@button @primary">
             Save @type
         </button>
 
         <a asp-action="@(isRole ? "Roles" : "Groups")"
-           class="ac-btn ac-btn-secondary">
+           class="@button @secondary">
             Cancel
         </a>
-
     </div>
 
 </form>

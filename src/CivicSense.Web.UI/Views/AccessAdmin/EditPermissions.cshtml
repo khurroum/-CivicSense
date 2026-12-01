@@ -1,4 +1,5 @@
 ﻿@model CivicSense.Facade.DTOs.UserAdminPageDto
+@using System.Linq
 
 @{
     ViewData["Title"] = "Edit User Permissions";
@@ -8,175 +9,157 @@
         .FirstOrDefault(x => x.Id == Model.Form.RoleGroupId)
         ?.Name ?? "Unknown role";
 
-    int allowedCount =
-        Model.Permissions.Count(x => x.EffectiveAllowed);
+    int allowedCount = Model.Permissions.Count(x => x.EffectiveAllowed);
+
+    string panel = "mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]";
+    string button = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
+    string primary = "border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]";
+    string secondary = "border-[rgba(103,133,168,.23)] bg-white/80 text-[#245c87]! hover:bg-[#e6eff8]";
+    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
+    string row = "grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-[13px] border-b border-[rgba(103,133,168,.23)] py-[17px] last:border-b-0 max-[600px]:grid-cols-[24px_minmax(0,1fr)]";
+    string check = "mt-[2px] size-[19px] shrink-0 cursor-pointer accent-[#245c87]";
 }
 
-<header class="ac-header">
+<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
 
     <div>
-
-        <div class="ac-kicker">Individual access control</div>
-
-        <h1>Edit Permissions</h1>
-
-        <p>Configure effective privileges for this account.</p>
-
+        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
+            Individual access control
+        </div>
+        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
+            Edit Permissions
+        </h1>
+        <p class="m-0 text-[#60728a]">
+            Configure effective privileges for this account.
+        </p>
     </div>
 
-    <div class="ac-actions">
-
-        <a asp-action="EditUser"
-           asp-route-id="@Model.Id"
-           class="ac-btn ac-btn-secondary">
+    <div class="flex flex-wrap items-center gap-[10px]">
+        <a asp-action="EditUser" asp-route-id="@Model.Id"
+           class="@button @secondary">
             Account Settings
         </a>
-
-        <a asp-action="Users"
-           class="ac-btn ac-btn-secondary">
+        <a asp-action="Users" class="@button @secondary">
             Back to Users
         </a>
-
     </div>
 
 </header>
 
-<section class="ac-panel">
+<!-- ACCOUNT SUMMARY -->
 
-    <div class="ac-user">
+<section class="@panel">
 
-        <div class="ac-avatar">
-
+    <div class="flex items-center gap-3">
+        <span class="grid size-[42px] shrink-0 place-items-center rounded-[13px] border border-[#d7e5f0] bg-[#e3eef8] font-bold text-[#245c87]">
             @(string.IsNullOrWhiteSpace(Model.Form.FullName)
                 ? "U"
-                : Model.Form.FullName
-                    .Substring(0, 1)
-                    .ToUpperInvariant())
-
-        </div>
-
-        <div>
-
-            <h2>@Model.Form.FullName</h2>
-
-            <small>@Model.Form.Email</small>
-
-        </div>
-
-    </div>
-
-    <div class="ac-actions" style="margin-top: 17px;">
-
-        <span class="ac-pill">
-            Role: @roleName
+                : Model.Form.FullName.Substring(0, 1).ToUpperInvariant())
         </span>
 
-        <span class="ac-pill">
+        <div class="min-w-0">
+            <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">
+                @Model.Form.FullName
+            </h2>
+            <small class="block break-words text-xs text-[#60728a]">
+                @Model.Form.Email
+            </small>
+        </div>
+    </div>
+
+    <div class="mt-[17px] flex flex-wrap items-center gap-[10px]">
+        <span class="@pill">Role: @roleName</span>
+
+        <span class="@pill">
             @Model.Groups.Count(x => x.IsSelected && x.IsActive) groups
         </span>
 
-        <span class="ac-pill ac-pill-active">
+        <span class="@pill bg-[#dff2e8] text-[#21664a]">
             @allowedCount permissions allowed
         </span>
 
-        <span class="ac-pill @(Model.Form.IsActive
-              ? "ac-pill-active"
-              : "ac-pill-inactive")">
-
-            @(Model.Form.IsActive
-                ? "Active account"
-                : "Inactive account")
-
+        <span class="@pill @(Model.Form.IsActive ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]")">
+            @(Model.Form.IsActive ? "Active account" : "Inactive account")
         </span>
-
     </div>
 
 </section>
 
 @if (!Model.CanEdit)
 {
-    <div class="ac-alert">
+    <div class="mb-[18px] rounded-xl bg-[#e7edf6] px-[17px] py-[14px] text-[#3d5570]">
         You cannot modify your own access permissions.
     </div>
 }
 else if (!Model.Form.IsActive)
 {
-    <div class="ac-alert">
-        Reactivate this account before changing its
-        individual permissions.
+    <div class="mb-[18px] rounded-xl bg-[#e7edf6] px-[17px] py-[14px] text-[#3d5570]">
+        Reactivate this account before changing its individual permissions.
     </div>
 }
 
-<form asp-action="EditPermissions"
-      asp-route-id="@Model.Id"
-      method="post">
+<!-- PERMISSION FORM -->
 
+<form asp-action="EditPermissions" asp-route-id="@Model.Id" method="post">
     @Html.AntiForgeryToken()
 
-    <input type="hidden"
-           name="Version"
-           value="@Model.Form.Version" />
+    <input type="hidden" name="Version" value="@Model.Form.Version" />
 
-    <fieldset disabled="@(!Model.CanEditPermissions)">
+    <fieldset disabled="@(!Model.CanEditPermissions)"
+              class="m-0 min-w-0 border-0 p-0 disabled:opacity-[.85]">
 
-        <section class="ac-panel">
+        <section class="@panel">
 
-            <div class="ac-toolbar">
+            <div class="mb-[18px] flex flex-wrap items-center justify-between gap-[10px]">
 
                 <div>
+                    <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">
+                        All Available Permissions
+                    </h2>
 
-                    <h2>All Available Permissions</h2>
-
-                    <span class="ac-muted">
+                    <span class="text-[#60728a]">
                         Check to grant access. Uncheck to remove access.
                     </span>
-
                 </div>
 
-                <span class="ac-pill">
+                <span class="@pill">
                     @allowedCount / @Model.Permissions.Count granted
                 </span>
 
             </div>
 
-            <div class="ac-permission-list">
-
+            <div class="grid">
                 @foreach (var permission in Model.Permissions)
                 {
-                    <div class="ac-permission-row">
+                    <div class="@row">
 
                         <input type="checkbox"
                                name="SelectedPermissionIds"
                                value="@permission.Id"
                                id="permission-@permission.Id"
                                checked="@permission.EffectiveAllowed"
-                               disabled="@(!permission.IsActive ||
-                                           permission.IsReserved)" />
+                               disabled="@(!permission.IsActive || permission.IsReserved)"
+                               class="@check" />
 
-                        <div>
+                        <div class="min-w-0">
 
                             <label for="permission-@permission.Id"
-                                   class="ac-permission-name">
-
+                                   class="cursor-pointer text-sm font-semibold break-words">
                                 @permission.Label
-
                             </label>
 
-                            <span class="ac-permission-code">
+                            <span class="block text-xs break-words text-[#60728a]">
                                 @permission.Code
                             </span>
 
-                            <div class="ac-help">
-
+                            <div class="mt-[7px] text-xs text-[#60728a]">
                                 Inherited from:
-                                @(string.IsNullOrWhiteSpace(
-                                    permission.InheritedFrom)
+                                @(string.IsNullOrWhiteSpace(permission.InheritedFrom)
                                     ? "None"
                                     : permission.InheritedFrom)
-
                             </div>
 
-                            <div class="ac-help">
+                            <div class="mt-[7px] text-xs text-[#60728a]">
                                 Individual override:
                                 @permission.DirectState
                             </div>
@@ -185,14 +168,12 @@ else if (!Model.Form.IsActive)
                                  permission.IsActive &&
                                  permission.DirectState != "Inherit")
                             {
-                                <label class="ac-reset">
-
+                                <label class="mt-[9px] flex cursor-pointer items-center gap-[7px] text-xs text-[#60728a]">
                                     <input type="checkbox"
                                            name="ResetPermissionIds"
-                                           value="@permission.Id" />
-
+                                           value="@permission.Id"
+                                           class="size-4 shrink-0 accent-[#245c87]" />
                                     Reset to inherited permission
-
                                 </label>
                             }
 
@@ -200,50 +181,39 @@ else if (!Model.Form.IsActive)
 
                         @if (permission.IsReserved)
                         {
-                            <span class="ac-pill">Protected</span>
+                            <span class="@pill max-[600px]:col-start-2 max-[600px]:justify-self-start">
+                                Protected
+                            </span>
                         }
                         else
                         {
-                            <span class="ac-pill @(permission.EffectiveAllowed
-                                  ? "ac-pill-active"
-                                  : "ac-pill-inactive")">
-
-                                @(permission.EffectiveAllowed
-                                    ? "Allowed"
-                                    : "Denied")
-
+                            <span class="@pill @(permission.EffectiveAllowed ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]") max-[600px]:col-start-2 max-[600px]:justify-self-start">
+                                @(permission.EffectiveAllowed ? "Allowed" : "Denied")
                             </span>
                         }
 
                     </div>
                 }
-
             </div>
 
         </section>
 
-        <div class="ac-help" style="margin-bottom: 16px;">
-
+        <p class="mb-4 mt-[7px] text-xs text-[#60728a]">
             The checklist shows saved effective access.
             Reset to inherited removes an individual override,
             allowing the selected role and groups to determine access again.
-
-        </div>
+        </p>
 
         @if (Model.CanEditPermissions)
         {
-            <div class="ac-actions">
-
-                <button type="submit"
-                        class="ac-btn ac-btn-primary">
+            <div class="flex flex-wrap items-center gap-[10px]">
+                <button type="submit" class="@button @primary">
                     Save Permissions
                 </button>
 
-                <a asp-action="Users"
-                   class="ac-btn ac-btn-secondary">
+                <a asp-action="Users" class="@button @secondary">
                     Cancel
                 </a>
-
             </div>
         }
 

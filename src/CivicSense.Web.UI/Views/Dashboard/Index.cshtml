@@ -17,341 +17,212 @@
     bool canManageCategories =
         hasUserId &&
         await Permissions.HasPermissionAsync(
-            actorId,
-            PermissionCodes.ManageCategories);
+            actorId, PermissionCodes.ManageCategories);
 
     bool canManageAccess =
         hasUserId &&
         isAdmin &&
         await Permissions.HasPermissionAsync(
-            actorId,
-            PermissionCodes.ManageAccess);
+            actorId, PermissionCodes.ManageAccess);
 
     bool canModerateIssues =
         hasUserId &&
         isAdmin &&
         await Permissions.HasPermissionAsync(
-            actorId,
-            PermissionCodes.ModerateIssues);
+            actorId, PermissionCodes.ModerateIssues);
+
+    string panel = "mb-4 rounded-2xl border border-[#dee2e6] bg-white p-6 shadow-sm";
+    string title = "mb-3 text-xl font-bold";
+    string muted = "mb-4 text-sm text-[#6c757d]";
+    string button = "inline-flex min-h-10 items-center justify-center rounded-md border px-4 py-2 text-sm font-semibold no-underline!";
+    string primary = "border-[#0d6efd] bg-[#0d6efd] text-white! hover:bg-[#0a58ca]";
+    string success = "border-[#198754] bg-[#198754] text-white! hover:bg-[#146c43]";
+    string secondary = "border-[#6c757d] text-[#6c757d]! hover:bg-slate-50";
 }
 
-<div class="container py-4">
+<div class="mx-auto max-w-6xl py-4 text-[#212529]">
 
-    <div class="mb-4">
-        <h2 class="fw-bold">
-            CivicSense Dashboard
-        </h2>
-
-        <p class="text-muted">
-            Welcome to CivicSense AI.
-        </p>
-    </div>
+    <header class="mb-4">
+        <h1 class="mb-2 text-2xl font-bold">CivicSense Dashboard</h1>
+        <p class="@muted">Welcome to CivicSense AI.</p>
+    </header>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success">
+        <div role="status" class="mb-4 rounded-md border border-[#badbcc] bg-[#d1e7dd] p-4 text-sm text-[#0f5132]">
             @TempData["SuccessMessage"]
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger">
+        <div role="alert" class="mb-4 rounded-md border border-[#f5c2c7] bg-[#f8d7da] p-4 text-sm text-[#842029]">
             @TempData["ErrorMessage"]
         </div>
     }
 
     <!-- ACCOUNT INFORMATION -->
 
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <section class="@panel">
+        <h2 class="@title">Welcome, @ViewBag.FullName</h2>
 
-        <div class="card-body p-4">
-
-            <h5 class="fw-semibold">
-                Welcome, @ViewBag.FullName
-            </h5>
-
-            <div class="row g-3 mt-2">
-
-                <div class="col-md-6">
-                    <strong>User ID:</strong>
-                    @ViewBag.UserId
-                </div>
-
-                <div class="col-md-6">
-                    <strong>Account Classification:</strong>
-                    @ViewBag.Role
-                </div>
-
-            </div>
-
-            <p class="text-success mt-3 mb-0">
-                Authentication successful.
-            </p>
-
+        <div class="mt-3 grid gap-3 md:grid-cols-2">
+            <div><strong>User ID:</strong> @ViewBag.UserId</div>
+            <div><strong>Account Classification:</strong> @ViewBag.Role</div>
         </div>
 
-    </div>
+        <p class="mt-3 mb-0 text-[#198754]">
+            Authentication successful.
+        </p>
+    </section>
 
-    <!-- RESIDENT ACTIONS -->
     @if (isResident)
     {
-        <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <section class="@panel">
+            <h2 class="@title">Resident Services</h2>
 
-            <div class="card-body p-4">
+            <p class="@muted">
+                Submit public civic issues and track their approval and resolution status.
+            </p>
 
-                <h5 class="fw-bold mb-3">
-                    Resident Services
-                </h5>
-
-                <p class="text-muted">
-                    Submit public civic issues and track
-                    their approval and resolution status.
-                </p>
-
-                <div class="d-flex flex-wrap gap-2">
-
-                    <a asp-controller="Issue"
-                       asp-action="Create"
-                       class="btn btn-success">
-                        Report New Issue
-                    </a>
-
-                    <a asp-controller="Issue"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                        My Issues
-                    </a>
-
-                    <a asp-controller="IssueModeration"
-                       asp-action="Mine"
-                       class="btn btn-outline-primary">
-                        My Submission Status
-                    </a>
-
-                </div>
-
+            <div class="flex flex-wrap gap-2">
+                <a asp-controller="Issue" asp-action="Create" class="@button @success">
+                    Report New Issue
+                </a>
+                <a asp-controller="Issue" asp-action="Index" class="@button @primary">
+                    My Issues
+                </a>
+                <a asp-controller="IssueModeration" asp-action="Mine"
+                   class="@button border-[#0d6efd] text-[#0d6efd]! hover:bg-blue-50">
+                    My Submission Status
+                </a>
             </div>
-
-        </div>
+        </section>
     }
 
-    <!-- ADMIN ACTIONS -->
     @if (isAdmin)
     {
-        <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <section class="@panel">
+            <h2 class="@title">Civic Issue Administration</h2>
 
-            <div class="card-body p-4">
+            <p class="@muted">
+                Verify submitted public civic issues before they enter the normal review workflow.
+            </p>
 
-                <h5 class="fw-bold mb-3">
-                    Civic Issue Administration
-                </h5>
-
-                <p class="text-muted">
-                    Verify submitted public civic issues
-                    before they enter the normal review workflow.
-                </p>
-
-                <div class="d-flex flex-wrap gap-2">
-
-                    @if (canModerateIssues)
-                    {
-                        <a asp-controller="IssueModeration"
-                           asp-action="Pending"
-                           class="btn btn-warning">
-                            Submission Approval Queue
-                        </a>
-                    }
-
-                    <a asp-controller="IssueWorkflow"
-                       asp-action="AdminQueue"
-                       class="btn btn-primary">
-                        Normal Issue Review Queue
+            <div class="flex flex-wrap gap-2">
+                @if (canModerateIssues)
+                {
+                    <a asp-controller="IssueModeration" asp-action="Pending"
+                       class="@button border-[#ffc107] bg-[#ffc107] text-black!">
+                        Submission Approval Queue
                     </a>
+                }
 
-                </div>
-
-                <div class="alert alert-info mt-3 mb-0">
-                    Public issues must be approved before
-                    administrators can review and assign them.
-                </div>
-
+                <a asp-controller="IssueWorkflow" asp-action="AdminQueue"
+                   class="@button @primary">
+                    Normal Issue Review Queue
+                </a>
             </div>
 
-        </div>
+            <div class="mt-3 rounded-md border border-[#b6d4fe] bg-[#cff4fc] p-4 text-sm text-[#055160]">
+                Public issues must be approved before administrators can review and assign them.
+            </div>
+        </section>
     }
 
-    <!-- STAFF ACTIONS -->
     @if (isStaff)
     {
-        <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <section class="@panel">
+            <h2 class="@title">Staff Workspace</h2>
 
-            <div class="card-body p-4">
+            <p class="@muted">
+                View your assigned public civic issues and update their progress.
+            </p>
 
-                <h5 class="fw-bold mb-3">
-                    Staff Workspace
-                </h5>
-
-                <p class="text-muted">
-                    View your assigned public civic issues
-                    and update their progress.
-                </p>
-
-                <a asp-controller="IssueWorkflow"
-                   asp-action="MyAssignments"
-                   class="btn btn-primary">
-                    My Assigned Issues
-                </a>
-
-            </div>
-
-        </div>
+            <a asp-controller="IssueWorkflow" asp-action="MyAssignments"
+               class="@button @primary">
+                My Assigned Issues
+            </a>
+        </section>
     }
 
-    <!-- SHARED ACTIONS -->
+    <!-- QUICK ACTIONS -->
 
-    <div class="card border-0 shadow-sm rounded-4 mb-4">
+    <section class="@panel">
+        <h2 class="@title">Quick Actions</h2>
 
-        <div class="card-body p-4">
+        <div class="flex flex-wrap gap-2">
+            <a asp-controller="Category" asp-action="Index"
+               class="@button @secondary">
+                @(canManageCategories ? "Manage Categories" : "Browse Categories")
+            </a>
 
-            <h5 class="fw-bold mb-3">
-                Quick Actions
-            </h5>
-
-            <div class="d-flex flex-wrap gap-2">
-
-                <a asp-controller="Category"
-                   asp-action="Index"
-                   class="btn btn-outline-secondary">
-
-                    @(canManageCategories
-                        ? "Manage Categories"
-                        : "Browse Categories")
-
-                </a>
-
-                <a asp-controller="Notification"
-                   asp-action="Index"
-                   class="btn btn-outline-primary">
-                    My Notifications
-                </a>
-
-            </div>
-
+            <a asp-controller="Notification" asp-action="Index"
+               class="@button border-[#0d6efd] text-[#0d6efd]! hover:bg-blue-50">
+                My Notifications
+            </a>
         </div>
+    </section>
 
-    </div>
-
-    <!-- ACCESS MANAGEMENT -->
     @if (canManageAccess)
     {
         <div class="mb-3">
-            <h4 class="fw-bold">
-                Access Administration
-            </h4>
-
-            <p class="text-muted">
-                Manage users, custom roles and permission groups.
-            </p>
+            <h2 class="mb-2 text-xl font-bold">Access Administration</h2>
+            <p class="@muted">Manage users, custom roles and permission groups.</p>
         </div>
 
-        <div class="row g-3 mb-4">
+        <div class="mb-4 grid gap-4 lg:grid-cols-3">
 
-            <div class="col-lg-4">
-
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-
-                    <div class="card-body p-4">
-
-                        <h5>Manage Users</h5>
-
-                        <p class="text-muted">
-                            View registered accounts, create
-                            users and edit individual permissions.
-                        </p>
-
-                        <a asp-controller="AccessAdmin"
-                           asp-action="Users"
-                           class="btn btn-primary">
-                            Manage Users
-                        </a>
-
-                    </div>
-
+            <section class="@panel flex h-full flex-col">
+                <h2 class="@title">Manage Users</h2>
+                <p class="@muted flex-1">
+                    View registered accounts, create users and edit individual permissions.
+                </p>
+                <div>
+                    <a asp-controller="AccessAdmin" asp-action="Users" class="@button @primary">
+                        Manage Users
+                    </a>
                 </div>
+            </section>
 
-            </div>
-
-            <div class="col-lg-4">
-
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-
-                    <div class="card-body p-4">
-
-                        <h5>Manage Roles</h5>
-
-                        <p class="text-muted">
-                            Create custom roles and configure
-                            their default permissions.
-                        </p>
-
-                        <a asp-controller="AccessAdmin"
-                           asp-action="Roles"
-                           class="btn btn-primary">
-                            Manage Roles
-                        </a>
-
-                    </div>
-
+            <section class="@panel flex h-full flex-col">
+                <h2 class="@title">Manage Roles</h2>
+                <p class="@muted flex-1">
+                    Create custom roles and configure their default permissions.
+                </p>
+                <div>
+                    <a asp-controller="AccessAdmin" asp-action="Roles" class="@button @primary">
+                        Manage Roles
+                    </a>
                 </div>
+            </section>
 
-            </div>
-
-            <div class="col-lg-4">
-
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-
-                    <div class="card-body p-4">
-
-                        <h5>Permission Groups</h5>
-
-                        <p class="text-muted">
-                            Create optional groups with
-                            additional access privileges.
-                        </p>
-
-                        <a asp-controller="AccessAdmin"
-                           asp-action="Groups"
-                           class="btn btn-primary">
-                            Manage Groups
-                        </a>
-
-                    </div>
-
+            <section class="@panel flex h-full flex-col">
+                <h2 class="@title">Permission Groups</h2>
+                <p class="@muted flex-1">
+                    Create optional groups with additional access privileges.
+                </p>
+                <div>
+                    <a asp-controller="AccessAdmin" asp-action="Groups" class="@button @primary">
+                        Manage Groups
+                    </a>
                 </div>
-
-            </div>
+            </section>
 
         </div>
     }
 
     <!-- LOGOUT -->
 
-    <div class="mt-4 pt-3 border-top">
-
-        <form asp-controller="Account"
-              asp-action="Logout"
-              method="post">
-
+    <div class="mt-4 border-t border-[#dee2e6] pt-4">
+        <form asp-controller="Account" asp-action="Logout" method="post">
             @Html.AntiForgeryToken()
 
             <button type="submit"
-                    class="btn btn-outline-danger">
+                    class="@button border-[#dc3545] bg-white text-[#dc3545] hover:bg-red-50">
                 Logout
             </button>
-
         </form>
-
     </div>
 
 </div>

@@ -6,7 +6,7 @@
 }
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="box-border motion-reduce:scroll-auto [--cs-forest:#144536] [--cs-forest-dark:#0d3227] [--cs-forest-soft:#eaf3ef] [--cs-teal:#0f6b72] [--cs-cream:#faf8f5] [--cs-stone:#f3efe8] [--cs-border:#e5e0d7] [--cs-ink:#14221d] [--cs-muted:#637169] [--cs-white:#ffffff] [--cs-shadow:0_14px_45px_rgba(20,_34,_29,_.07)] [--cs-serif:'Newsreader',_Georgia,_serif] [--cs-sans:'Inter',_Arial,_sans-serif] scroll-smooth [scroll-padding-top:95px]">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport"
@@ -28,50 +28,47 @@
           rel="stylesheet" />
 
     <link rel="stylesheet"
-          href="~/css/landing.css"
+          href="~/css/civicsense-tailwind.css"
           asp-append-version="true" />
 </head>
 
-<body class="cs-landing" id="top">
+<body id="top" class="[&_*]:box-border [&_*::before]:box-border [&_*::after]:box-border motion-reduce:[&_*]:[transition-duration:.01ms]! motion-reduce:[&_*]:[animation-duration:.01ms]! [margin:0] [background:var(--cs-cream)] [color:var(--cs-ink)] [font-family:var(--cs-sans)] text-[15px] leading-[1.65] antialiased">
 
     <!-- ==========================================
          NAVIGATION
     =========================================== -->
 
-    <header class="cs-header">
-        <div class="cs-container cs-nav">
+    <header class="sticky [top:0] z-[100] [background:rgba(250,_248,_245,_.95)] [border-bottom:1px_solid_var(--cs-border)] [backdrop-filter:blur(16px)] [-webkit-backdrop-filter:blur(16px)]">
+        <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] flex items-center justify-between gap-[24px] min-h-[79px] max-[600px]:w-[min(100%_-_32px,_1200px)] max-[600px]:min-h-[69px] max-[600px]:gap-[9px]">
 
             <a asp-controller="Home"
                asp-action="Index"
-               class="cs-brand"
-               aria-label="CivicSense AI home">
+               aria-label="CivicSense AI home" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] inline-flex items-center gap-[11px] shrink-0 focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:gap-[8px]">
 
-                <span class="cs-brand-mark">C</span>
+                <span class="w-[43px] h-[43px] grid place-items-center [background:var(--cs-forest)] text-white [font-family:var(--cs-serif)] text-[29px] font-semibold leading-[1] rounded-[12px] shadow-[0_5px_14px_rgba(20,_69,_54,_.18)] max-[600px]:w-[39px] max-[600px]:h-[39px] max-[600px]:text-[26px]">C</span>
 
-                <span class="cs-brand-name">
-                    CivicSense <strong>AI</strong>
-                    <small>BETTER COMMUNITIES, TOGETHER</small>
+                <span class="flex flex-wrap [align-items:baseline] [column-gap:5px] text-[19px] leading-[1.2] font-extrabold tracking-[-.8px] max-[600px]:text-[17px]">
+                    CivicSense <strong class="[color:var(--cs-teal)] font-extrabold">AI</strong>
+                    <small class="block basis-full mt-[4px] text-[#6c7770] text-[8px] tracking-[1.3px] font-bold max-[600px]:text-[7px] max-[600px]:tracking-[.7px]">BETTER COMMUNITIES, TOGETHER</small>
                 </span>
 
             </a>
 
-            <nav class="cs-desktop-links"
-                 aria-label="Main navigation">
+            <nav aria-label="Main navigation" class="flex items-center gap-[clamp(14px,_2vw,_30px)] max-[1100px]:gap-[13px] max-[900px]:hidden">
 
-                <a href="#about">About</a>
-                <a href="#how-it-works">How It Works</a>
-                <a href="#categories">Categories</a>
-                <a href="#privacy-rules">Privacy &amp; Rules</a>
+                <a href="#about" class="text-[#4b5952] no-underline [-webkit-tap-highlight-color:transparent] text-[13px] font-semibold whitespace-nowrap [transition:color_.2s] hover:[color:var(--cs-teal)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[1100px]:text-[12px]">About</a>
+                <a href="#how-it-works" class="text-[#4b5952] no-underline [-webkit-tap-highlight-color:transparent] text-[13px] font-semibold whitespace-nowrap [transition:color_.2s] hover:[color:var(--cs-teal)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[1100px]:text-[12px]">How It Works</a>
+                <a href="#categories" class="text-[#4b5952] no-underline [-webkit-tap-highlight-color:transparent] text-[13px] font-semibold whitespace-nowrap [transition:color_.2s] hover:[color:var(--cs-teal)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[1100px]:text-[12px]">Categories</a>
+                <a href="#privacy-rules" class="text-[#4b5952] no-underline [-webkit-tap-highlight-color:transparent] text-[13px] font-semibold whitespace-nowrap [transition:color_.2s] hover:[color:var(--cs-teal)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[1100px]:text-[12px]">Privacy &amp; Rules</a>
 
             </nav>
 
-            <div class="cs-header-actions">
+            <div class="flex items-center gap-[19px] ml-auto max-[1100px]:gap-[12px] max-[900px]:ml-auto max-[600px]:gap-[6px]">
 
                 @if (signedIn)
                 {
                     <a asp-controller="Dashboard"
-                       asp-action="Index"
-                       class="cs-btn cs-btn-primary cs-header-cta">
+                       asp-action="Index" class="text-white! no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[45px] [padding:11px_20px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[13px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] [background:var(--cs-forest)] shadow-[0_8px_20px_rgba(20,_69,_54,_.16)] hover:[transform:translateY(-2px)] hover:[background:var(--cs-forest-dark)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:min-h-[39px] max-[600px]:[padding:9px_10px] max-[600px]:text-[11px] max-[380px]:hidden">
                         My Dashboard
                         <span aria-hidden="true">↗</span>
                     </a>
@@ -79,14 +76,12 @@
                 else
                 {
                     <a asp-controller="Account"
-                       asp-action="Login"
-                       class="cs-login-link">
+                       asp-action="Login" class="text-[#4b5952] no-underline [-webkit-tap-highlight-color:transparent] text-[13px] font-semibold whitespace-nowrap [transition:color_.2s] hover:[color:var(--cs-teal)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:hidden">
                         Log In
                     </a>
 
                     <a asp-controller="Account"
-                       asp-action="Register"
-                       class="cs-btn cs-btn-primary cs-header-cta">
+                       asp-action="Register" class="text-white! no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[45px] [padding:11px_20px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[13px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] [background:var(--cs-forest)] shadow-[0_8px_20px_rgba(20,_69,_54,_.16)] hover:[transform:translateY(-2px)] hover:[background:var(--cs-forest-dark)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:min-h-[39px] max-[600px]:[padding:9px_10px] max-[600px]:text-[11px] max-[380px]:hidden">
                         Get Started
                         <span aria-hidden="true">↗</span>
                     </a>
@@ -94,35 +89,35 @@
 
             </div>
 
-            <details class="cs-mobile-menu">
+            <details class="hidden max-[900px]:relative max-[900px]:block">
 
-                <summary aria-label="Toggle mobile navigation">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                <summary aria-label="Toggle mobile navigation" class="focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:flex max-[900px]:flex-col max-[900px]:items-center max-[900px]:justify-center max-[900px]:gap-[5px] max-[900px]:w-[44px] max-[900px]:h-[44px] max-[900px]:[border:1px_solid_var(--cs-border)] max-[900px]:rounded-[10px] max-[900px]:bg-white max-[900px]:cursor-pointer max-[900px]:list-none max-[900px]:[&::-webkit-details-marker]:hidden">
+                    <span class="max-[900px]:block max-[900px]:w-[19px] max-[900px]:h-[2px] max-[900px]:rounded-[2px] max-[900px]:[background:var(--cs-forest)]"></span>
+                    <span class="max-[900px]:block max-[900px]:w-[19px] max-[900px]:h-[2px] max-[900px]:rounded-[2px] max-[900px]:[background:var(--cs-forest)]"></span>
+                    <span class="max-[900px]:block max-[900px]:w-[19px] max-[900px]:h-[2px] max-[900px]:rounded-[2px] max-[900px]:[background:var(--cs-forest)]"></span>
                 </summary>
 
-                <nav aria-label="Mobile navigation">
-                    <a href="#about">About CivicSense</a>
-                    <a href="#how-it-works">How It Works</a>
-                    <a href="#categories">Issue Categories</a>
-                    <a href="#privacy-rules">Privacy &amp; Rules</a>
+                <nav aria-label="Mobile navigation" class="max-[900px]:absolute max-[900px]:[right:0] max-[900px]:[top:calc(100%_+_12px)] max-[900px]:flex max-[900px]:flex-col max-[900px]:w-[min(310px,_88vw)] max-[900px]:[padding:12px] max-[900px]:[border:1px_solid_#e3e9e0] max-[900px]:rounded-[13px] max-[900px]:bg-white max-[900px]:shadow-[0_20px_50px_rgba(0,_0,_0,_.13)]">
+                    <a href="#about" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:[padding:12px_13px] max-[900px]:rounded-[8px] max-[900px]:text-[#315342] max-[900px]:text-[13px] max-[900px]:font-semibold max-[900px]:hover:bg-[#edf4ed]">About CivicSense</a>
+                    <a href="#how-it-works" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:[padding:12px_13px] max-[900px]:rounded-[8px] max-[900px]:text-[#315342] max-[900px]:text-[13px] max-[900px]:font-semibold max-[900px]:hover:bg-[#edf4ed]">How It Works</a>
+                    <a href="#categories" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:[padding:12px_13px] max-[900px]:rounded-[8px] max-[900px]:text-[#315342] max-[900px]:text-[13px] max-[900px]:font-semibold max-[900px]:hover:bg-[#edf4ed]">Issue Categories</a>
+                    <a href="#privacy-rules" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:[padding:12px_13px] max-[900px]:rounded-[8px] max-[900px]:text-[#315342] max-[900px]:text-[13px] max-[900px]:font-semibold max-[900px]:hover:bg-[#edf4ed]">Privacy &amp; Rules</a>
 
                     @if (signedIn)
                     {
                         <a asp-controller="Dashboard"
-                           asp-action="Index">
+                           asp-action="Index" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:[padding:12px_13px] max-[900px]:rounded-[8px] max-[900px]:text-[#315342] max-[900px]:text-[13px] max-[900px]:font-semibold max-[900px]:hover:bg-[#edf4ed]">
                             My Dashboard
                         </a>
                     }
                     else
                     {
                         <a asp-controller="Account"
-                           asp-action="Login">
+                           asp-action="Login" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:[padding:12px_13px] max-[900px]:rounded-[8px] max-[900px]:text-[#315342] max-[900px]:text-[13px] max-[900px]:font-semibold max-[900px]:hover:bg-[#edf4ed]">
                             Log In
                         </a>
                         <a asp-controller="Account"
-                           asp-action="Register">
+                           asp-action="Register" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[900px]:[padding:12px_13px] max-[900px]:rounded-[8px] max-[900px]:text-[#315342] max-[900px]:text-[13px] max-[900px]:font-semibold max-[900px]:hover:bg-[#edf4ed]">
                             Create Resident Account
                         </a>
                     }
@@ -140,25 +135,25 @@
              HERO SECTION
         =========================================== -->
 
-        <section class="cs-hero">
+        <section class="overflow-hidden [background:radial-gradient(_ellipse_at_83%_29%,_rgba(210,_230,_217,_.38),_transparent_42%_),_linear-gradient(_135deg,_#fcfaf7_0%,_#f8f5ef_70%,_#edf3ec_100%_)]">
 
-            <div class="cs-container cs-hero-grid">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] grid [grid-template-columns:1.02fr_.98fr] gap-[clamp(40px,_5vw,_80px)] min-h-[670px] items-center [padding-block:80px_70px] max-[1100px]:gap-[40px] max-[900px]:[grid-template-columns:1fr] max-[900px]:pt-[64px] max-[900px]:gap-[50px] max-[600px]:w-[min(100%_-_32px,_1200px)] max-[600px]:pt-[47px] max-[600px]:pb-[45px] max-[600px]:gap-[40px]">
 
-                <div class="cs-hero-copy">
+                <div class="relative z-[2] max-[900px]:max-w-[650px]">
 
-                    <span class="cs-eyebrow">
-                        <span class="cs-live-dot"></span>
+                    <span class="inline-flex items-center gap-[10px] text-[10px] font-extrabold tracking-[1.4px] uppercase [padding:9px_14px] text-[#245b43] bg-[#eaf3eb] [border:1px_solid_#d8e8dc] rounded-[30px] max-[380px]:text-[8px]">
+                        <span class="w-[8px] h-[8px] rounded-[50%] bg-[#0a9667] shadow-[0_0_0_4px_rgba(10,_150,_103,_.12)]"></span>
                         CIVIC REPORTING, MADE CLEARER
                     </span>
 
-                    <h1>
+                    <h1 class="mt-0 [margin:27px_0_23px] max-w-[660px] [font-family:var(--cs-serif)] text-[clamp(49px,_5.35vw,_78px)] leading-[1.04] font-medium tracking-[-2.8px] max-[1100px]:text-[clamp(45px,_5vw,_66px)] max-[900px]:max-w-[650px] max-[900px]:text-[clamp(52px,_8vw,_72px)] max-[600px]:mt-[21px] max-[600px]:text-[clamp(43px,_10vw,_59px)] max-[600px]:tracking-[-1.7px] max-[380px]:text-[41px]">
                         Better streets.
                         <br />
                         Stronger
-                        <em>communities.</em>
+                        <em class="[color:var(--cs-forest)] font-medium italic">communities.</em>
                     </h1>
 
-                    <p class="cs-hero-lead">
+                    <p class="mt-0 max-w-[530px] text-[#5b6a61] text-[16px] leading-[1.9] max-[600px]:text-[14px] max-[600px]:leading-[1.85]">
                         Turn everyday neighborhood observations
                         into transparent, verified action.
                         Report civic problems, follow their progress,
@@ -166,13 +161,12 @@
                         to resolution.
                     </p>
 
-                    <div class="cs-hero-actions">
+                    <div class="flex items-center flex-wrap gap-[12px] mt-[32px] max-[600px]:items-stretch max-[600px]:flex-col">
 
                         @if (signedIn)
                         {
                             <a asp-controller="Dashboard"
-                               asp-action="Index"
-                               class="cs-btn cs-btn-primary cs-btn-large">
+                               asp-action="Index" class="text-white! no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[52px] [padding:15px_24px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[14px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] [background:var(--cs-forest)] shadow-[0_8px_20px_rgba(20,_69,_54,_.16)] hover:[transform:translateY(-2px)] hover:[background:var(--cs-forest-dark)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:w-full">
                                 Open My Dashboard
                                 <span aria-hidden="true">↗</span>
                             </a>
@@ -180,35 +174,33 @@
                         else
                         {
                             <a asp-controller="Account"
-                               asp-action="Register"
-                               class="cs-btn cs-btn-primary cs-btn-large">
+                               asp-action="Register" class="text-white! no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[52px] [padding:15px_24px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[14px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] [background:var(--cs-forest)] shadow-[0_8px_20px_rgba(20,_69,_54,_.16)] hover:[transform:translateY(-2px)] hover:[background:var(--cs-forest-dark)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:w-full">
                                 Report Your First Issue
                                 <span aria-hidden="true">↗</span>
                             </a>
                         }
 
-                        <a href="#how-it-works"
-                           class="cs-btn cs-btn-outline cs-btn-large">
+                        <a href="#how-it-works" class="[color:var(--cs-ink)] no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[52px] [padding:15px_24px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[14px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] bg-transparent [border-color:#c8cec7] hover:[transform:translateY(-2px)] hover:bg-white hover:[border-color:var(--cs-forest)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:w-full">
                             How It Works
                             <span aria-hidden="true">↓</span>
                         </a>
 
                     </div>
 
-                    <div class="cs-hero-trust">
+                    <div class="flex flex-wrap gap-[12px_23px] mt-[31px] max-[600px]:gap-[11px_15px] max-[600px]:mt-[23px]">
 
-                        <span>
-                            <span class="cs-check">✓</span>
+                        <span class="inline-flex items-center gap-[7px] text-[#52645a] text-[11px] font-semibold">
+                            <span class="grid place-items-center w-[17px] h-[17px] text-[#146a4a] text-[11px] font-extrabold bg-[#dbeee2] rounded-[50%]">✓</span>
                             Free public reporting
                         </span>
 
-                        <span>
-                            <span class="cs-check">✓</span>
+                        <span class="inline-flex items-center gap-[7px] text-[#52645a] text-[11px] font-semibold">
+                            <span class="grid place-items-center w-[17px] h-[17px] text-[#146a4a] text-[11px] font-extrabold bg-[#dbeee2] rounded-[50%]">✓</span>
                             Admin-verified submissions
                         </span>
 
-                        <span>
-                            <span class="cs-check">✓</span>
+                        <span class="inline-flex items-center gap-[7px] text-[#52645a] text-[11px] font-semibold">
+                            <span class="grid place-items-center w-[17px] h-[17px] text-[#146a4a] text-[11px] font-extrabold bg-[#dbeee2] rounded-[50%]">✓</span>
                             Transparent progress
                         </span>
 
@@ -219,120 +211,119 @@
 
                 <!-- STATUS PREVIEW: INFORMATIVE, NOT FAKE DATA -->
 
-                <div class="cs-hero-visual">
+                <div class="relative [padding:16px_0_36px_16px] isolate max-[900px]:w-[min(100%,_600px)] max-[900px]:[margin:0_auto] max-[600px]:[padding:6px_0_28px_0]">
 
-                    <div class="cs-visual-backdrop"></div>
+                    <div class="absolute z-[-1] [inset:0_0_0_24px] [background:linear-gradient(135deg,_#d9eadd,_#e8eee4_65%,_#d9eae1)] rounded-[28px] [transform:rotate(3deg)] max-[600px]:[inset:0_5px_14px_8px]"></div>
 
-                    <div class="cs-workflow-card">
+                    <div class="bg-white [border:1px_solid_#dce5dc] rounded-[19px] [padding:27px_29px_22px] shadow-[0_26px_60px_rgba(18,_47,_36,_.13)] max-[600px]:[padding:21px_18px]">
 
-                        <div class="cs-workflow-header">
+                        <div class="flex items-start justify-between gap-[16px]">
 
                             <div>
-                                <span class="cs-workflow-kicker">
+                                <span class="text-[#779084] text-[9px] font-extrabold tracking-[1.8px]">
                                     CIVICSENSE PROCESS
                                 </span>
 
-                                <h2>Every report has a clear path.</h2>
+                                <h2 class="mt-0 [margin:7px_0_0] [font-family:var(--cs-serif)] text-[27px] leading-[1.2] font-semibold max-[600px]:text-[23px]">Every report has a clear path.</h2>
                             </div>
 
-                            <div class="cs-workflow-symbol"
-                                 aria-hidden="true">
+                            <div aria-hidden="true" class="grid place-items-center w-[41px] h-[41px] shrink-0 bg-[#e7f2eb] rounded-[12px] text-[22px] text-[#15543d]">
                                 ↗
                             </div>
 
                         </div>
 
-                        <div class="cs-workflow-note">
+                        <div class="text-[#708076] text-[12px] leading-[1.7] [margin:17px_0_3px]">
                             Two separate stages keep verification
                             and actual work progress transparent.
                         </div>
 
-                        <div class="cs-workflow-divider"></div>
+                        <div class="h-[1px] bg-[#e9ede8] [margin:19px_0]"></div>
 
-                        <div class="cs-workflow-label">
-                            <span class="cs-step-icon cs-icon-amber">01</span>
+                        <div class="flex items-center gap-[10px] text-[#52645b] text-[10px] font-extrabold tracking-[1.1px]">
+                            <span class="grid place-items-center w-[27px] h-[27px] shrink-0 rounded-[9px] text-[10px] tracking-[0] text-[#9b5b10] bg-[#fff1d3]">01</span>
                             SUBMISSION VERIFICATION
                         </div>
 
-                        <div class="cs-mini-flow">
+                        <div class="flex flex-wrap items-center gap-[8px] mt-[13px]">
 
-                            <span class="cs-status cs-status-pending">
-                                <span class="cs-status-dot"></span>
+                            <span class="inline-flex items-center gap-[6px] [padding:7px_10px] [border:1px_solid_transparent] rounded-[30px] text-[10px] font-extrabold text-[#a85c0c] bg-[#fff7e5] [border-color:#f6e4b8]">
+                                <span class="w-[7px] h-[7px] rounded-[50%] [background:currentColor]"></span>
                                 Pending Approval
                             </span>
 
-                            <span class="cs-flow-arrow">→</span>
+                            <span class="text-[#a7b3aa] text-[17px]">→</span>
 
-                            <span class="cs-status cs-status-approved">
-                                <span class="cs-status-dot"></span>
+                            <span class="inline-flex items-center gap-[6px] [padding:7px_10px] [border:1px_solid_transparent] rounded-[30px] text-[10px] font-extrabold text-[#147449] bg-[#eaf8ef] [border-color:#c3e9d2]">
+                                <span class="w-[7px] h-[7px] rounded-[50%] [background:currentColor]"></span>
                                 Approved
                             </span>
 
                         </div>
 
-                        <p class="cs-flow-description">
+                        <p class="mt-0 text-[#708076] text-[12px] leading-[1.7] [margin:12px_0_0]">
                             An authorized Admin checks public reports
                             before they enter operational review.
                             Rejected reports include a reason.
                         </p>
 
-                        <div class="cs-workflow-divider"></div>
+                        <div class="h-[1px] bg-[#e9ede8] [margin:19px_0]"></div>
 
-                        <div class="cs-workflow-label">
-                            <span class="cs-step-icon cs-icon-blue">02</span>
+                        <div class="flex items-center gap-[10px] text-[#52645b] text-[10px] font-extrabold tracking-[1.1px]">
+                            <span class="grid place-items-center w-[27px] h-[27px] shrink-0 rounded-[9px] text-[10px] tracking-[0] text-[#2563a4] bg-[#e5f0ff]">02</span>
                             OPERATIONAL PROGRESS
                         </div>
 
-                        <div class="cs-progress-track">
+                        <div class="relative [margin:19px_0_0_10px] pl-[24px] [border-left:2px_solid_#d5e8dc]">
 
-                            <div class="cs-progress-item">
-                                <span class="cs-progress-marker"></span>
+                            <div class="relative pb-[17px]">
+                                <span class="absolute [left:-31px] [top:4px] w-[12px] h-[12px] [border:3px_solid_#fff] rounded-[50%] bg-[#28835e] shadow-[0_0_0_2px_#b9decb]"></span>
                                 <div>
-                                    <strong>Under Review</strong>
-                                    <small>Admin assesses the issue</small>
+                                    <strong class="block text-[12px] leading-[1.25] text-[#274737]">Under Review</strong>
+                                    <small class="block mt-[3px] text-[#819087] text-[10px]">Admin assesses the issue</small>
                                 </div>
                             </div>
 
-                            <div class="cs-progress-item">
-                                <span class="cs-progress-marker"></span>
+                            <div class="relative pb-[17px]">
+                                <span class="absolute [left:-31px] [top:4px] w-[12px] h-[12px] [border:3px_solid_#fff] rounded-[50%] bg-[#28835e] shadow-[0_0_0_2px_#b9decb]"></span>
                                 <div>
-                                    <strong>Assigned</strong>
-                                    <small>Staff receives the task</small>
+                                    <strong class="block text-[12px] leading-[1.25] text-[#274737]">Assigned</strong>
+                                    <small class="block mt-[3px] text-[#819087] text-[10px]">Staff receives the task</small>
                                 </div>
                             </div>
 
-                            <div class="cs-progress-item">
-                                <span class="cs-progress-marker"></span>
+                            <div class="relative pb-[17px]">
+                                <span class="absolute [left:-31px] [top:4px] w-[12px] h-[12px] [border:3px_solid_#fff] rounded-[50%] bg-[#28835e] shadow-[0_0_0_2px_#b9decb]"></span>
                                 <div>
-                                    <strong>In Progress</strong>
-                                    <small>Work is underway</small>
+                                    <strong class="block text-[12px] leading-[1.25] text-[#274737]">In Progress</strong>
+                                    <small class="block mt-[3px] text-[#819087] text-[10px]">Work is underway</small>
                                 </div>
                             </div>
 
-                            <div class="cs-progress-item cs-progress-last">
-                                <span class="cs-progress-marker"></span>
+                            <div class="relative pb-[0]">
+                                <span class="absolute [left:-31px] [top:4px] w-[12px] h-[12px] [border:3px_solid_#fff] rounded-[50%] bg-[#28835e] shadow-[0_0_0_2px_#b9decb]"></span>
                                 <div>
-                                    <strong>Resolved</strong>
-                                    <small>Outcome recorded</small>
+                                    <strong class="block text-[12px] leading-[1.25] text-[#274737]">Resolved</strong>
+                                    <small class="block mt-[3px] text-[#819087] text-[10px]">Outcome recorded</small>
                                 </div>
                             </div>
 
                         </div>
 
-                        <div class="cs-workflow-footer">
-                            <span class="cs-mini-shield">✦</span>
+                        <div class="flex items-center gap-[8px] mt-[19px] pt-[15px] [border-top:1px_solid_#e9ede8] text-[#617a6a] text-[10px] font-semibold">
+                            <span class="text-[#10805c] text-[14px]">✦</span>
                             Accountable actions. Traceable history.
                         </div>
 
                     </div>
 
-                    <div class="cs-floating-note">
+                    <div class="absolute [right:-25px] [bottom:-2px] flex items-center gap-[12px] max-w-[275px] [padding:13px_16px] [border:1px_solid_#e2e9df] rounded-[13px] bg-white shadow-[var(--cs-shadow)] max-[1100px]:[right:-8px] max-[600px]:[right:0] max-[600px]:[bottom:-12px] max-[600px]:max-w-[245px]">
 
-                        <span class="cs-floating-note-icon">✓</span>
+                        <span class="grid place-items-center w-[33px] h-[33px] shrink-0 text-white bg-[#18805a] rounded-[50%] text-[17px] font-extrabold">✓</span>
 
                         <span>
-                            <strong>Privacy comes first</strong>
-                            <small>
+                            <strong class="block text-[11px]">Privacy comes first</strong>
+                            <small class="block text-[#76857c] text-[9px] leading-[1.5]">
                                 Private reports stay separate
                                 from public civic workflows.
                             </small>
@@ -344,10 +335,10 @@
 
             </div>
 
-            <div class="cs-container">
-                <div class="cs-hero-bottom">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] max-[600px]:w-[min(100%_-_32px,_1200px)]">
+                <div class="flex justify-between gap-[16px] [padding:17px_0] [border-top:1px_solid_#e6e7df] text-[#89948a] text-[9px] font-extrabold tracking-[1.4px] max-[600px]:text-[8px] max-[600px]:tracking-[.6px]">
                     <span>BUILT AROUND EVERYDAY COMMUNITY NEEDS</span>
-                    <span aria-hidden="true">↓ EXPLORE CIVICSENSE</span>
+                    <span aria-hidden="true" class="max-[600px]:hidden">↓ EXPLORE CIVICSENSE</span>
                 </div>
             </div>
 
@@ -358,28 +349,28 @@
              ABOUT
         =========================================== -->
 
-        <section id="about" class="cs-section cs-about">
+        <section id="about" class="[padding:96px_0] bg-white max-[600px]:[padding:65px_0]">
 
-            <div class="cs-container">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] max-[600px]:w-[min(100%_-_32px,_1200px)]">
 
-                <div class="cs-section-intro cs-intro-two-column">
+                <div class="mb-[42px] grid [grid-template-columns:1.1fr_.9fr] gap-[75px] items-center max-[900px]:[grid-template-columns:1fr] max-[900px]:gap-[22px] max-[600px]:mb-[30px]">
 
                     <div>
 
-                        <span class="cs-section-label">
+                        <span class="inline-flex items-center gap-[10px] text-[10px] font-extrabold tracking-[1.8px] uppercase text-[#2a7759]">
                             01 / WHY CIVICSENSE
                         </span>
 
-                        <h2>
+                        <h2 class="mt-0 [margin:17px_0_0] max-w-[740px] [font-family:var(--cs-serif)] text-[clamp(35px,_4.1vw,_55px)] font-medium leading-[1.14] tracking-[-1.3px] max-[600px]:text-[clamp(35px,_8.5vw,_45px)]">
                             Small problems deserve
-                            <em>clear attention.</em>
+                            <em class="[color:var(--cs-forest)] font-medium italic">clear attention.</em>
                         </h2>
 
                     </div>
 
-                    <div class="cs-section-side-copy">
+                    <div>
 
-                        <p>
+                        <p class="mt-0 [color:var(--cs-muted)] text-[14px] leading-[1.9]">
                             A broken streetlight, a blocked drain,
                             an unsafe road or uncollected waste can
                             affect an entire neighborhood.
@@ -388,7 +379,7 @@
                             process to follow.
                         </p>
 
-                        <p>
+                        <p class="mt-0 [color:var(--cs-muted)] text-[14px] leading-[1.9] mb-0">
                             CivicSense AI connects issue reporting,
                             Admin verification, operational review
                             and Staff progress in one structured
@@ -400,17 +391,17 @@
                 </div>
 
 
-                <div class="cs-value-grid">
+                <div class="grid [grid-template-columns:repeat(3,_minmax(0,_1fr))] gap-[17px] max-[600px]:[grid-template-columns:1fr]">
 
-                    <article class="cs-value-card">
+                    <article class="relative min-h-[235px] [padding:28px] bg-[#fbfaf7] [border:1px_solid_#e7e4dd] rounded-[15px] [transition:transform_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:shadow-[var(--cs-shadow)] max-[600px]:min-h-[unset] max-[600px]:[padding:24px]">
 
-                        <span class="cs-value-icon">◎</span>
+                        <span class="grid place-items-center w-[47px] h-[47px] mb-[24px] rounded-[13px] text-[#1c6848] bg-[#e7f2e9] text-[26px]">◎</span>
 
-                        <span class="cs-value-number">01</span>
+                        <span class="absolute [right:23px] [top:26px] text-[#b9c1b9] text-[12px] font-extrabold">01</span>
 
-                        <h3>Report with clarity</h3>
+                        <h3 class="mt-0 mb-[10px] text-[17px] tracking-[-.3px]">Report with clarity</h3>
 
-                        <p>
+                        <p class="mt-0 [margin:0] text-[#68786c] text-[13px] leading-[1.8]">
                             Describe a civic problem, select its
                             category and provide the location
                             so the report has useful context.
@@ -418,15 +409,15 @@
 
                     </article>
 
-                    <article class="cs-value-card">
+                    <article class="relative min-h-[235px] [padding:28px] bg-[#fbfaf7] [border:1px_solid_#e7e4dd] rounded-[15px] [transition:transform_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:shadow-[var(--cs-shadow)] max-[600px]:min-h-[unset] max-[600px]:[padding:24px]">
 
-                        <span class="cs-value-icon">◇</span>
+                        <span class="grid place-items-center w-[47px] h-[47px] mb-[24px] rounded-[13px] text-[#1c6848] bg-[#e7f2e9] text-[26px]">◇</span>
 
-                        <span class="cs-value-number">02</span>
+                        <span class="absolute [right:23px] [top:26px] text-[#b9c1b9] text-[12px] font-extrabold">02</span>
 
-                        <h3>Verify before review</h3>
+                        <h3 class="mt-0 mb-[10px] text-[17px] tracking-[-.3px]">Verify before review</h3>
 
-                        <p>
+                        <p class="mt-0 [margin:0] text-[#68786c] text-[13px] leading-[1.8]">
                             New public civic submissions must pass
                             Admin approval before entering the
                             normal issue review queue.
@@ -434,15 +425,15 @@
 
                     </article>
 
-                    <article class="cs-value-card">
+                    <article class="relative min-h-[235px] [padding:28px] bg-[#fbfaf7] [border:1px_solid_#e7e4dd] rounded-[15px] [transition:transform_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:shadow-[var(--cs-shadow)] max-[600px]:min-h-[unset] max-[600px]:[padding:24px]">
 
-                        <span class="cs-value-icon">↗</span>
+                        <span class="grid place-items-center w-[47px] h-[47px] mb-[24px] rounded-[13px] text-[#1c6848] bg-[#e7f2e9] text-[26px]">↗</span>
 
-                        <span class="cs-value-number">03</span>
+                        <span class="absolute [right:23px] [top:26px] text-[#b9c1b9] text-[12px] font-extrabold">03</span>
 
-                        <h3>Follow real progress</h3>
+                        <h3 class="mt-0 mb-[10px] text-[17px] tracking-[-.3px]">Follow real progress</h3>
 
-                        <p>
+                        <p class="mt-0 [margin:0] text-[#68786c] text-[13px] leading-[1.8]">
                             Approved reports move through review,
                             assignment, active work and resolution
                             with recorded status changes.
@@ -461,23 +452,22 @@
              HOW IT WORKS
         =========================================== -->
 
-        <section id="how-it-works"
-                 class="cs-section cs-how-section">
+        <section id="how-it-works" class="[padding:96px_0] bg-[#f3f0ea] max-[600px]:[padding:65px_0]">
 
-            <div class="cs-container">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] max-[600px]:w-[min(100%_-_32px,_1200px)]">
 
-                <div class="cs-section-intro cs-centered">
+                <div class="mb-[47px] max-w-[760px] [margin-inline:auto] text-center max-[600px]:mb-[30px]">
 
-                    <span class="cs-section-label">
+                    <span class="inline-flex items-center gap-[10px] text-[10px] font-extrabold tracking-[1.8px] uppercase text-[#2a7759]">
                         02 / HOW IT WORKS
                     </span>
 
-                    <h2>
+                    <h2 class="mt-0 [margin:17px_0_0] max-w-[740px] [font-family:var(--cs-serif)] text-[clamp(35px,_4.1vw,_55px)] font-medium leading-[1.14] tracking-[-1.3px] [margin-inline:auto] max-[600px]:text-[clamp(35px,_8.5vw,_45px)]">
                         From observation to
-                        <em>resolution.</em>
+                        <em class="[color:var(--cs-forest)] font-medium italic">resolution.</em>
                     </h2>
 
-                    <p>
+                    <p class="mt-0 [color:var(--cs-muted)] text-[14px] leading-[1.9] [margin:17px_auto_0] max-w-[625px]">
                         A clear four-step journey keeps Residents,
                         Admins and Staff informed about who
                         is responsible at each stage.
@@ -486,103 +476,103 @@
                 </div>
 
 
-                <div class="cs-process-grid">
+                <div class="grid [grid-template-columns:repeat(4,_minmax(0,_1fr))] gap-[15px] max-[900px]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] max-[600px]:[grid-template-columns:1fr]">
 
-                    <article class="cs-process-card">
+                    <article class="flex flex-col min-h-[360px] [padding:24px] bg-white [border:1px_solid_#e4e0d7] rounded-[15px] shadow-[0_4px_17px_rgba(25,_44,_29,_.035)] max-[1100px]:[padding:20px] max-[600px]:min-h-[unset] max-[600px]:[padding:25px]">
 
-                        <div class="cs-process-top">
-                            <span class="cs-process-number">01</span>
-                            <span class="cs-process-arrow">↗</span>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[#7c9481] text-[12px] font-extrabold">01</span>
+                            <span class="text-[#92a79a] text-[21px]">↗</span>
                         </div>
 
-                        <div class="cs-process-illustration">
+                        <div class="grid place-items-center w-[62px] h-[62px] [margin:27px_0_23px] rounded-[17px] bg-[#e7f1e9] text-[#1c6d4c] [font-family:var(--cs-serif)] text-[33px]">
                             <span>✎</span>
                         </div>
 
-                        <h3>Submit your report</h3>
+                        <h3 class="mt-0 mb-[10px] text-[16px] tracking-[-.3px] max-[1100px]:text-[15px]">Submit your report</h3>
 
-                        <p>
+                        <p class="mt-0 flex-1 text-[#6c796f] text-[12px] leading-[1.9] max-[1100px]:text-[11px] max-[600px]:text-[13px]">
                             Sign in as a Resident and submit a
                             public civic issue with its title,
                             description, category and location.
                         </p>
 
-                        <span class="cs-process-tag">
+                        <span class="self-start [padding:6px_10px] rounded-[6px] bg-[#f0f4ef] text-[#577160] text-[9px] font-extrabold tracking-[.3px]">
                             Resident
                         </span>
 
                     </article>
 
-                    <article class="cs-process-card">
+                    <article class="flex flex-col min-h-[360px] [padding:24px] bg-white [border:1px_solid_#e4e0d7] rounded-[15px] shadow-[0_4px_17px_rgba(25,_44,_29,_.035)] max-[1100px]:[padding:20px] max-[600px]:min-h-[unset] max-[600px]:[padding:25px]">
 
-                        <div class="cs-process-top">
-                            <span class="cs-process-number">02</span>
-                            <span class="cs-process-arrow">↗</span>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[#7c9481] text-[12px] font-extrabold">02</span>
+                            <span class="text-[#92a79a] text-[21px]">↗</span>
                         </div>
 
-                        <div class="cs-process-illustration">
+                        <div class="grid place-items-center w-[62px] h-[62px] [margin:27px_0_23px] rounded-[17px] bg-[#fff3da] text-[#a16b16] [font-family:var(--cs-serif)] text-[33px]">
                             <span>✓</span>
                         </div>
 
-                        <h3>Admin verification</h3>
+                        <h3 class="mt-0 mb-[10px] text-[16px] tracking-[-.3px] max-[1100px]:text-[15px]">Admin verification</h3>
 
-                        <p>
+                        <p class="mt-0 flex-1 text-[#6c796f] text-[12px] leading-[1.9] max-[1100px]:text-[11px] max-[600px]:text-[13px]">
                             An authorized Admin approves the
                             submission or rejects it with a reason
                             so the Resident can correct it.
                         </p>
 
-                        <span class="cs-process-tag">
+                        <span class="self-start [padding:6px_10px] rounded-[6px] bg-[#f0f4ef] text-[#577160] text-[9px] font-extrabold tracking-[.3px]">
                             Approval stage
                         </span>
 
                     </article>
 
-                    <article class="cs-process-card">
+                    <article class="flex flex-col min-h-[360px] [padding:24px] bg-white [border:1px_solid_#e4e0d7] rounded-[15px] shadow-[0_4px_17px_rgba(25,_44,_29,_.035)] max-[1100px]:[padding:20px] max-[600px]:min-h-[unset] max-[600px]:[padding:25px]">
 
-                        <div class="cs-process-top">
-                            <span class="cs-process-number">03</span>
-                            <span class="cs-process-arrow">↗</span>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[#7c9481] text-[12px] font-extrabold">03</span>
+                            <span class="text-[#92a79a] text-[21px]">↗</span>
                         </div>
 
-                        <div class="cs-process-illustration">
+                        <div class="grid place-items-center w-[62px] h-[62px] [margin:27px_0_23px] rounded-[17px] bg-[#e6f0fa] text-[#386f9c] [font-family:var(--cs-serif)] text-[33px]">
                             <span>▤</span>
                         </div>
 
-                        <h3>Review &amp; assign</h3>
+                        <h3 class="mt-0 mb-[10px] text-[16px] tracking-[-.3px] max-[1100px]:text-[15px]">Review &amp; assign</h3>
 
-                        <p>
+                        <p class="mt-0 flex-1 text-[#6c796f] text-[12px] leading-[1.9] max-[1100px]:text-[11px] max-[600px]:text-[13px]">
                             Approved issues enter normal review.
                             An Admin assesses the report and
                             assigns eligible work to Staff.
                         </p>
 
-                        <span class="cs-process-tag">
+                        <span class="self-start [padding:6px_10px] rounded-[6px] bg-[#f0f4ef] text-[#577160] text-[9px] font-extrabold tracking-[.3px]">
                             Admin &amp; Staff
                         </span>
 
                     </article>
 
-                    <article class="cs-process-card">
+                    <article class="flex flex-col min-h-[360px] [padding:24px] bg-white [border:1px_solid_#e4e0d7] rounded-[15px] shadow-[0_4px_17px_rgba(25,_44,_29,_.035)] max-[1100px]:[padding:20px] max-[600px]:min-h-[unset] max-[600px]:[padding:25px]">
 
-                        <div class="cs-process-top">
-                            <span class="cs-process-number">04</span>
-                            <span class="cs-process-arrow">✓</span>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[#7c9481] text-[12px] font-extrabold">04</span>
+                            <span class="text-[#92a79a] text-[21px]">✓</span>
                         </div>
 
-                        <div class="cs-process-illustration">
+                        <div class="grid place-items-center w-[62px] h-[62px] [margin:27px_0_23px] rounded-[17px] bg-[#e1f2e8] text-[#17754e] [font-family:var(--cs-serif)] text-[33px]">
                             <span>★</span>
                         </div>
 
-                        <h3>Resolve &amp; track</h3>
+                        <h3 class="mt-0 mb-[10px] text-[16px] tracking-[-.3px] max-[1100px]:text-[15px]">Resolve &amp; track</h3>
 
-                        <p>
+                        <p class="mt-0 flex-1 text-[#6c796f] text-[12px] leading-[1.9] max-[1100px]:text-[11px] max-[600px]:text-[13px]">
                             Assigned Staff records work progress
                             and resolution. Residents can
                             follow the outcome and receive updates.
                         </p>
 
-                        <span class="cs-process-tag">
+                        <span class="self-start [padding:6px_10px] rounded-[6px] bg-[#f0f4ef] text-[#577160] text-[9px] font-extrabold tracking-[.3px]">
                             Transparent outcome
                         </span>
 
@@ -599,27 +589,27 @@
              USER ROLES
         =========================================== -->
 
-        <section class="cs-section cs-roles-section">
+        <section class="[padding:96px_0] bg-white [border-top:1px_solid_#efede7] [border-bottom:1px_solid_#efede7] max-[600px]:[padding:65px_0]">
 
-            <div class="cs-container">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] max-[600px]:w-[min(100%_-_32px,_1200px)]">
 
-                <div class="cs-section-intro cs-intro-two-column">
+                <div class="mb-[42px] grid [grid-template-columns:1.1fr_.9fr] gap-[75px] items-center max-[900px]:[grid-template-columns:1fr] max-[900px]:gap-[22px] max-[600px]:mb-[30px]">
 
                     <div>
 
-                        <span class="cs-section-label">
+                        <span class="inline-flex items-center gap-[10px] text-[10px] font-extrabold tracking-[1.8px] uppercase text-[#2a7759]">
                             03 / CONNECTED WORKSPACES
                         </span>
 
-                        <h2>
+                        <h2 class="mt-0 [margin:17px_0_0] max-w-[740px] [font-family:var(--cs-serif)] text-[clamp(35px,_4.1vw,_55px)] font-medium leading-[1.14] tracking-[-1.3px] max-[600px]:text-[clamp(35px,_8.5vw,_45px)]">
                             One platform.
-                            <em>Clear responsibilities.</em>
+                            <em class="[color:var(--cs-forest)] font-medium italic">Clear responsibilities.</em>
                         </h2>
 
                     </div>
 
-                    <div class="cs-section-side-copy">
-                        <p>
+                    <div>
+                        <p class="mt-0 [color:var(--cs-muted)] text-[14px] leading-[1.9] mb-0">
                             Different users see the tools relevant
                             to their responsibilities. CivicSense
                             separates reporting, approval,
@@ -630,43 +620,43 @@
                 </div>
 
 
-                <div class="cs-roles-grid">
+                <div class="grid [grid-template-columns:repeat(3,_minmax(0,_1fr))] gap-[20px] max-[900px]:gap-[13px] max-[600px]:[grid-template-columns:1fr]">
 
-                    <article class="cs-role-card">
-                        <div class="cs-role-symbol">◉</div>
-                        <h3>Resident</h3>
-                        <p>
+                    <article class="flex flex-col [padding:30px] min-h-[260px] [border:1px_solid_#e3e6df] rounded-[16px] [background:linear-gradient(160deg,_#ffffff,_#f9fbf8)] max-[900px]:[padding:22px] max-[600px]:min-h-[unset] max-[600px]:[padding:26px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[23px] rounded-[15px] bg-[#e9f3eb] text-[#1b6b49] text-[27px]">◉</div>
+                        <h3 class="mt-0 [margin:0_0_10px] text-[17px]">Resident</h3>
+                        <p class="mt-0 flex-1 text-[#66746d] text-[13px] leading-[1.8]">
                             Report neighborhood issues, check
                             approval decisions, follow progress
                             and review your own issue history.
                         </p>
-                        <span class="cs-role-label">
+                        <span class="mt-[15px] text-[#2a7551] text-[9px] font-extrabold tracking-[1.5px]">
                             REPORT &amp; TRACK
                         </span>
                     </article>
 
-                    <article class="cs-role-card">
-                        <div class="cs-role-symbol">◇</div>
-                        <h3>Administrator</h3>
-                        <p>
+                    <article class="flex flex-col [padding:30px] min-h-[260px] [border:1px_solid_#e3e6df] rounded-[16px] [background:linear-gradient(160deg,_#ffffff,_#f9fbf8)] max-[900px]:[padding:22px] max-[600px]:min-h-[unset] max-[600px]:[padding:26px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[23px] rounded-[15px] bg-[#e9effb] text-[#355b9f] text-[27px]">◇</div>
+                        <h3 class="mt-0 [margin:0_0_10px] text-[17px]">Administrator</h3>
+                        <p class="mt-0 flex-1 text-[#66746d] text-[13px] leading-[1.8]">
                             Verify submissions, manage civic
                             review and assignments, and administer
                             authorized users and permissions.
                         </p>
-                        <span class="cs-role-label">
+                        <span class="mt-[15px] text-[#2a7551] text-[9px] font-extrabold tracking-[1.5px]">
                             REVIEW &amp; MANAGE
                         </span>
                     </article>
 
-                    <article class="cs-role-card">
-                        <div class="cs-role-symbol">⚒</div>
-                        <h3>Staff</h3>
-                        <p>
+                    <article class="flex flex-col [padding:30px] min-h-[260px] [border:1px_solid_#e3e6df] rounded-[16px] [background:linear-gradient(160deg,_#ffffff,_#f9fbf8)] max-[900px]:[padding:22px] max-[600px]:min-h-[unset] max-[600px]:[padding:26px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[23px] rounded-[15px] bg-[#fdf1df] text-[#95661d] text-[27px]">⚒</div>
+                        <h3 class="mt-0 [margin:0_0_10px] text-[17px]">Staff</h3>
+                        <p class="mt-0 flex-1 text-[#66746d] text-[13px] leading-[1.8]">
                             Work on assigned reports, update
                             status and record resolution
                             through an accountable workflow.
                         </p>
-                        <span class="cs-role-label">
+                        <span class="mt-[15px] text-[#2a7551] text-[9px] font-extrabold tracking-[1.5px]">
                             TAKE ACTION
                         </span>
                     </article>
@@ -682,23 +672,22 @@
              CATEGORIES
         =========================================== -->
 
-        <section id="categories"
-                 class="cs-section cs-categories-section">
+        <section id="categories" class="[padding:96px_0] bg-[#faf8f5] max-[600px]:[padding:65px_0]">
 
-            <div class="cs-container">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] max-[600px]:w-[min(100%_-_32px,_1200px)]">
 
-                <div class="cs-section-intro cs-centered">
+                <div class="mb-[47px] max-w-[760px] [margin-inline:auto] text-center max-[600px]:mb-[30px]">
 
-                    <span class="cs-section-label">
+                    <span class="inline-flex items-center gap-[10px] text-[10px] font-extrabold tracking-[1.8px] uppercase text-[#2a7759]">
                         04 / COMMON CIVIC CONCERNS
                     </span>
 
-                    <h2>
+                    <h2 class="mt-0 [margin:17px_0_0] max-w-[740px] [font-family:var(--cs-serif)] text-[clamp(35px,_4.1vw,_55px)] font-medium leading-[1.14] tracking-[-1.3px] [margin-inline:auto] max-[600px]:text-[clamp(35px,_8.5vw,_45px)]">
                         Every neighborhood
-                        <em>has a story.</em>
+                        <em class="[color:var(--cs-forest)] font-medium italic">has a story.</em>
                     </h2>
 
-                    <p>
+                    <p class="mt-0 [color:var(--cs-muted)] text-[14px] leading-[1.9] [margin:17px_auto_0] max-w-[625px]">
                         These examples show the kinds of
                         shared community problems that may
                         be reported through CivicSense.
@@ -707,83 +696,83 @@
                 </div>
 
 
-                <div class="cs-category-grid">
+                <div class="grid [grid-template-columns:repeat(3,_minmax(0,_1fr))] gap-[18px] max-[900px]:[grid-template-columns:repeat(2,_minmax(0,_1fr))] max-[600px]:[grid-template-columns:1fr]">
 
-                    <article class="cs-category-card">
-                        <div class="cs-category-icon cs-cat-road">
+                    <article class="[padding:27px] bg-white [border:1px_solid_#e7e3db] rounded-[15px] [transition:transform_.2s,_border-color_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:[border-color:#b7d3bd] hover:shadow-[var(--cs-shadow)] max-[600px]:[padding:25px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[20px] rounded-[14px] text-[24px] bg-[#f0eee8]">
                             🛣️
                         </div>
-                        <h3>Roads &amp; Potholes</h3>
-                        <p>
+                        <h3 class="mt-0 mb-[9px] text-[16px]">Roads &amp; Potholes</h3>
+                        <p class="mt-0 min-h-[49px] mb-[16px] text-[#6c786e] text-[13px] leading-[1.75] max-[600px]:min-h-[unset]">
                             Damaged streets, potholes
                             and unsafe road surfaces.
                         </p>
-                        <span>PUBLIC INFRASTRUCTURE</span>
+                        <span class="block pt-[14px] [border-top:1px_solid_#eef0eb] text-[#8a978c] text-[9px] font-extrabold tracking-[1.2px]">PUBLIC INFRASTRUCTURE</span>
                     </article>
 
-                    <article class="cs-category-card">
-                        <div class="cs-category-icon cs-cat-light">
+                    <article class="[padding:27px] bg-white [border:1px_solid_#e7e3db] rounded-[15px] [transition:transform_.2s,_border-color_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:[border-color:#b7d3bd] hover:shadow-[var(--cs-shadow)] max-[600px]:[padding:25px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[20px] rounded-[14px] text-[24px] bg-[#fff2d5]">
                             💡
                         </div>
-                        <h3>Street Lighting</h3>
-                        <p>
+                        <h3 class="mt-0 mb-[9px] text-[16px]">Street Lighting</h3>
+                        <p class="mt-0 min-h-[49px] mb-[16px] text-[#6c786e] text-[13px] leading-[1.75] max-[600px]:min-h-[unset]">
                             Faulty lights, dark roads
                             and unsafe crossings.
                         </p>
-                        <span>PUBLIC SAFETY</span>
+                        <span class="block pt-[14px] [border-top:1px_solid_#eef0eb] text-[#8a978c] text-[9px] font-extrabold tracking-[1.2px]">PUBLIC SAFETY</span>
                     </article>
 
-                    <article class="cs-category-card">
-                        <div class="cs-category-icon cs-cat-water">
+                    <article class="[padding:27px] bg-white [border:1px_solid_#e7e3db] rounded-[15px] [transition:transform_.2s,_border-color_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:[border-color:#b7d3bd] hover:shadow-[var(--cs-shadow)] max-[600px]:[padding:25px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[20px] rounded-[14px] text-[24px] bg-[#e6f2fa]">
                             🌧️
                         </div>
-                        <h3>Drainage &amp; Waterlogging</h3>
-                        <p>
+                        <h3 class="mt-0 mb-[9px] text-[16px]">Drainage &amp; Waterlogging</h3>
+                        <p class="mt-0 min-h-[49px] mb-[16px] text-[#6c786e] text-[13px] leading-[1.75] max-[600px]:min-h-[unset]">
                             Blocked drains, flooding
                             and standing rainwater.
                         </p>
-                        <span>WATER MANAGEMENT</span>
+                        <span class="block pt-[14px] [border-top:1px_solid_#eef0eb] text-[#8a978c] text-[9px] font-extrabold tracking-[1.2px]">WATER MANAGEMENT</span>
                     </article>
 
-                    <article class="cs-category-card">
-                        <div class="cs-category-icon cs-cat-waste">
+                    <article class="[padding:27px] bg-white [border:1px_solid_#e7e3db] rounded-[15px] [transition:transform_.2s,_border-color_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:[border-color:#b7d3bd] hover:shadow-[var(--cs-shadow)] max-[600px]:[padding:25px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[20px] rounded-[14px] text-[24px] bg-[#e8f3e8]">
                             ♻
                         </div>
-                        <h3>Waste Management</h3>
-                        <p>
+                        <h3 class="mt-0 mb-[9px] text-[16px]">Waste Management</h3>
+                        <p class="mt-0 min-h-[49px] mb-[16px] text-[#6c786e] text-[13px] leading-[1.75] max-[600px]:min-h-[unset]">
                             Overflowing bins, waste piles
                             and missed collections.
                         </p>
-                        <span>NEIGHBORHOOD CLEANLINESS</span>
+                        <span class="block pt-[14px] [border-top:1px_solid_#eef0eb] text-[#8a978c] text-[9px] font-extrabold tracking-[1.2px]">NEIGHBORHOOD CLEANLINESS</span>
                     </article>
 
-                    <article class="cs-category-card">
-                        <div class="cs-category-icon cs-cat-supply">
+                    <article class="[padding:27px] bg-white [border:1px_solid_#e7e3db] rounded-[15px] [transition:transform_.2s,_border-color_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:[border-color:#b7d3bd] hover:shadow-[var(--cs-shadow)] max-[600px]:[padding:25px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[20px] rounded-[14px] text-[24px] bg-[#e4f5f7]">
                             💧
                         </div>
-                        <h3>Water Supply</h3>
-                        <p>
+                        <h3 class="mt-0 mb-[9px] text-[16px]">Water Supply</h3>
+                        <p class="mt-0 min-h-[49px] mb-[16px] text-[#6c786e] text-[13px] leading-[1.75] max-[600px]:min-h-[unset]">
                             Water outages, pipe leaks
                             and supply-related concerns.
                         </p>
-                        <span>ESSENTIAL SERVICES</span>
+                        <span class="block pt-[14px] [border-top:1px_solid_#eef0eb] text-[#8a978c] text-[9px] font-extrabold tracking-[1.2px]">ESSENTIAL SERVICES</span>
                     </article>
 
-                    <article class="cs-category-card">
-                        <div class="cs-category-icon cs-cat-community">
+                    <article class="[padding:27px] bg-white [border:1px_solid_#e7e3db] rounded-[15px] [transition:transform_.2s,_border-color_.2s,_box-shadow_.2s] hover:[transform:translateY(-4px)] hover:[border-color:#b7d3bd] hover:shadow-[var(--cs-shadow)] max-[600px]:[padding:25px]">
+                        <div class="grid place-items-center w-[53px] h-[53px] mb-[20px] rounded-[14px] text-[24px] bg-[#f1eefa]">
                             🏛
                         </div>
-                        <h3>Public Facilities</h3>
-                        <p>
+                        <h3 class="mt-0 mb-[9px] text-[16px]">Public Facilities</h3>
+                        <p class="mt-0 min-h-[49px] mb-[16px] text-[#6c786e] text-[13px] leading-[1.75] max-[600px]:min-h-[unset]">
                             Damaged park equipment,
                             walkways and shared spaces.
                         </p>
-                        <span>COMMUNITY SPACES</span>
+                        <span class="block pt-[14px] [border-top:1px_solid_#eef0eb] text-[#8a978c] text-[9px] font-extrabold tracking-[1.2px]">COMMUNITY SPACES</span>
                     </article>
 
                 </div>
 
-                <p class="cs-category-disclaimer">
+                <p class="mt-0 [margin:24px_0_0] text-[#879288] text-[12px] text-center">
                     These are illustrative categories.
                     The available reporting categories are
                     managed inside the CivicSense application.
@@ -798,23 +787,22 @@
              PRIVACY & TRUST
         =========================================== -->
 
-        <section id="privacy-rules"
-                 class="cs-section cs-trust-section">
+        <section id="privacy-rules" class="[padding:96px_0] bg-[#eef3ee] max-[600px]:[padding:65px_0]">
 
-            <div class="cs-container cs-trust-grid">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] grid [grid-template-columns:.9fr_1.1fr] gap-[80px] items-center max-[1100px]:gap-[45px] max-[900px]:[grid-template-columns:1fr] max-[900px]:gap-[22px] max-[600px]:w-[min(100%_-_32px,_1200px)] max-[600px]:gap-[29px]">
 
                 <div>
 
-                    <span class="cs-section-label">
+                    <span class="inline-flex items-center gap-[10px] text-[10px] font-extrabold tracking-[1.8px] uppercase text-[#2a7759]">
                         05 / PRIVACY &amp; TRUST
                     </span>
 
-                    <h2>
+                    <h2 class="mt-0 [margin:17px_0_0] max-w-[740px] [font-family:var(--cs-serif)] text-[clamp(35px,_4.1vw,_55px)] font-medium leading-[1.14] tracking-[-1.3px] max-[600px]:text-[clamp(35px,_8.5vw,_45px)]">
                         Public accountability.
-                        <em>Private by design.</em>
+                        <em class="[color:var(--cs-forest)] font-medium italic">Private by design.</em>
                     </h2>
 
-                    <p class="cs-trust-lead">
+                    <p class="mt-0 max-w-[460px] [margin:23px_0_20px] text-[#5e7265] text-[14px] leading-[1.9]">
                         Not every issue belongs in a public
                         community discussion. CivicSense AI
                         distinguishes public civic reports from
@@ -822,8 +810,7 @@
                     </p>
 
                     <a asp-controller="Home"
-                       asp-action="Privacy"
-                       class="cs-text-link">
+                       asp-action="Privacy" class="text-[#14563c]! no-underline [-webkit-tap-highlight-color:transparent] inline-flex items-center gap-[10px] mt-[5px] pb-[3px] [border-bottom:1px_solid_#14563c] text-[13px] font-extrabold hover:gap-[15px] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                         Read Privacy Information
                         <span aria-hidden="true">↗</span>
                     </a>
@@ -831,13 +818,13 @@
                 </div>
 
 
-                <div class="cs-trust-list">
+                <div class="[padding:12px_0]">
 
-                    <div class="cs-trust-row">
-                        <span class="cs-trust-check">✓</span>
+                    <div class="flex items-start gap-[16px] [padding:19px_0] [border-bottom:1px_solid_#dce6dc] max-[600px]:[padding:15px_0]">
+                        <span class="grid place-items-center w-[29px] h-[29px] shrink-0 rounded-[50%] bg-[#d4e9da] text-[#176842] text-[13px] font-extrabold">✓</span>
                         <div>
-                            <h3>Public reports require approval</h3>
-                            <p>
+                            <h3 class="mt-0 [margin:0_0_5px] text-[14px]">Public reports require approval</h3>
+                            <p class="mt-0 [margin:0] text-[#708274] text-[12px] leading-[1.8]">
                                 Pending and rejected public
                                 submissions do not appear
                                 in the community feed.
@@ -845,11 +832,11 @@
                         </div>
                     </div>
 
-                    <div class="cs-trust-row">
-                        <span class="cs-trust-check">✓</span>
+                    <div class="flex items-start gap-[16px] [padding:19px_0] [border-bottom:1px_solid_#dce6dc] max-[600px]:[padding:15px_0]">
+                        <span class="grid place-items-center w-[29px] h-[29px] shrink-0 rounded-[50%] bg-[#d4e9da] text-[#176842] text-[13px] font-extrabold">✓</span>
                         <div>
-                            <h3>Private issues remain private</h3>
-                            <p>
+                            <h3 class="mt-0 [margin:0_0_5px] text-[14px]">Private issues remain private</h3>
+                            <p class="mt-0 [margin:0] text-[#708274] text-[12px] leading-[1.8]">
                                 Personal or household reports
                                 remain restricted rather than
                                 entering normal civic review.
@@ -857,11 +844,11 @@
                         </div>
                     </div>
 
-                    <div class="cs-trust-row">
-                        <span class="cs-trust-check">✓</span>
+                    <div class="flex items-start gap-[16px] [padding:19px_0] [border-bottom:1px_solid_#dce6dc] max-[600px]:[padding:15px_0]">
+                        <span class="grid place-items-center w-[29px] h-[29px] shrink-0 rounded-[50%] bg-[#d4e9da] text-[#176842] text-[13px] font-extrabold">✓</span>
                         <div>
-                            <h3>Actions are permission-based</h3>
-                            <p>
+                            <h3 class="mt-0 [margin:0_0_5px] text-[14px]">Actions are permission-based</h3>
+                            <p class="mt-0 [margin:0] text-[#708274] text-[12px] leading-[1.8]">
                                 Users have different access
                                 according to their role,
                                 permissions and resource ownership.
@@ -869,11 +856,11 @@
                         </div>
                     </div>
 
-                    <div class="cs-trust-row">
-                        <span class="cs-trust-check">✓</span>
+                    <div class="flex items-start gap-[16px] [padding:19px_0] border-b-0 max-[600px]:[padding:15px_0]">
+                        <span class="grid place-items-center w-[29px] h-[29px] shrink-0 rounded-[50%] bg-[#d4e9da] text-[#176842] text-[13px] font-extrabold">✓</span>
                         <div>
-                            <h3>Decisions have a history</h3>
-                            <p>
+                            <h3 class="mt-0 [margin:0_0_5px] text-[14px]">Decisions have a history</h3>
+                            <p class="mt-0 [margin:0] text-[#708274] text-[12px] leading-[1.8]">
                                 Moderation and issue workflow
                                 changes are recorded for
                                 authorized tracking and review.
@@ -885,10 +872,10 @@
 
             </div>
 
-            <div class="cs-container">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] max-[600px]:w-[min(100%_-_32px,_1200px)]">
 
-                <div class="cs-prototype-notice">
-                    <strong>Academic prototype.</strong>
+                <div class="mt-[50px] [padding:18px_22px] [border:1px_solid_#d1dfd2] rounded-[11px] [background:rgba(255,_255,_255,_.65)] text-[#5c7061] text-[12px] leading-[1.75] max-[600px]:mt-[32px]">
+                    <strong class="text-[#254e36]">Academic prototype.</strong>
                     CivicSense AI demonstrates a structured
                     community reporting process. It is not
                     an emergency response service.
@@ -905,22 +892,22 @@
              FINAL CALL TO ACTION
         =========================================== -->
 
-        <section class="cs-final-cta">
+        <section class="[padding:80px_0] [background:radial-gradient(_circle_at_85%_20%,_rgba(65,_132,_102,_.35),_transparent_35%_),_#123e30] text-white max-[600px]:[padding:62px_0]">
 
-            <div class="cs-container cs-final-inner">
+            <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] grid [grid-template-columns:1.35fr_.65fr] gap-[50px] items-center max-[900px]:[grid-template-columns:1fr] max-[900px]:gap-[28px] max-[600px]:w-[min(100%_-_32px,_1200px)]">
 
                 <div>
 
-                    <span class="cs-cta-eyebrow">
+                    <span class="inline-flex items-center gap-[10px] text-[10px] font-extrabold tracking-[2px] uppercase text-[#add8b8]">
                         YOUR COMMUNITY. YOUR VOICE.
                     </span>
 
-                    <h2>
+                    <h2 class="mt-0 max-w-[700px] [margin:13px_0_13px] [font-family:var(--cs-serif)] text-[clamp(36px,_4.1vw,_53px)] leading-[1.15] font-medium tracking-[-1px] max-[600px]:text-[39px]">
                         A better neighborhood
                         starts with being heard.
                     </h2>
 
-                    <p>
+                    <p class="mt-0 max-w-[610px] mb-0 text-[#c8ded0] text-[14px] leading-[1.9]">
                         Join CivicSense AI to submit public
                         civic reports, follow approval decisions
                         and track authorized progress.
@@ -928,27 +915,24 @@
 
                 </div>
 
-                <div class="cs-final-actions">
+                <div class="flex flex-col items-stretch gap-[12px] max-[900px]:flex-row max-[900px]:flex-wrap max-[600px]:flex-col">
 
                     @if (signedIn)
                     {
                         <a asp-controller="Dashboard"
-                           asp-action="Index"
-                           class="cs-btn cs-btn-white cs-btn-large">
+                           asp-action="Index" class="[color:var(--cs-forest)]! no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[52px] [padding:15px_24px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[14px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] bg-white shadow-[0_10px_30px_rgba(0,_0,_0,_.1)] hover:[transform:translateY(-2px)] hover:bg-[#f0f7f3] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                             Open Dashboard ↗
                         </a>
                     }
                     else
                     {
                         <a asp-controller="Account"
-                           asp-action="Register"
-                           class="cs-btn cs-btn-white cs-btn-large">
+                           asp-action="Register" class="[color:var(--cs-forest)]! no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[52px] [padding:15px_24px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[14px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] bg-white shadow-[0_10px_30px_rgba(0,_0,_0,_.1)] hover:[transform:translateY(-2px)] hover:bg-[#f0f7f3] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                             Create Resident Account ↗
                         </a>
 
                         <a asp-controller="Account"
-                           asp-action="Login"
-                           class="cs-btn cs-btn-translucent">
+                           asp-action="Login" class="text-white! no-underline [-webkit-tap-highlight-color:transparent] inline-flex justify-center items-center gap-[14px] min-h-[45px] [padding:11px_20px] [border:1px_solid_transparent] rounded-[10px] [font-family:var(--cs-sans)] text-[13px] font-bold leading-[1.3] text-center [transition:background_.2s_ease,_transform_.2s_ease,_box-shadow_.2s_ease,_border-color_.2s_ease] [border-color:rgba(255,_255,_255,_.38)] hover:[transform:translateY(-2px)] hover:[background:rgba(255,_255,_255,_.1)] focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                             Already registered? Log In
                         </a>
                     }
@@ -966,27 +950,26 @@
          FOOTER
     =========================================== -->
 
-    <footer class="cs-footer">
+    <footer class="bg-[#10241d] text-[#c0d1c6]">
 
-        <div class="cs-container">
+        <div class="w-[min(100%_-_48px,_1200px)] [margin-inline:auto] max-[600px]:w-[min(100%_-_32px,_1200px)]">
 
-            <div class="cs-footer-main">
+            <div class="grid [grid-template-columns:2fr_repeat(3,_1fr)] gap-[52px] [padding:70px_0_55px] max-[900px]:[grid-template-columns:repeat(3,_1fr)] max-[900px]:gap-[38px] max-[600px]:[grid-template-columns:repeat(2,_1fr)] max-[600px]:[padding:52px_0_38px]">
 
-                <div class="cs-footer-brand">
+                <div class="max-[900px]:[grid-column:1_/_-1] max-[600px]:[grid-column:1_/_-1]">
 
                     <a asp-controller="Home"
-                       asp-action="Index"
-                       class="cs-brand cs-brand-footer">
-                        <span class="cs-brand-mark">C</span>
-                        <span class="cs-brand-name">
-                            CivicSense <strong>AI</strong>
-                            <small>
+                       asp-action="Index" class="[color:inherit] no-underline [-webkit-tap-highlight-color:transparent] inline-flex items-center gap-[11px] shrink-0 focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px] max-[600px]:gap-[8px]">
+                        <span class="w-[43px] h-[43px] grid place-items-center bg-[#2e7452] text-white [font-family:var(--cs-serif)] text-[29px] font-semibold leading-[1] rounded-[12px] shadow-[0_5px_14px_rgba(20,_69,_54,_.18)] max-[600px]:w-[39px] max-[600px]:h-[39px] max-[600px]:text-[26px]">C</span>
+                        <span class="flex flex-wrap [align-items:baseline] [column-gap:5px] text-[19px] leading-[1.2] font-extrabold tracking-[-.8px] text-white max-[600px]:text-[17px]">
+                            CivicSense <strong class="text-[#a6d7b8] font-extrabold">AI</strong>
+                            <small class="block basis-full mt-[4px] text-[#86a99a] text-[8px] tracking-[1.3px] font-bold max-[600px]:text-[7px] max-[600px]:tracking-[.7px]">
                                 BETTER COMMUNITIES, TOGETHER
                             </small>
                         </span>
                     </a>
 
-                    <p>
+                    <p class="mt-0 max-w-[290px] [margin:21px_0_0] text-[#91ac9e] text-[12px] leading-[1.9]">
                         Transparent civic reporting,
                         verified submissions and clear
                         issue progress for communities.
@@ -994,49 +977,49 @@
 
                 </div>
 
-                <div class="cs-footer-column">
-                    <h3>Explore</h3>
-                    <a href="#about">About</a>
-                    <a href="#how-it-works">How It Works</a>
-                    <a href="#categories">Categories</a>
+                <div class="flex flex-col gap-[12px]">
+                    <h3 class="mt-0 mb-[6px] text-white text-[13px]">Explore</h3>
+                    <a href="#about" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">About</a>
+                    <a href="#how-it-works" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">How It Works</a>
+                    <a href="#categories" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">Categories</a>
                 </div>
 
-                <div class="cs-footer-column">
-                    <h3>Account</h3>
+                <div class="flex flex-col gap-[12px]">
+                    <h3 class="mt-0 mb-[6px] text-white text-[13px]">Account</h3>
 
                     @if (signedIn)
                     {
                         <a asp-controller="Dashboard"
-                           asp-action="Index">
+                           asp-action="Index" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                             Dashboard
                         </a>
                     }
                     else
                     {
                         <a asp-controller="Account"
-                           asp-action="Login">
+                           asp-action="Login" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                             Log In
                         </a>
 
                         <a asp-controller="Account"
-                           asp-action="Register">
+                           asp-action="Register" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                             Register
                         </a>
                     }
                 </div>
 
-                <div class="cs-footer-column">
-                    <h3>Information</h3>
+                <div class="flex flex-col gap-[12px]">
+                    <h3 class="mt-0 mb-[6px] text-white text-[13px]">Information</h3>
                     <a asp-controller="Home"
-                       asp-action="Privacy">
+                       asp-action="Privacy" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">
                         Privacy
                     </a>
-                    <a href="#privacy-rules">Trust &amp; Safety</a>
+                    <a href="#privacy-rules" class="text-[#9db6a7] no-underline [-webkit-tap-highlight-color:transparent] text-[12px] [transition:color_.2s_ease] hover:text-white focus-visible:[outline:3px_solid_var(--cs-teal)] focus-visible:[outline-offset:4px]">Trust &amp; Safety</a>
                 </div>
 
             </div>
 
-            <div class="cs-footer-bottom">
+            <div class="flex justify-between flex-wrap gap-[12px] [padding:22px_0_28px] [border-top:1px_solid_#274138] text-[#76988a] text-[11px] max-[600px]:flex-col">
 
                 <span>
                     © @DateTime.UtcNow.Year CivicSense AI.

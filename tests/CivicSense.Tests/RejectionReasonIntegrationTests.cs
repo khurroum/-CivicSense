@@ -54,6 +54,8 @@ namespace CivicSense.Tests
                 var comments = new IssueCommentService(
                     new IssueCommentRepository(context), issues, users, assignments);
                 var notificationService = new NotificationService(notifications, users);
+                var moderation = new IssueModerationService( context, new PermissionService(
+        new PermissionRepository(context)));
 
                 var created = await issueService.CreateAsync(new IssueCreateDto
                 {
@@ -64,6 +66,20 @@ namespace CivicSense.Tests
                     IssueType = IssueTypeLookup.PublicCivic
                 }, owner.Id);
 
+                // A public civic submission must be approved
+                // before it enters the operational workflow.
+                var issueVersion = await context.Issues
+                    .AsNoTracking()
+                    .Where(x => x.Id == created.Id)
+                    .Select(x => x.RowVersion)
+                    .SingleAsync();
+
+                await moderation.ApproveAsync(
+                    created.Id,
+                    admin.Id,
+                    Convert.ToBase64String(issueVersion));
+
+                // Now the normal workflow can begin.
                 await workflow.ReviewAsync(created.Id, admin.Id);
                 await comments.AddAsync(created.Id, admin.Id, new CommentCreateDto
                 {
@@ -116,7 +132,13 @@ namespace CivicSense.Tests
                     Title = "Previously rejected road issue",
                     Description = "This issue was rejected before the update.",
                     Address = "Old Test Street",
+
                     IssueType = IssueTypeLookup.PublicCivic,
+
+                    // Represents an older public issue that had
+                    // already entered the operational workflow.
+                    ModerationStatus = IssueModerationStatusLookup.Approved,
+
                     Status = IssueStatusLookup.Rejected,
                     Priority = IssuePriorityLookup.Medium
                 };

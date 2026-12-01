@@ -3,112 +3,80 @@
 @{
     ViewData["Title"] = "Edit Issue";
     int issueId = (int)ViewBag.IssueId;
+
+    string input = "block min-h-10 w-full rounded-md border border-[#ced4da] bg-white px-3 py-2 text-sm text-[#212529] outline-none focus:border-[#86b7fe] focus:ring-2 focus:ring-blue-100";
+    string label = "mb-2 block text-sm font-medium";
+    string error = "mt-1 block text-xs text-[#dc3545] empty:hidden";
+    string button = "inline-flex min-h-10 items-center justify-center rounded-md border px-4 py-2 text-sm font-semibold no-underline!";
 }
 
-<h2>Edit Issue</h2>
+<div class="max-w-3xl text-[#212529]">
 
-<form asp-action="Edit"
-      asp-route-id="@issueId"
-      method="post">
+    <h1 class="mb-5 text-2xl font-semibold">Edit Issue</h1>
 
-    @Html.AntiForgeryToken()
+    <form asp-action="Edit" asp-route-id="@issueId" method="post">
+        @Html.AntiForgeryToken()
 
-    <!-- Concurrency protection -->
-    <input type="hidden" asp-for="RowVersion" />
+        <!-- Preserve optimistic concurrency protection. -->
+        <input type="hidden" asp-for="RowVersion" />
 
-    <div asp-validation-summary="All"
-         class="text-danger"></div>
+        <div asp-validation-summary="All"
+             class="mb-4 text-sm text-[#dc3545] [&.validation-summary-valid]:hidden"></div>
 
-    <div class="mb-3">
-        <label asp-for="Title"
-               class="form-label"></label>
-
-        <input asp-for="Title"
-               class="form-control" />
-
-        <span asp-validation-for="Title"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Description"
-               class="form-label"></label>
-
-        <textarea asp-for="Description"
-                  class="form-control"
-                  rows="5"></textarea>
-
-        <span asp-validation-for="Description"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="CategoryId"
-               class="form-label">
-            Category
-        </label>
-
-        <select asp-for="CategoryId"
-                asp-items="ViewBag.Categories"
-                class="form-select">
-
-            <option value="">Select a category</option>
-        </select>
-
-        <span asp-validation-for="CategoryId"
-              class="text-danger"></span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Address"
-               class="form-label"></label>
-
-        <input asp-for="Address"
-               class="form-control" />
-
-        <span asp-validation-for="Address"
-              class="text-danger"></span>
-    </div>
-
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label asp-for="Latitude"
-                   class="form-label"></label>
-
-            <input asp-for="Latitude"
-                   class="form-control"
-                   type="number"
-                   step="any" />
-
-            <span asp-validation-for="Latitude"
-                  class="text-danger"></span>
+        <div class="mb-4">
+            <label asp-for="Title" class="@label"></label>
+            <input asp-for="Title" class="@input" />
+            <span asp-validation-for="Title" class="@error"></span>
         </div>
 
-        <div class="col-md-6 mb-3">
-            <label asp-for="Longitude"
-                   class="form-label"></label>
-
-            <input asp-for="Longitude"
-                   class="form-control"
-                   type="number"
-                   step="any" />
-
-            <span asp-validation-for="Longitude"
-                  class="text-danger"></span>
+        <div class="mb-4">
+            <label asp-for="Description" class="@label"></label>
+            <textarea asp-for="Description" rows="5" class="@input"></textarea>
+            <span asp-validation-for="Description" class="@error"></span>
         </div>
-    </div>
 
-    <button type="submit"
-            class="btn btn-primary">
-        Save Changes
-    </button>
+        <div class="mb-4">
+            <label asp-for="CategoryId" class="@label">Category</label>
+            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="@input">
+                <option value="">Select a category</option>
+            </select>
+            <span asp-validation-for="CategoryId" class="@error"></span>
+        </div>
 
-    <a asp-action="Details"
-       asp-route-id="@issueId"
-       class="btn btn-secondary">
-        Cancel
-    </a>
-</form>
+        <div class="mb-4">
+            <label asp-for="Address" class="@label"></label>
+            <input asp-for="Address" class="@input" />
+            <span asp-validation-for="Address" class="@error"></span>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+            <div class="mb-4">
+                <label asp-for="Latitude" class="@label"></label>
+                <input asp-for="Latitude" class="@input" type="number" step="any" />
+                <span asp-validation-for="Latitude" class="@error"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Longitude" class="@label"></label>
+                <input asp-for="Longitude" class="@input" type="number" step="any" />
+                <span asp-validation-for="Longitude" class="@error"></span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <button type="submit"
+                    class="@button border-[#0d6efd] bg-[#0d6efd] text-white hover:bg-[#0a58ca]">
+                Save Changes
+            </button>
+
+            <a asp-action="Details" asp-route-id="@issueId"
+               class="@button border-[#6c757d] bg-[#6c757d] text-white! hover:bg-[#5c636a]">
+                Cancel
+            </a>
+        </div>
+    </form>
+
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

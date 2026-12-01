@@ -1,23 +1,62 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <ItemGroup>
-    <ProjectReference Include="..\CivicSense.Entities\CivicSense.Entities.csproj" />
-    <ProjectReference Include="..\CivicSense.Facade\CivicSense.Facade.csproj" />
-    <ProjectReference Include="..\CivicSense.Framework\CivicSense.Framework.csproj" />
-    <ProjectReference Include="..\CivicSense.DataAccess\CivicSense.DataAccess.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-  </ItemGroup>
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	  <UserSecretsId>f20f4abc-14d1-4941-9f9e-699211f11287</UserSecretsId>
   </PropertyGroup>
+
+	<!-- Existing CivicSense project references -->
+	<ItemGroup>
+		<ProjectReference Include="..\CivicSense.Entities\CivicSense.Entities.csproj" />
+		<ProjectReference Include="..\CivicSense.Facade\CivicSense.Facade.csproj" />
+		<ProjectReference Include="..\CivicSense.Framework\CivicSense.Framework.csproj" />
+		<ProjectReference Include="..\CivicSense.DataAccess\CivicSense.DataAccess.csproj" />
+	</ItemGroup>
+
+	<!-- Existing Entity Framework tooling -->
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.14">
+
+			<IncludeAssets>
+				runtime; build; native; contentfiles; analyzers; buildtransitive
+			</IncludeAssets>
+
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<!--
+    Automatically compile Tailwind CSS when the project
+    builds or publishes.
+
+    Requirements:
+      Node.js installed
+      npm dependencies installed using npm ci
+
+    Design-time builds are excluded so Visual Studio
+    IntelliSense does not repeatedly execute npm.
+
+    Set SkipTailwindBuild=true only for an intentional
+    build that does not need CSS generation.
+  -->
+	<Target Name="BuildCivicSenseTailwind" BeforeTargets="AssignTargetPaths;Build;ComputeFilesToPublish" Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipTailwindBuild)' != 'true'">
+
+		<!-- Windows installation check -->
+		<Error Condition="'$(OS)' == 'Windows_NT' and !Exists('$(MSBuildProjectDirectory)\node_modules\.bin\tailwindcss.cmd')" Text="Tailwind CLI is not installed. Run npm.cmd ci inside the CivicSense.Web.UI project folder." />
+
+		<!-- Linux/macOS installation check -->
+		<Error Condition="'$(OS)' != 'Windows_NT' and !Exists('$(MSBuildProjectDirectory)/node_modules/.bin/tailwindcss')" Text="Tailwind CLI is not installed. Run npm ci inside the CivicSense.Web.UI project folder." />
+
+		<!-- Windows: use npm.cmd to avoid PowerShell execution policy issues -->
+		<Exec Condition="'$(OS)' == 'Windows_NT'" WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm.cmd run css:build" />
+
+		<!-- Linux/macOS -->
+		<Exec Condition="'$(OS)' != 'Windows_NT'" WorkingDirectory="$(MSBuildProjectDirectory)" Command="npm run css:build" />
+
+		<Message Importance="high" Text="CivicSense Tailwind CSS compiled successfully." />
+
+	</Target>
 
 </Project>

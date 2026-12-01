@@ -3,214 +3,337 @@
 
 @{
     ViewData["Title"] = "Report New Issue";
+
+    // Original design values converted to Tailwind CSS.
+    // Tailwind scans these literal utility strings.
+
+    string formSection =
+        "border-b border-[#e9eef2] p-[30px] max-[1250px]:p-[25px] max-[700px]:px-[18px] max-[700px]:py-[23px]";
+
+    string sectionHeading =
+        "mb-7 flex items-start gap-[15px] max-[700px]:gap-[11px]";
+
+    string sectionIcon =
+        "grid size-[42px] shrink-0 place-items-center rounded-xl bg-[#e9f7ee] text-sm font-extrabold text-[#087c55] max-[700px]:size-9 max-[700px]:text-xs";
+
+    string sectionEyebrow =
+        "mb-[5px] block text-[9px] font-extrabold tracking-[1.3px] text-[#18865f]";
+
+    string sectionTitle =
+        "mt-0 mb-[5px] text-[19px] font-extrabold tracking-[-.45px] text-[#24354b] max-[700px]:text-[17px]";
+
+    string sectionDescription =
+        "m-0 max-w-[530px] text-[11px] leading-[1.75] text-[#8591a1]";
+
+    string field =
+        "mb-[23px] min-w-0 last:mb-0";
+
+    string label =
+        "mb-2 block text-xs font-extrabold text-[#324459]";
+
+    string required =
+        "font-extrabold text-[#cf4c4c]";
+
+    string count =
+        "whitespace-nowrap text-[10px] font-bold tabular-nums text-[#9aa6b4]";
+
+    string input =
+        "min-h-[47px] w-full rounded-[10px] border border-[#dbe4eb] bg-[#fcfdfe] px-[15px] py-3 text-xs leading-[1.6] text-[#2d4057] shadow-none outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#a2adba] hover:border-[#b6c9bb] focus:border-[#0c936b] focus:bg-white focus:shadow-[0_0_0_4px_rgba(4,120,87,.09)] [&.input-validation-error]:border-[#d65a5a] [&.input-validation-error]:bg-[#fffafa]";
+
+    string textarea =
+        "block min-h-[160px] w-full resize-y rounded-[10px] border border-[#dbe4eb] bg-[#fcfdfe] px-[15px] py-3 text-xs leading-[1.6] text-[#2d4057] shadow-none outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#a2adba] hover:border-[#b6c9bb] focus:border-[#0c936b] focus:bg-white focus:shadow-[0_0_0_4px_rgba(4,120,87,.09)] [&.input-validation-error]:border-[#d65a5a] [&.input-validation-error]:bg-[#fffafa]";
+
+    string help =
+        "mt-2 text-[10px] leading-[1.7] text-[#909ca9]";
+
+    string validation =
+        "mt-[6px] block text-[11px] font-semibold text-[#c23d46] [&.field-validation-valid]:hidden";
+
+    string typeCard =
+        "flex min-h-[211px] cursor-pointer flex-col rounded-[13px] border-2 border-[#e4e9ef] bg-[#fbfcfe] p-[19px] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:-translate-y-[2px] hover:border-[#a9cbb8] peer-checked:border-[#0d916a] peer-checked:bg-[#f4fcf7] peer-checked:shadow-[0_0_0_3px_rgba(13,145,106,.06)] peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-[#0d916a] peer-checked:[&_.radio-mark]:border-[#0c8962] peer-checked:[&_.radio-dot]:opacity-100 max-[700px]:min-h-[180px]";
+
+    string typeIcon =
+        "grid size-[45px] place-items-center rounded-xl";
+
+    string typeTitle =
+        "mb-2 block text-[13px] font-extrabold text-[#2a3d51]";
+
+    string typeDescription =
+        "block flex-1 text-[10px] leading-[1.75] text-[#7d8a9a]";
+
+    string typeMessage =
+        "mt-[18px] hidden items-start gap-3 rounded-[11px] border border-[#c9e6d6] bg-[#f1faf5] p-[15px]";
+
+    string typeMessageIcon =
+        "grid size-[29px] shrink-0 place-items-center rounded-full bg-[#d6efdf] text-sm font-extrabold text-[#087f53]";
+
+    string sideCard =
+        "rounded-[14px] border border-[#e2e9f0] bg-white p-6 shadow-[0_5px_22px_rgba(20,40,60,.04)] max-[1250px]:p-5";
+
+    string sideOverline =
+        "mb-[10px] block text-[9px] font-extrabold tracking-[1.4px] text-[#087f58]";
+
+    string sideTitle =
+        "mt-0 mb-[9px] text-[17px] leading-[1.4] font-extrabold tracking-[-.35px] text-[#263a4d]";
+
+    string timelineItem =
+        "relative flex items-start gap-3 pb-[21px] after:absolute after:top-[30px] after:left-[14px] after:h-[calc(100%-29px)] after:w-px after:bg-[#d8e9df] after:content-[''] last:pb-0 last:after:hidden";
+
+    string timelineNumber =
+        "relative z-10 grid size-[29px] shrink-0 place-items-center rounded-[9px] border border-[#d0e9da] bg-[#eaf7ee] text-[10px] font-extrabold text-[#0a8156]";
+
+    string timelineTitle =
+        "block text-[11px] font-bold text-[#2b3d50]";
+
+    string timelineDescription =
+        "mt-[5px] mb-0 text-[10px] leading-[1.8] text-[#8794a1]";
+
+    string tipItem =
+        "flex items-start gap-[11px] border-t border-[#edf1f4] py-3";
+
+    string tipCheck =
+        "grid size-5 shrink-0 place-items-center rounded-full bg-[#e6f7ed] text-[11px] font-extrabold text-[#087b52]";
 }
 
-<div class="cr-page">
+<div class="w-full text-[#203149] [&_*]:box-border [&_a]:no-underline">
 
-    <!-- PAGE HEADING -->
+    <!-- =======================================
+         PAGE HEADER
+    ======================================== -->
 
-    <div class="cr-heading">
+    <header class="mb-[26px] flex items-center justify-between gap-6 max-[700px]:items-start">
 
         <div>
+
             <a asp-controller="Dashboard"
                asp-action="Index"
-               class="cr-back-link">
-                <span aria-hidden="true">←</span>
+               class="mb-5 inline-flex items-center gap-2 text-xs font-bold text-[#667a8b] hover:text-[#047857]">
+
+                <span class="text-[17px]" aria-hidden="true">←</span>
                 Back to Dashboard
+
             </a>
 
-            <div class="cr-eyebrow">
+            <div class="text-[10px] font-extrabold tracking-[1.4px] text-[#047857]">
                 CIVICSENSE / RESIDENT REPORTING
             </div>
 
-            <h1>Report a New Issue</h1>
+            <h1 class="mt-[6px] mb-2 text-[clamp(27px,3vw,36px)] leading-[1.25] font-extrabold tracking-[-1px] text-[#182b42] max-[700px]:text-[27px]">
+                Report a New Issue
+            </h1>
 
-            <p>
+            <p class="m-0 max-w-[670px] text-[13px] leading-[1.8] text-[#748396]">
+
                 Help improve your community by reporting
                 a problem with clear details and location
                 information.
+
             </p>
+
         </div>
 
-        <div class="cr-heading-icon" aria-hidden="true">
+        <div aria-hidden="true"
+             class="grid size-[68px] shrink-0 place-items-center rounded-[19px] border border-[#cce9d8] bg-[#eaf8f0] text-[#13825d] max-[700px]:size-[53px] max-[450px]:hidden">
+
             <svg viewBox="0 0 32 32"
                  width="33"
                  height="33"
+                 class="max-[700px]:size-[26px]"
                  fill="none"
                  stroke="currentColor"
                  stroke-width="1.7"
                  stroke-linejoin="round">
+
                 <path d="M9 5h12l5 5v17H9z" />
                 <path d="M21 5v6h5" />
                 <path d="M13 16h9M13 21h7" />
                 <path d="M4 10h7M4 15h5M4 20h5" />
+
             </svg>
+
         </div>
 
-    </div>
+    </header>
 
 
-    <!-- FOUR-STEP VISUAL GUIDE -->
+    <!-- =======================================
+         FOUR-STEP PROGRESS GUIDE
+    ======================================== -->
 
-    <div class="cr-progress-guide"
-         aria-label="Form sections">
+    <nav aria-label="Form sections"
+         class="mb-[25px] flex items-center gap-4 rounded-[13px] border border-[#e2e9f0] bg-white px-6 py-[17px] shadow-[0_4px_18px_rgba(20,37,59,.035)] max-[700px]:gap-2 max-[700px]:px-3 max-[700px]:py-[13px] max-[450px]:flex-wrap max-[450px]:justify-center max-[450px]:gap-x-[13px] max-[450px]:gap-y-[9px]">
 
-        <div class="cr-progress-item">
-            <span class="cr-progress-number">01</span>
+        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
+            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">01</span>
             <span>Issue Details</span>
         </div>
 
-        <span class="cr-progress-line"></span>
+        <span class="h-px min-w-[10px] flex-1 bg-[#e1e8ed] max-[450px]:hidden"></span>
 
-        <div class="cr-progress-item">
-            <span class="cr-progress-number">02</span>
+        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
+            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">02</span>
             <span>Issue Type</span>
         </div>
 
-        <span class="cr-progress-line"></span>
+        <span class="h-px min-w-[10px] flex-1 bg-[#e1e8ed] max-[450px]:hidden"></span>
 
-        <div class="cr-progress-item">
-            <span class="cr-progress-number">03</span>
+        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
+            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">03</span>
             <span>Location</span>
         </div>
 
-        <span class="cr-progress-line"></span>
+        <span class="h-px min-w-[10px] flex-1 bg-[#e1e8ed] max-[450px]:hidden"></span>
 
-        <div class="cr-progress-item">
-            <span class="cr-progress-number">04</span>
+        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
+            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">04</span>
             <span>Submit</span>
         </div>
 
-    </div>
+    </nav>
 
 
-    <div class="cr-layout">
+    <!-- =======================================
+         TWO-COLUMN LAYOUT
+    ======================================== -->
 
-        <!-- ==================================
-             MAIN FORM
-        =================================== -->
+    <div class="grid grid-cols-[minmax(0,1.65fr)_minmax(280px,.75fr)] items-start gap-[23px] max-[1250px]:grid-cols-[minmax(0,1.5fr)_minmax(255px,.8fr)] max-[1250px]:gap-[17px] max-[1050px]:grid-cols-1">
 
-        <div class="cr-main-column">
+        <!-- MAIN FORM -->
+
+        <div class="min-w-0">
 
             <form asp-controller="Issue"
                   asp-action="Create"
                   method="post"
                   id="civicIssueForm"
-                  class="cr-report-form">
+                  class="overflow-hidden rounded-[15px] border border-[#e2e9f0] bg-white shadow-[0_6px_25px_rgba(18,38,58,.045)]">
 
                 @Html.AntiForgeryToken()
 
+                <!-- VALIDATION SUMMARY -->
+
                 <div asp-validation-summary="All"
-                     class="cr-validation-summary text-danger"
-                     role="alert">
+                     role="alert"
+                     class="mx-[30px] mt-5 mb-0 rounded-[10px] border border-[#f3c8ca] bg-[#fff3f3] px-4 py-[13px] text-xs text-[#b83a42] [&.validation-summary-valid]:hidden [&_ul]:m-0 [&_ul]:pl-[18px]">
                 </div>
 
 
-                <!-- SECTION 01: ISSUE DETAILS -->
+                <!-- ==================================
+                     SECTION 1 — ISSUE DETAILS
+                =================================== -->
 
-                <section class="cr-form-section"
+                <section class="@formSection"
                          aria-labelledby="cr-details-title">
 
-                    <div class="cr-section-heading">
+                    <div class="@sectionHeading">
 
-                        <div class="cr-section-icon">
-                            01
-                        </div>
+                        <div class="@sectionIcon">01</div>
 
                         <div>
-                            <span class="cr-section-eyebrow">
+                            <span class="@sectionEyebrow">
                                 THE PROBLEM
                             </span>
 
-                            <h2 id="cr-details-title">
+                            <h2 id="cr-details-title"
+                                class="@sectionTitle">
                                 Issue Details
                             </h2>
 
-                            <p>
+                            <p class="@sectionDescription">
+
                                 Tell us what happened and
                                 provide enough context to
                                 understand the problem.
+
                             </p>
                         </div>
 
                     </div>
 
 
-                    <!-- TITLE -->
+                    <!-- ISSUE TITLE -->
 
-                    <div class="cr-field">
+                    <div class="@field">
 
-                        <div class="cr-label-row">
+                        <div class="mb-2 flex items-center justify-between gap-3">
+
                             <label asp-for="Title"
-                                   class="cr-label">
+                                   class="@label mb-0">
                                 Issue Title
-                                <span class="cr-required">*</span>
+                                <span class="@required">*</span>
                             </label>
 
-                            <span class="cr-count"
-                                  id="crTitleCount">
+                            <span id="crTitleCount"
+                                  class="@count">
                                 0 / 200
                             </span>
+
                         </div>
 
                         <input asp-for="Title"
-                               class="form-control cr-input"
+                               class="@input"
                                placeholder="e.g. Broken streetlight near the main road"
                                maxlength="200"
                                minlength="5"
                                autocomplete="off"
                                aria-describedby="crTitleHelp" />
 
-                        <div class="cr-help"
-                             id="crTitleHelp">
+                        <div id="crTitleHelp"
+                             class="@help">
+
                             Use a short, specific title.
                             Between 5 and 200 characters.
+
                         </div>
 
                         <span asp-validation-for="Title"
-                              class="cr-field-error">
+                              class="@validation">
                         </span>
 
                     </div>
 
 
-                    <!-- DESCRIPTION -->
+                    <!-- DETAILED DESCRIPTION -->
 
-                    <div class="cr-field">
+                    <div class="@field">
 
-                        <div class="cr-label-row">
+                        <div class="mb-2 flex items-center justify-between gap-3">
 
                             <label asp-for="Description"
-                                   class="cr-label">
+                                   class="@label mb-0">
+
                                 Detailed Description
-                                <span class="cr-required">*</span>
+                                <span class="@required">*</span>
+
                             </label>
 
-                            <span class="cr-count"
-                                  id="crDescriptionCount">
+                            <span id="crDescriptionCount"
+                                  class="@count">
                                 0 / 5000
                             </span>
 
                         </div>
 
                         <textarea asp-for="Description"
-                                  class="form-control cr-textarea"
+                                  class="@textarea"
                                   rows="7"
                                   minlength="10"
                                   maxlength="5000"
                                   placeholder="Describe the issue, where it occurs, how long it has been happening, and how it affects people..."
                                   aria-describedby="crDescriptionHelp"></textarea>
 
-                        <div class="cr-help"
-                             id="crDescriptionHelp">
+                        <div id="crDescriptionHelp"
+                             class="@help">
+
                             Provide at least 10 characters.
                             Include useful observations
                             without sharing unnecessary
                             personal information.
+
                         </div>
 
                         <span asp-validation-for="Description"
-                              class="cr-field-error">
+                              class="@validation">
                         </span>
 
                     </div>
@@ -218,17 +341,19 @@
 
                     <!-- CATEGORY -->
 
-                    <div class="cr-field">
+                    <div class="@field">
 
                         <label asp-for="CategoryId"
-                               class="cr-label">
+                               class="@label">
+
                             Issue Category
-                            <span class="cr-required">*</span>
+                            <span class="@required">*</span>
+
                         </label>
 
                         <select asp-for="CategoryId"
                                 asp-items="ViewBag.Categories"
-                                class="form-select cr-select"
+                                class="@input"
                                 aria-describedby="crCategoryHelp">
 
                             <option value="">
@@ -237,14 +362,16 @@
 
                         </select>
 
-                        <div class="cr-help"
-                             id="crCategoryHelp">
+                        <div id="crCategoryHelp"
+                             class="@help">
+
                             Categories are managed by
                             CivicSense administrators.
+
                         </div>
 
                         <span asp-validation-for="CategoryId"
-                              class="cr-field-error">
+                              class="@validation">
                         </span>
 
                     </div>
@@ -252,62 +379,73 @@
                 </section>
 
 
-                <!-- SECTION 02: ISSUE TYPE -->
+                <!-- ==================================
+                     SECTION 2 — ISSUE TYPE
+                =================================== -->
 
-                <section class="cr-form-section"
+                <section class="@formSection"
                          aria-labelledby="cr-type-title">
 
-                    <div class="cr-section-heading">
+                    <div class="@sectionHeading">
 
-                        <div class="cr-section-icon">
-                            02
-                        </div>
+                        <div class="@sectionIcon">02</div>
 
                         <div>
-                            <span class="cr-section-eyebrow">
+
+                            <span class="@sectionEyebrow">
                                 PRIVACY &amp; VISIBILITY
                             </span>
 
-                            <h2 id="cr-type-title">
+                            <h2 id="cr-type-title"
+                                class="@sectionTitle">
                                 Choose Issue Type
                             </h2>
 
-                            <p>
+                            <p class="@sectionDescription">
+
                                 This determines whether
                                 your report belongs to the
                                 public civic workflow or
                                 remains personal and private.
+
                             </p>
+
                         </div>
 
                     </div>
 
 
-                    <fieldset class="cr-type-fieldset">
+                    <fieldset class="m-0 min-w-0 border-0 p-0">
 
-                        <legend class="cr-label">
+                        <legend class="@label mb-[13px] w-auto float-none">
+
                             Where does this issue belong?
-                            <span class="cr-required">*</span>
+                            <span class="@required">*</span>
+
                         </legend>
 
-                        <div class="cr-type-grid">
 
-                            <!-- PUBLIC CIVIC -->
+                        <!-- PUBLIC / PRIVATE OPTIONS -->
 
-                            <div class="cr-type-option">
+                        <div class="grid grid-cols-2 gap-[14px] max-[700px]:grid-cols-1">
+
+                            <!-- PUBLIC CIVIC OPTION -->
+
+                            <div class="relative min-w-0">
 
                                 <input asp-for="IssueType"
                                        type="radio"
                                        id="crTypePublic"
                                        value="@IssueTypeLookup.PublicCivic"
-                                       class="cr-type-input" />
+                                       class="peer absolute h-px w-px opacity-0" />
 
                                 <label for="crTypePublic"
-                                       class="cr-type-card">
+                                       class="@typeCard">
 
-                                    <span class="cr-type-card-top">
+                                    <span class="mb-[18px] flex items-start justify-between gap-[10px]">
 
-                                        <span class="cr-type-icon cr-type-icon-public">
+                                        <span class="@typeIcon bg-[#e2f5eb] text-[#087754]">
+
                                             <svg viewBox="0 0 24 24"
                                                  width="25"
                                                  height="25"
@@ -316,27 +454,40 @@
                                                  stroke-width="1.7"
                                                  stroke-linecap="round"
                                                  stroke-linejoin="round">
+
                                                 <path d="M3 10l9-7 9 7" />
                                                 <path d="M5 10v10h14V10" />
                                                 <path d="M9 20v-6h6v6" />
+
                                             </svg>
+
                                         </span>
 
-                                        <span class="cr-radio-mark"></span>
+                                        <span class="radio-mark relative block size-[19px] rounded-full border-2 border-[#b8c5d0] bg-white">
+
+                                            <span class="radio-dot absolute inset-[3px] rounded-full bg-[#0c8962] opacity-0"></span>
+
+                                        </span>
 
                                     </span>
 
-                                    <strong>Public Civic Issue</strong>
+                                    <strong class="@typeTitle">
+                                        Public Civic Issue
+                                    </strong>
 
-                                    <small>
+                                    <small class="@typeDescription">
+
                                         Problems affecting public
                                         roads, streets, drainage,
                                         infrastructure or shared
                                         community spaces.
+
                                     </small>
 
-                                    <span class="cr-type-caption">
+                                    <span class="mt-[17px] inline-block self-start rounded-[5px] bg-[#e2f3e9] px-2 py-[5px] text-[8px] font-extrabold tracking-[.45px] text-[#087c55]">
+
                                         ADMIN APPROVAL REQUIRED
+
                                     </span>
 
                                 </label>
@@ -344,22 +495,23 @@
                             </div>
 
 
-                            <!-- PERSONAL / PRIVATE -->
+                            <!-- PRIVATE OPTION -->
 
-                            <div class="cr-type-option">
+                            <div class="relative min-w-0">
 
                                 <input asp-for="IssueType"
                                        type="radio"
                                        id="crTypePrivate"
                                        value="@IssueTypeLookup.PersonalPrivate"
-                                       class="cr-type-input" />
+                                       class="peer absolute h-px w-px opacity-0" />
 
                                 <label for="crTypePrivate"
-                                       class="cr-type-card">
+                                       class="@typeCard">
 
-                                    <span class="cr-type-card-top">
+                                    <span class="mb-[18px] flex items-start justify-between gap-[10px]">
 
-                                        <span class="cr-type-icon cr-type-icon-private">
+                                        <span class="@typeIcon bg-[#edf0fb] text-[#60649b]">
+
                                             <svg viewBox="0 0 24 24"
                                                  width="25"
                                                  height="25"
@@ -368,31 +520,45 @@
                                                  stroke-width="1.7"
                                                  stroke-linecap="round"
                                                  stroke-linejoin="round">
+
                                                 <rect x="5"
                                                       y="10"
                                                       width="14"
                                                       height="11"
                                                       rx="2" />
+
                                                 <path d="M8 10V7a4 4 0 018 0v3" />
+
                                             </svg>
+
                                         </span>
 
-                                        <span class="cr-radio-mark"></span>
+                                        <span class="radio-mark relative block size-[19px] rounded-full border-2 border-[#b8c5d0] bg-white">
+
+                                            <span class="radio-dot absolute inset-[3px] rounded-full bg-[#0c8962] opacity-0"></span>
+
+                                        </span>
 
                                     </span>
 
-                                    <strong>Personal / Private</strong>
+                                    <strong class="@typeTitle">
+                                        Personal / Private
+                                    </strong>
 
-                                    <small>
+                                    <small class="@typeDescription">
+
                                         Personal property,
                                         household or private
                                         maintenance problems
                                         that are not public
                                         civic issues.
+
                                     </small>
 
-                                    <span class="cr-type-caption cr-private-caption">
+                                    <span class="mt-[17px] inline-block self-start rounded-[5px] bg-[#eeeefa] px-2 py-[5px] text-[8px] font-extrabold tracking-[.45px] text-[#69649b]">
+
                                         OWNER-RESTRICTED REPORT
+
                                     </span>
 
                                 </label>
@@ -404,26 +570,28 @@
                     </fieldset>
 
                     <span asp-validation-for="IssueType"
-                          class="cr-field-error">
+                          class="@validation">
                     </span>
 
 
-                    <!-- DYNAMIC TYPE EXPLANATION -->
+                    <!-- PUBLIC EXPLANATION -->
 
                     <div id="crPublicMessage"
-                         class="cr-type-message"
-                         aria-live="polite">
+                         aria-live="polite"
+                         class="@typeMessage">
 
-                        <span class="cr-type-message-icon">
+                        <span class="@typeMessageIcon">
                             ✓
                         </span>
 
                         <div>
-                            <strong>
+
+                            <strong class="mb-[5px] block text-[11px] text-[#186c4b]">
                                 Public report approval
                             </strong>
 
-                            <p>
+                            <p class="m-0 text-[10px] leading-[1.8] text-[#5f806c]">
+
                                 After submission, this
                                 issue starts as
                                 <b>Pending Approval</b>.
@@ -432,32 +600,41 @@
                                 issue review and assignment.
                                 It does not become publicly
                                 visible immediately.
+
                             </p>
+
                         </div>
 
                     </div>
 
-                    <div id="crPrivateMessage"
-                         class="cr-type-message cr-private-message"
-                         aria-live="polite">
 
-                        <span class="cr-type-message-icon">
+                    <!-- PRIVATE EXPLANATION -->
+
+                    <div id="crPrivateMessage"
+                         aria-live="polite"
+                         class="@typeMessage border-[#d9dced] bg-[#f5f6fc]">
+
+                        <span class="grid size-[29px] shrink-0 place-items-center rounded-full bg-[#e4e6f6] text-sm font-extrabold text-[#5b6095]">
                             ♧
                         </span>
 
                         <div>
-                            <strong>
+
+                            <strong class="mb-[5px] block text-[11px] text-[#575a85]">
                                 Personal and private reporting
                             </strong>
 
-                            <p>
+                            <p class="m-0 text-[10px] leading-[1.8] text-[#737a94]">
+
                                 This issue remains restricted
                                 to your account under the
                                 current private issue workflow.
                                 It does not enter the public
                                 civic approval or Staff
                                 assignment queue.
+
                             </p>
+
                         </div>
 
                     </div>
@@ -465,32 +642,37 @@
                 </section>
 
 
-                <!-- SECTION 03: LOCATION -->
+                <!-- ==================================
+                     SECTION 3 — LOCATION
+                =================================== -->
 
-                <section class="cr-form-section"
+                <section class="@formSection"
                          aria-labelledby="cr-location-title">
 
-                    <div class="cr-section-heading">
+                    <div class="@sectionHeading">
 
-                        <div class="cr-section-icon">
-                            03
-                        </div>
+                        <div class="@sectionIcon">03</div>
 
                         <div>
-                            <span class="cr-section-eyebrow">
+
+                            <span class="@sectionEyebrow">
                                 WHERE IT HAPPENED
                             </span>
 
-                            <h2 id="cr-location-title">
+                            <h2 id="cr-location-title"
+                                class="@sectionTitle">
                                 Location Details
                             </h2>
 
-                            <p>
+                            <p class="@sectionDescription">
+
                                 A precise location helps
                                 authorized reviewers
                                 understand where the issue
                                 occurred.
+
                             </p>
+
                         </div>
 
                     </div>
@@ -498,83 +680,91 @@
 
                     <!-- ADDRESS -->
 
-                    <div class="cr-field">
+                    <div class="@field">
 
-                        <div class="cr-label-row">
+                        <div class="mb-2 flex items-center justify-between gap-3">
 
                             <label asp-for="Address"
-                                   class="cr-label">
+                                   class="@label mb-0">
+
                                 Full Address / Location Description
-                                <span class="cr-required">*</span>
+                                <span class="@required">*</span>
+
                             </label>
 
-                            <span class="cr-count"
-                                  id="crAddressCount">
+                            <span id="crAddressCount"
+                                  class="@count">
                                 0 / 500
                             </span>
 
                         </div>
 
                         <input asp-for="Address"
-                               class="form-control cr-input"
+                               class="@input"
                                placeholder="e.g. Sector 10, Uttara, near the main intersection, Dhaka"
                                maxlength="500"
                                autocomplete="street-address"
                                aria-describedby="crAddressHelp" />
 
-                        <div class="cr-help"
-                             id="crAddressHelp">
+                        <div id="crAddressHelp"
+                             class="@help">
+
                             Include a road, area, landmark
                             or other identifying location details.
+
                         </div>
 
                         <span asp-validation-for="Address"
-                              class="cr-field-error">
+                              class="@validation">
                         </span>
 
                     </div>
 
 
-                    <!-- OPTIONAL COORDINATES -->
+                    <!-- OPTIONAL GPS COORDINATES -->
 
-                    <details class="cr-coordinate-panel"
-                             id="crCoordinatePanel">
+                    <details id="crCoordinatePanel"
+                             class="group mt-[3px] overflow-hidden rounded-xl border border-[#dfe8ed] bg-[#fafcfd]">
 
-                        <summary>
+                        <summary class="flex min-h-[76px] cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-[#e4ebf0] group-open:bg-[#f7fbf8]">
 
-                            <span class="cr-coordinate-icon">
+                            <span class="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#e6f4eb] text-2xl text-[#087f55]">
                                 ⌖
                             </span>
 
-                            <span class="cr-coordinate-summary">
+                            <span class="min-w-0 flex-1">
 
-                                <strong>
+                                <strong class="block text-xs text-[#304557]">
                                     GPS Coordinates
                                 </strong>
 
-                                <small>
+                                <small class="mt-[3px] block text-[10px] leading-[1.65] text-[#8795a5]">
+
                                     Optional — add latitude
                                     and longitude for more
                                     precise location information.
+
                                 </small>
 
                             </span>
 
-                            <span class="cr-coordinate-chevron">
+                            <span class="text-[17px] text-[#758a9f] transition-transform duration-200 group-open:rotate-180">
                                 ▾
                             </span>
 
                         </summary>
 
 
-                        <div class="cr-coordinate-body">
+                        <div class="px-[17px] py-5">
 
-                            <div class="cr-coordinates-grid">
+                            <div class="grid grid-cols-2 gap-[15px] max-[700px]:grid-cols-1">
 
-                                <div class="cr-field">
+                                <!-- LATITUDE -->
+
+                                <div class="@field">
 
                                     <label asp-for="Latitude"
-                                           class="cr-label">
+                                           class="@label">
                                         Latitude
                                     </label>
 
@@ -583,20 +773,22 @@
                                            step="any"
                                            min="-90"
                                            max="90"
-                                           class="form-control cr-input"
+                                           class="@input"
                                            placeholder="e.g. 23.810300" />
 
                                     <span asp-validation-for="Latitude"
-                                          class="cr-field-error">
+                                          class="@validation">
                                     </span>
 
                                 </div>
 
 
-                                <div class="cr-field">
+                                <!-- LONGITUDE -->
+
+                                <div class="@field">
 
                                     <label asp-for="Longitude"
-                                           class="cr-label">
+                                           class="@label">
                                         Longitude
                                     </label>
 
@@ -605,11 +797,11 @@
                                            step="any"
                                            min="-180"
                                            max="180"
-                                           class="form-control cr-input"
+                                           class="@input"
                                            placeholder="e.g. 90.412500" />
 
                                     <span asp-validation-for="Longitude"
-                                          class="cr-field-error">
+                                          class="@validation">
                                     </span>
 
                                 </div>
@@ -617,34 +809,45 @@
                             </div>
 
 
-                            <div class="cr-coordinate-tools">
+                            <!-- GPS BUTTON -->
+
+                            <div class="mt-1 flex flex-wrap items-center gap-x-[15px] gap-y-[10px]">
 
                                 <button type="button"
-                                        class="cr-location-button"
-                                        id="crUseLocation">
+                                        id="crUseLocation"
+                                        class="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#c7e2d2] bg-[#eaf8f0] px-3 py-[9px] text-[11px] font-extrabold text-[#08754f] hover:bg-[#dbf2e5] disabled:cursor-progress disabled:opacity-65">
+
                                     <span aria-hidden="true">⌖</span>
+
                                     Use My Current Coordinates
+
                                 </button>
 
-                                <span class="cr-coordinate-help">
+                                <span class="text-[10px] text-[#8a99a8]">
+
                                     Both values are required
                                     if either one is entered.
+
                                 </span>
 
                             </div>
 
+
                             <div id="crLocationStatus"
-                                 class="cr-location-status"
                                  role="status"
-                                 aria-live="polite">
+                                 aria-live="polite"
+                                 class="mt-[10px] text-[11px] font-semibold text-[#087d55] empty:hidden">
                             </div>
 
-                            <div class="cr-location-privacy">
+
+                            <div class="mt-[13px] border-t border-[#e4eaf0] pt-3 text-[10px] leading-[1.8] text-[#8795a3]">
+
                                 Location access is requested
                                 only when you click the
                                 location button. You can
                                 always enter coordinates manually.
                                 Your address remains required.
+
                             </div>
 
                         </div>
@@ -654,26 +857,33 @@
                 </section>
 
 
-                <!-- SECTION 04: SUBMIT -->
+                <!-- ==================================
+                     SECTION 4 — SUBMIT
+                =================================== -->
 
-                <section class="cr-submit-section"
+                <section class="bg-[#fbfdfa] px-[30px] pt-[27px] pb-[30px] max-[1250px]:p-[25px] max-[700px]:px-[18px] max-[700px]:py-[22px]"
                          aria-labelledby="cr-submit-title">
 
-                    <div class="cr-submit-heading">
+                    <div class="mb-[19px] flex items-center gap-[13px]">
 
-                        <span class="cr-submit-check">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-[11px] bg-[#e0f4e8] text-[19px] font-extrabold text-[#087d55]">
                             ✓
                         </span>
 
                         <div>
 
-                            <h2 id="cr-submit-title">
+                            <h2 id="cr-submit-title"
+                                class="mt-0 mb-[3px] text-base font-extrabold text-[#273d50]">
+
                                 Ready to Submit?
+
                             </h2>
 
-                            <p>
+                            <p class="m-0 text-[11px] text-[#8594a2]">
+
                                 Review your information
                                 before sending the report.
+
                             </p>
 
                         </div>
@@ -681,39 +891,55 @@
                     </div>
 
 
-                    <div class="cr-submission-info">
+                    <!-- SUBMISSION INFORMATION -->
 
-                        <div class="cr-submission-row">
+                    <div class="rounded-[10px] border border-[#e0eae1] bg-white px-[18px] py-4">
 
-                            <span class="cr-small-check">✓</span>
+                        <div class="flex items-start gap-[11px] py-[7px] text-[11px] leading-[1.7] text-[#526d5d]">
+
+                            <span class="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#e2f6e9] text-[10px] font-extrabold text-[#078251]">
+                                ✓
+                            </span>
 
                             <span>
+
                                 Your report will be saved
                                 under your Resident account.
+
                             </span>
 
                         </div>
 
-                        <div class="cr-submission-row">
 
-                            <span class="cr-small-check">✓</span>
+                        <div class="flex items-start gap-[11px] py-[7px] text-[11px] leading-[1.7] text-[#526d5d]">
+
+                            <span class="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#e2f6e9] text-[10px] font-extrabold text-[#078251]">
+                                ✓
+                            </span>
 
                             <span>
+
                                 The issue will initially
                                 receive a workflow status
                                 of <strong>Reported</strong>.
+
                             </span>
 
                         </div>
 
-                        <div class="cr-submission-row">
 
-                            <span class="cr-small-check">✓</span>
+                        <div class="flex items-start gap-[11px] py-[7px] text-[11px] leading-[1.7] text-[#526d5d]">
+
+                            <span class="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#e2f6e9] text-[10px] font-extrabold text-[#078251]">
+                                ✓
+                            </span>
 
                             <span>
+
                                 Public Civic submissions
                                 require Admin verification
                                 before operational review.
+
                             </span>
 
                         </div>
@@ -721,36 +947,46 @@
                     </div>
 
 
-                    <div class="cr-submit-footer">
+                    <!-- FORM ACTIONS -->
 
-                        <div class="cr-submit-note">
+                    <div class="mt-[23px] flex items-center justify-between gap-5 max-[700px]:flex-col max-[700px]:items-stretch">
 
-                            <span class="cr-submit-lock">
+                        <div class="flex max-w-[280px] items-start gap-2 text-[10px] leading-[1.75] text-[#8593a0] max-[700px]:max-w-full">
+
+                            <span class="shrink-0 text-[17px] text-[#358864]">
                                 ♧
                             </span>
 
                             <span>
+
                                 Your issue will be
                                 processed according to
                                 its selected visibility
                                 and access rules.
+
                             </span>
 
                         </div>
 
-                        <div class="cr-submit-actions">
+
+                        <div class="flex items-center gap-[10px] max-[700px]:justify-end max-[450px]:flex-col-reverse max-[450px]:items-stretch">
 
                             <a asp-controller="Issue"
                                asp-action="Index"
-                               class="cr-cancel-button">
+                               class="inline-flex min-h-[43px] items-center justify-center gap-[9px] whitespace-nowrap rounded-[9px] border border-[#d7e0e8] bg-white px-[19px] py-[11px] text-[11px] font-extrabold text-[#51667a] transition-colors duration-200 hover:bg-[#f1f5f8] hover:text-[#33465b] max-[450px]:w-full">
+
                                 Cancel
+
                             </a>
 
                             <button type="submit"
-                                    class="cr-primary-button"
-                                    id="crSubmitButton">
+                                    id="crSubmitButton"
+                                    class="inline-flex min-h-[43px] cursor-pointer items-center justify-center gap-[9px] whitespace-nowrap rounded-[9px] border border-transparent bg-[#047857] px-[19px] py-[11px] text-[11px] font-extrabold text-white shadow-[0_7px_15px_rgba(4,120,87,.13)] transition-[background-color,transform] duration-200 hover:-translate-y-[2px] hover:bg-[#065f46] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#4dd5a5] max-[450px]:w-full">
+
                                 <span aria-hidden="true">↗</span>
+
                                 Submit Issue
+
                             </button>
 
                         </div>
@@ -764,225 +1000,344 @@
         </div>
 
 
-        <!-- ==================================
-             RIGHT-HAND SIDEBAR
-        =================================== -->
+        <!-- =====================================
+             RIGHT SIDEBAR
+        ====================================== -->
 
-        <aside class="cr-side-column"
-               aria-label="Issue reporting information">
+        <aside aria-label="Issue reporting information"
+               class="flex min-w-0 flex-col gap-[19px] max-[1050px]:grid max-[1050px]:grid-cols-2 max-[1050px]:items-start max-[700px]:grid-cols-1">
 
-            <!-- SUBMISSION PREVIEW -->
 
-            <div class="cr-side-card cr-side-dark">
+            <!-- =====================================
+                 DARK SUBMISSION PREVIEW
+            ====================================== -->
 
-                <div class="cr-side-overline">
+            <div class="@sideCard relative overflow-hidden border-[#104c3b] bg-[radial-gradient(circle_at_100%_0%,rgba(65,189,138,.22),transparent_42%),linear-gradient(135deg,#143c32,#0d3129)] text-white max-[1050px]:col-span-2 max-[700px]:col-auto">
+
+                <span class="mb-[10px] block text-[9px] font-extrabold tracking-[1.4px] text-[#9dc8b3]">
+
                     YOUR SUBMISSION
-                </div>
 
-                <h2>Reporting with purpose.</h2>
+                </span>
 
-                <p class="cr-dark-lead">
+                <h2 class="mt-0 mb-[9px] max-w-[270px] text-[22px] leading-[1.25] font-extrabold tracking-[-.65px] text-white">
+
+                    Reporting with purpose.
+
+                </h2>
+
+                <p class="max-w-[270px] text-[11px] leading-[1.8] text-[#b9d9c9]">
+
                     Every useful civic report begins
                     with clear, accurate information.
+
                 </p>
 
-                <div class="cr-side-divider"></div>
 
-                <div class="cr-preview-row">
+                <div class="my-5 h-px bg-white/15"></div>
 
-                    <span>Report Type</span>
 
-                    <strong id="crPreviewType">
+                <!-- TYPE -->
+
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
+
+                    <span class="text-[10px] text-[#aacdbb]">
+                        Report Type
+                    </span>
+
+                    <strong id="crPreviewType"
+                            class="text-right text-[11px] font-extrabold text-white">
                         Public Civic
                     </strong>
 
                 </div>
 
-                <div class="cr-preview-row">
 
-                    <span>Initial Priority</span>
+                <!-- PRIORITY -->
 
-                    <strong>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
+
+                    <span class="text-[10px] text-[#aacdbb]">
+                        Initial Priority
+                    </span>
+
+                    <strong class="text-right text-[11px] font-extrabold text-white">
                         Medium
                     </strong>
 
                 </div>
 
-                <div class="cr-preview-row">
 
-                    <span>Workflow Status</span>
+                <!-- STATUS -->
 
-                    <strong>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
+
+                    <span class="text-[10px] text-[#aacdbb]">
+                        Workflow Status
+                    </span>
+
+                    <strong class="text-right text-[11px] font-extrabold text-white">
                         Reported
                     </strong>
 
                 </div>
 
-                <div class="cr-preview-row">
 
-                    <span>Submission Approval</span>
+                <!-- APPROVAL -->
 
-                    <strong id="crPreviewApproval">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
+
+                    <span class="text-[10px] text-[#aacdbb]">
+                        Submission Approval
+                    </span>
+
+                    <strong id="crPreviewApproval"
+                            class="text-right text-[11px] font-extrabold text-white">
                         Pending Approval
                     </strong>
 
                 </div>
 
-                <div class="cr-dark-footnote">
+
+                <div class="mt-[17px] text-[10px] leading-[1.8] text-[#a2c7b2]">
+
                     These are initial values.
                     Authorized reviewers and Staff
                     manage later workflow changes.
+
                 </div>
 
             </div>
 
 
-            <!-- PROCESS -->
+            <!-- =====================================
+                 WORKFLOW CARD
+            ====================================== -->
 
-            <div class="cr-side-card">
+            <div class="@sideCard">
 
-                <div class="cr-side-overline cr-green-overline">
+                <span class="@sideOverline">
                     THE CIVIC WORKFLOW
-                </div>
+                </span>
 
-                <h2>What happens next?</h2>
+                <h2 class="@sideTitle">
+                    What happens next?
+                </h2>
 
-                <p class="cr-side-description"
-                   id="crProcessIntro">
+                <p id="crProcessIntro"
+                   class="mb-[19px] text-[11px] leading-[1.8] text-[#8493a0]">
+
                     Public civic submissions follow
                     an approval-first workflow.
+
                 </p>
 
-                <div class="cr-timeline">
 
-                    <div class="cr-timeline-item">
+                <div class="mt-2 mb-[15px]">
 
-                        <span class="cr-timeline-number">01</span>
+                    <!-- STEP 01 -->
+
+                    <div class="@timelineItem">
+
+                        <span class="@timelineNumber">
+                            01
+                        </span>
 
                         <div>
-                            <strong>Submit your report</strong>
 
-                            <p>
+                            <strong class="@timelineTitle">
+                                Submit your report
+                            </strong>
+
+                            <p class="@timelineDescription">
+
                                 Your issue is recorded
                                 under your account.
+
                             </p>
+
                         </div>
 
                     </div>
 
-                    <div class="cr-timeline-item">
 
-                        <span class="cr-timeline-number">02</span>
+                    <!-- STEP 02 -->
+
+                    <div class="@timelineItem">
+
+                        <span class="@timelineNumber">
+                            02
+                        </span>
 
                         <div>
-                            <strong>Admin verification</strong>
 
-                            <p>
+                            <strong class="@timelineTitle">
+                                Admin verification
+                            </strong>
+
+                            <p class="@timelineDescription">
+
                                 An authorized Admin approves
                                 or rejects a public submission.
+
                             </p>
+
                         </div>
 
                     </div>
 
-                    <div class="cr-timeline-item">
 
-                        <span class="cr-timeline-number">03</span>
+                    <!-- STEP 03 -->
+
+                    <div class="@timelineItem">
+
+                        <span class="@timelineNumber">
+                            03
+                        </span>
 
                         <div>
-                            <strong>Review and assignment</strong>
 
-                            <p>
+                            <strong class="@timelineTitle">
+                                Review and assignment
+                            </strong>
+
+                            <p class="@timelineDescription">
+
                                 Approved public issues
                                 enter normal operational review.
+
                             </p>
+
                         </div>
 
                     </div>
 
-                    <div class="cr-timeline-item">
 
-                        <span class="cr-timeline-number">04</span>
+                    <!-- STEP 04 -->
+
+                    <div class="@timelineItem">
+
+                        <span class="@timelineNumber">
+                            04
+                        </span>
 
                         <div>
-                            <strong>Work and resolution</strong>
 
-                            <p>
+                            <strong class="@timelineTitle">
+                                Work and resolution
+                            </strong>
+
+                            <p class="@timelineDescription">
+
                                 Assigned Staff track progress
                                 and record completion.
+
                             </p>
+
                         </div>
 
                     </div>
 
                 </div>
+
 
                 <a asp-controller="IssueModeration"
                    asp-action="Mine"
-                   class="cr-side-link">
+                   class="mt-[19px] flex items-center justify-between gap-[10px] border-t border-[#edf1f3] pt-[15px] text-[11px] font-extrabold text-[#087951] hover:text-[#065f46]">
+
                     Track My Submissions
+
                     <span aria-hidden="true">↗</span>
+
                 </a>
 
             </div>
 
 
-            <!-- TIPS -->
+            <!-- =====================================
+                 REPORTING TIPS
+            ====================================== -->
 
-            <div class="cr-side-card">
+            <div class="@sideCard">
 
-                <div class="cr-side-overline cr-green-overline">
+                <span class="@sideOverline">
                     REPORTING GUIDELINES
-                </div>
+                </span>
 
-                <h2>Make your report useful.</h2>
+                <h2 class="@sideTitle">
+                    Make your report useful.
+                </h2>
 
-                <div class="cr-tip-list">
 
-                    <div class="cr-tip-item">
+                <div class="mt-[17px]">
 
-                        <span class="cr-tip-symbol">✓</span>
+                    <div class="@tipItem">
 
-                        <p>
-                            <strong>Be specific.</strong>
+                        <span class="@tipCheck">✓</span>
+
+                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
+
+                            <strong class="text-[#304658]">
+                                Be specific.
+                            </strong>
+
                             Explain the problem and
                             its real-world impact.
+
                         </p>
 
                     </div>
 
-                    <div class="cr-tip-item">
 
-                        <span class="cr-tip-symbol">✓</span>
+                    <div class="@tipItem">
 
-                        <p>
-                            <strong>Choose the right type.</strong>
+                        <span class="@tipCheck">✓</span>
+
+                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
+
+                            <strong class="text-[#304658]">
+                                Choose the right type.
+                            </strong>
+
                             Public reports and private
                             issues have different workflows.
+
                         </p>
 
                     </div>
 
-                    <div class="cr-tip-item">
 
-                        <span class="cr-tip-symbol">✓</span>
+                    <div class="@tipItem">
 
-                        <p>
-                            <strong>Provide a location.</strong>
+                        <span class="@tipCheck">✓</span>
+
+                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
+
+                            <strong class="text-[#304658]">
+                                Provide a location.
+                            </strong>
+
                             Include recognizable landmarks
                             whenever possible.
+
                         </p>
 
                     </div>
 
-                    <div class="cr-tip-item">
 
-                        <span class="cr-tip-symbol">✓</span>
+                    <div class="@tipItem">
 
-                        <p>
-                            <strong>Protect privacy.</strong>
+                        <span class="@tipCheck">✓</span>
+
+                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
+
+                            <strong class="text-[#304658]">
+                                Protect privacy.
+                            </strong>
+
                             Avoid unnecessary personal
                             or sensitive information.
+
                         </p>
 
                     </div>
@@ -992,17 +1347,23 @@
             </div>
 
 
-            <div class="cr-feature-note">
+            <!-- FUTURE FEATURE NOTICE -->
 
-                <strong>Coming in future updates</strong>
+            <div class="rounded-[11px] border border-dashed border-[#cbd8d2] bg-[#f5faf7] px-[19px] py-[17px] max-[1050px]:col-span-2 max-[700px]:col-auto">
 
-                <p>
+                <strong class="mb-[5px] block text-[11px] text-[#286649]">
+                    Coming in future updates
+                </strong>
+
+                <p class="m-0 text-[10px] leading-[1.8] text-[#798e81]">
+
                     Secure evidence uploads,
                     interactive map selection
                     and AI-assisted suggestions
                     are planned improvements,
                     not part of this submission
                     form yet.
+
                 </p>
 
             </div>
@@ -1012,13 +1373,6 @@
     </div>
 
 </div>
-
-
-@section Styles {
-    <link rel="stylesheet"
-          href="~/css/report-issue.css"
-          asp-append-version="true" />
-}
 
 
 @section Scripts {
@@ -1036,11 +1390,12 @@
                 return;
             }
 
-            // ===========================================
+            // =========================================
             // LIVE CHARACTER COUNTERS
-            // ===========================================
+            // =========================================
 
             function setupCounter(inputId, counterId, max) {
+
                 const input =
                     document.getElementById(inputId);
 
@@ -1052,22 +1407,39 @@
                 }
 
                 function refresh() {
-                    const count = input.value.length;
+
+                    const length = input.value.length;
 
                     counter.textContent =
-                        count + " / " + max;
+                        length + " / " + max;
+
+                    const nearLimit =
+                        length >= max * 0.9;
 
                     counter.classList.toggle(
-                        "cr-count-near-limit",
-                        count >= max * 0.9
+                        "text-[#bd7020]",
+                        nearLimit
+                    );
+
+                    counter.classList.toggle(
+                        "text-[#9aa6b4]",
+                        !nearLimit
                     );
                 }
 
-                input.addEventListener("input", refresh);
+                input.addEventListener(
+                    "input",
+                    refresh
+                );
+
                 refresh();
             }
 
-            setupCounter("Title", "crTitleCount", 200);
+            setupCounter(
+                "Title",
+                "crTitleCount",
+                200
+            );
 
             setupCounter(
                 "Description",
@@ -1075,12 +1447,16 @@
                 5000
             );
 
-            setupCounter("Address", "crAddressCount", 500);
+            setupCounter(
+                "Address",
+                "crAddressCount",
+                500
+            );
 
 
-            // ===========================================
-            // PUBLIC / PRIVATE TYPE EXPLANATION
-            // ===========================================
+            // =========================================
+            // PUBLIC / PRIVATE SELECTION
+            // =========================================
 
             const publicRadio =
                 document.getElementById("crTypePublic");
@@ -1103,20 +1479,32 @@
             const processIntro =
                 document.getElementById("crProcessIntro");
 
+
             function updateIssueType() {
+
                 const isPrivate =
                     privateRadio && privateRadio.checked;
 
                 if (publicMessage) {
                     publicMessage.classList.toggle(
-                        "is-visible",
+                        "hidden",
+                        isPrivate
+                    );
+
+                    publicMessage.classList.toggle(
+                        "flex",
                         !isPrivate
                     );
                 }
 
                 if (privateMessage) {
                     privateMessage.classList.toggle(
-                        "is-visible",
+                        "hidden",
+                        !isPrivate
+                    );
+
+                    privateMessage.classList.toggle(
+                        "flex",
                         isPrivate
                     );
                 }
@@ -1138,6 +1526,7 @@
                         ? "Private reports remain owner-restricted and do not enter the public civic workflow shown below."
                         : "Public civic submissions follow an approval-first workflow.";
                 }
+
             }
 
             if (publicRadio) {
@@ -1157,9 +1546,9 @@
             updateIssueType();
 
 
-            // ===========================================
+            // =========================================
             // OPTIONAL GPS COORDINATES
-            // ===========================================
+            // =========================================
 
             const coordinatePanel =
                 document.getElementById("crCoordinatePanel");
@@ -1176,8 +1565,10 @@
             const locationStatus =
                 document.getElementById("crLocationStatus");
 
-            // Reopen optional coordinates when a previously
-            // submitted form is returned with validation errors.
+
+            // Reopen coordinates when the server returns
+            // the form with previously entered GPS values.
+
             if (
                 coordinatePanel &&
                 (
@@ -1188,7 +1579,9 @@
                 coordinatePanel.open = true;
             }
 
+
             function setLocationStatus(message, isError) {
+
                 if (!locationStatus) {
                     return;
                 }
@@ -1196,22 +1589,33 @@
                 locationStatus.textContent = message;
 
                 locationStatus.classList.toggle(
-                    "cr-location-error",
+                    "text-[#c34343]",
                     isError
+                );
+
+                locationStatus.classList.toggle(
+                    "text-[#087d55]",
+                    !isError
                 );
             }
 
+
             if (useLocationButton) {
+
                 useLocationButton.addEventListener(
                     "click",
                     function () {
+
                         if (!navigator.geolocation) {
+
                             setLocationStatus(
                                 "Your browser does not support location access. Please enter the coordinates manually.",
                                 true
                             );
+
                             return;
                         }
+
 
                         useLocationButton.disabled = true;
 
@@ -1220,8 +1624,11 @@
                             false
                         );
 
+
                         navigator.geolocation.getCurrentPosition(
+
                             function (position) {
+
                                 if (latitude) {
                                     latitude.value =
                                         position.coords.latitude.toFixed(6);
@@ -1243,7 +1650,9 @@
 
                                 useLocationButton.disabled = false;
                             },
+
                             function () {
+
                                 setLocationStatus(
                                     "Location could not be obtained. Please allow location access or enter the coordinates manually.",
                                     true
@@ -1251,12 +1660,14 @@
 
                                 useLocationButton.disabled = false;
                             },
+
                             {
                                 enableHighAccuracy: false,
                                 timeout: 15000,
                                 maximumAge: 60000
                             }
                         );
+
                     }
                 );
             }
