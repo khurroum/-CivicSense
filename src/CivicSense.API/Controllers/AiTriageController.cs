@@ -68,12 +68,23 @@ public sealed class AiTriageController : ControllerBase
     }
 
     // GET api/ai-triage/status
+
+    // GET api/ai-triage/status
+    // Protected by the existing Admin authorization.
     [HttpGet("status")]
-    public ActionResult<AiTriageStatusDto> Status()
+    public async Task<ActionResult<AiTriageStatusDto>> Status(
+        CancellationToken ct)
     {
+        // True only when:
+        // 1. AI:Enabled is true,
+        // 2. Ollama is reachable,
+        // 3. the configured model is installed.
+        bool available =
+            await _provider.IsAvailableAsync(ct);
+
         return Ok(new AiTriageStatusDto
         {
-            Configured = _provider.IsConfigured
+            Configured = available
         });
     }
 

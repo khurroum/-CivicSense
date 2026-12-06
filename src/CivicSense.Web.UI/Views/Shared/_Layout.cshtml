@@ -403,6 +403,19 @@
                     <span class="@navHeading">
                         COMMUNITY
                     </span>
+                    
+<a asp-controller="Community"
+   asp-action="Index"
+   class="@navLink @(controller == "Community" ? navActive : navNormal)">
+
+    <span class="@navSymbol @(controller == "Community" ? activeIcon : "")">
+        ▤
+    </span>
+
+    Community Feed
+
+</a>
+
 
                     <a asp-controller="Category"
                        asp-action="Index"
@@ -775,6 +788,15 @@
 
 
                             <!-- COMMON MOBILE LINKS -->
+                            
+                                        <a asp-controller="Community"
+                                           asp-action="Index"
+                                           class="@mobileLink">
+
+                                            Community Feed
+
+                                        </a>
+
 
                             <a asp-controller="Category"
                                asp-action="Index"

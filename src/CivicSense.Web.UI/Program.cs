@@ -1,16 +1,16 @@
-using CivicSense.Entities;
 using CivicSense.DataAccess;
-using CivicSense.DataAccess.Interface;
 using CivicSense.DataAccess.Implementation;
+using CivicSense.DataAccess.Interface;
+using CivicSense.Entities;
 using CivicSense.Facade.Implementation;
 using CivicSense.Facade.Interface;
 using CivicSense.Web.UI;
 using CivicSense.Web.UI.Security;
-using Microsoft.AspNetCore.Authorization;
+using CivicSense.Web.UI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using CivicSense.Web.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +42,24 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<
     ICategoryService, CategoryService>();
+
+
+// =====================================
+// STAGE 16: PUBLIC COMMUNITY FEED
+// =====================================
+
+builder.Services.AddScoped<
+    ICommunityFeedService,
+    CommunityFeedService>();
+
+// =====================================
+// STAGE 17: COMMUNITY ENGAGEMENT
+// =====================================
+
+builder.Services.AddScoped<
+    ICommunityEngagementService,
+    CommunityEngagementService>();
+
 
 builder.Services.AddScoped<
     IIssueService, IssueService>();
@@ -177,14 +195,17 @@ string aiApiBaseUrl =
     builder.Configuration["AiApi:BaseUrl"]
     ?? "https://localhost:7064/";
 
+
 builder.Services.AddHttpClient<AiTriageApiClient>(
     client =>
     {
         client.BaseAddress =
             new Uri(aiApiBaseUrl);
 
+        // Slightly longer than the API's
+        // four-minute local inference timeout.
         client.Timeout =
-            TimeSpan.FromSeconds(45);
+            TimeSpan.FromMinutes(5);
     });
 
 var app = builder.Build();

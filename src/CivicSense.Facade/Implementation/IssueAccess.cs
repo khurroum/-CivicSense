@@ -1,14 +1,15 @@
 ﻿using CivicSense.DataAccess.Interface;
 using CivicSense.Entities;
+using System.Linq.Expressions;
 
 namespace CivicSense.Facade.Implementation
 {
     internal static class IssueAccess
     {
-        public static bool IsPublished(Issue issue)
-        {
-            return issue.IssueType ==
-                    IssueTypeLookup.PublicCivic &&
+
+        internal static readonly Expression<Func<Issue, bool>>
+            PublishedFilter = issue =>
+                issue.IssueType == IssueTypeLookup.PublicCivic &&
                 issue.ModerationStatus ==
                     IssueModerationStatusLookup.Approved &&
                 !issue.IsArchived &&
@@ -17,7 +18,15 @@ namespace CivicSense.Facade.Implementation
                     issue.Status == IssueStatusLookup.InProgress ||
                     issue.Status == IssueStatusLookup.Resolved
                 );
+
+        private static readonly Func<Issue, bool>
+            PublishedEvaluator = PublishedFilter.Compile();
+
+        public static bool IsPublished(Issue issue)
+        {
+            return PublishedEvaluator(issue);
         }
+
 
         public static async Task<Issue> RequireVisibleAsync(
             IIssueRepository issues,

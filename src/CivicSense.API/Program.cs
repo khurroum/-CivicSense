@@ -77,19 +77,25 @@ builder.Services.AddAuthorization(options =>
     });
 });
 
+
+
 // =====================================
-// OPENAI PROVIDER
+// LOCAL OLLAMA AI PROVIDER
 // =====================================
 
+// Ollama runs on this Windows computer.
+// No external API key or paid API is needed.
 builder.Services.AddHttpClient<
     IAiTriageProvider,
-    OpenAiTriageProvider>(client =>
+    OllamaTriageProvider>(client =>
     {
         client.BaseAddress =
-            new Uri("https://api.openai.com/v1/");
+            new Uri("http://127.0.0.1:11434/");
 
+        // Local models can be slower on a CPU,
+        // especially on the first request.
         client.Timeout =
-            TimeSpan.FromSeconds(30);
+            TimeSpan.FromMinutes(4);
     });
 
 // =====================================
