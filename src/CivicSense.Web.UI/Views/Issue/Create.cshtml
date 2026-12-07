@@ -1,1677 +1,1197 @@
 ﻿@model CivicSense.Facade.DTOs.IssueCreateDto
 @using CivicSense.Entities
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Report New Issue";
 
-    // Original design values converted to Tailwind CSS.
-    // Tailwind scans these literal utility strings.
+    string fieldClass =
+        "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
 
-    string formSection =
-        "border-b border-[#e9eef2] p-[30px] max-[1250px]:p-[25px] max-[700px]:px-[18px] max-[700px]:py-[23px]";
+    string labelClass =
+        "mb-2 block text-sm font-semibold text-slate-700";
 
-    string sectionHeading =
-        "mb-7 flex items-start gap-[15px] max-[700px]:gap-[11px]";
+    string sectionClass =
+        "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8";
 
-    string sectionIcon =
-        "grid size-[42px] shrink-0 place-items-center rounded-xl bg-[#e9f7ee] text-sm font-extrabold text-[#087c55] max-[700px]:size-9 max-[700px]:text-xs";
+    string errorClass =
+        "mt-1 block text-xs font-medium text-red-600";
 
-    string sectionEyebrow =
-        "mb-[5px] block text-[9px] font-extrabold tracking-[1.3px] text-[#18865f]";
+    string latitudeValue =
+        Model.Latitude?.ToString(CultureInfo.InvariantCulture) ?? "";
 
-    string sectionTitle =
-        "mt-0 mb-[5px] text-[19px] font-extrabold tracking-[-.45px] text-[#24354b] max-[700px]:text-[17px]";
-
-    string sectionDescription =
-        "m-0 max-w-[530px] text-[11px] leading-[1.75] text-[#8591a1]";
-
-    string field =
-        "mb-[23px] min-w-0 last:mb-0";
-
-    string label =
-        "mb-2 block text-xs font-extrabold text-[#324459]";
-
-    string required =
-        "font-extrabold text-[#cf4c4c]";
-
-    string count =
-        "whitespace-nowrap text-[10px] font-bold tabular-nums text-[#9aa6b4]";
-
-    string input =
-        "min-h-[47px] w-full rounded-[10px] border border-[#dbe4eb] bg-[#fcfdfe] px-[15px] py-3 text-xs leading-[1.6] text-[#2d4057] shadow-none outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#a2adba] hover:border-[#b6c9bb] focus:border-[#0c936b] focus:bg-white focus:shadow-[0_0_0_4px_rgba(4,120,87,.09)] [&.input-validation-error]:border-[#d65a5a] [&.input-validation-error]:bg-[#fffafa]";
-
-    string textarea =
-        "block min-h-[160px] w-full resize-y rounded-[10px] border border-[#dbe4eb] bg-[#fcfdfe] px-[15px] py-3 text-xs leading-[1.6] text-[#2d4057] shadow-none outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-[#a2adba] hover:border-[#b6c9bb] focus:border-[#0c936b] focus:bg-white focus:shadow-[0_0_0_4px_rgba(4,120,87,.09)] [&.input-validation-error]:border-[#d65a5a] [&.input-validation-error]:bg-[#fffafa]";
-
-    string help =
-        "mt-2 text-[10px] leading-[1.7] text-[#909ca9]";
-
-    string validation =
-        "mt-[6px] block text-[11px] font-semibold text-[#c23d46] [&.field-validation-valid]:hidden";
-
-    string typeCard =
-        "flex min-h-[211px] cursor-pointer flex-col rounded-[13px] border-2 border-[#e4e9ef] bg-[#fbfcfe] p-[19px] transition-[border-color,background-color,box-shadow,transform] duration-200 hover:-translate-y-[2px] hover:border-[#a9cbb8] peer-checked:border-[#0d916a] peer-checked:bg-[#f4fcf7] peer-checked:shadow-[0_0_0_3px_rgba(13,145,106,.06)] peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-[#0d916a] peer-checked:[&_.radio-mark]:border-[#0c8962] peer-checked:[&_.radio-dot]:opacity-100 max-[700px]:min-h-[180px]";
-
-    string typeIcon =
-        "grid size-[45px] place-items-center rounded-xl";
-
-    string typeTitle =
-        "mb-2 block text-[13px] font-extrabold text-[#2a3d51]";
-
-    string typeDescription =
-        "block flex-1 text-[10px] leading-[1.75] text-[#7d8a9a]";
-
-    string typeMessage =
-        "mt-[18px] hidden items-start gap-3 rounded-[11px] border border-[#c9e6d6] bg-[#f1faf5] p-[15px]";
-
-    string typeMessageIcon =
-        "grid size-[29px] shrink-0 place-items-center rounded-full bg-[#d6efdf] text-sm font-extrabold text-[#087f53]";
-
-    string sideCard =
-        "rounded-[14px] border border-[#e2e9f0] bg-white p-6 shadow-[0_5px_22px_rgba(20,40,60,.04)] max-[1250px]:p-5";
-
-    string sideOverline =
-        "mb-[10px] block text-[9px] font-extrabold tracking-[1.4px] text-[#087f58]";
-
-    string sideTitle =
-        "mt-0 mb-[9px] text-[17px] leading-[1.4] font-extrabold tracking-[-.35px] text-[#263a4d]";
-
-    string timelineItem =
-        "relative flex items-start gap-3 pb-[21px] after:absolute after:top-[30px] after:left-[14px] after:h-[calc(100%-29px)] after:w-px after:bg-[#d8e9df] after:content-[''] last:pb-0 last:after:hidden";
-
-    string timelineNumber =
-        "relative z-10 grid size-[29px] shrink-0 place-items-center rounded-[9px] border border-[#d0e9da] bg-[#eaf7ee] text-[10px] font-extrabold text-[#0a8156]";
-
-    string timelineTitle =
-        "block text-[11px] font-bold text-[#2b3d50]";
-
-    string timelineDescription =
-        "mt-[5px] mb-0 text-[10px] leading-[1.8] text-[#8794a1]";
-
-    string tipItem =
-        "flex items-start gap-[11px] border-t border-[#edf1f4] py-3";
-
-    string tipCheck =
-        "grid size-5 shrink-0 place-items-center rounded-full bg-[#e6f7ed] text-[11px] font-extrabold text-[#087b52]";
+    string longitudeValue =
+        Model.Longitude?.ToString(CultureInfo.InvariantCulture) ?? "";
 }
 
-<div class="w-full text-[#203149] [&_*]:box-border [&_a]:no-underline">
+<div class="mx-auto max-w-6xl space-y-6 pb-12">
 
-    <!-- =======================================
-         PAGE HEADER
-    ======================================== -->
+    <header class="space-y-3">
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="text-sm font-bold text-emerald-700">
+            ← Back to Dashboard
+        </a>
 
-    <header class="mb-[26px] flex items-center justify-between gap-6 max-[700px]:items-start">
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            CIVICSENSE AI / RESIDENT REPORTING
+        </p>
 
-        <div>
+        <h1 class="text-3xl font-extrabold text-slate-900">
+            Report a New Issue
+        </h1>
 
-            <a asp-controller="Dashboard"
-               asp-action="Index"
-               class="mb-5 inline-flex items-center gap-2 text-xs font-bold text-[#667a8b] hover:text-[#047857]">
-
-                <span class="text-[17px]" aria-hidden="true">←</span>
-                Back to Dashboard
-
-            </a>
-
-            <div class="text-[10px] font-extrabold tracking-[1.4px] text-[#047857]">
-                CIVICSENSE / RESIDENT REPORTING
-            </div>
-
-            <h1 class="mt-[6px] mb-2 text-[clamp(27px,3vw,36px)] leading-[1.25] font-extrabold tracking-[-1px] text-[#182b42] max-[700px]:text-[27px]">
-                Report a New Issue
-            </h1>
-
-            <p class="m-0 max-w-[670px] text-[13px] leading-[1.8] text-[#748396]">
-
-                Help improve your community by reporting
-                a problem with clear details and location
-                information.
-
-            </p>
-
-        </div>
-
-        <div aria-hidden="true"
-             class="grid size-[68px] shrink-0 place-items-center rounded-[19px] border border-[#cce9d8] bg-[#eaf8f0] text-[#13825d] max-[700px]:size-[53px] max-[450px]:hidden">
-
-            <svg viewBox="0 0 32 32"
-                 width="33"
-                 height="33"
-                 class="max-[700px]:size-[26px]"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="1.7"
-                 stroke-linejoin="round">
-
-                <path d="M9 5h12l5 5v17H9z" />
-                <path d="M21 5v6h5" />
-                <path d="M13 16h9M13 21h7" />
-                <path d="M4 10h7M4 15h5M4 20h5" />
-
-            </svg>
-
-        </div>
-
+        <p class="text-sm text-slate-500">
+            Describe the problem, attach evidence and select its location.
+        </p>
     </header>
 
+    <form asp-controller="Issue"
+          asp-action="Create"
+          method="post"
+          enctype="multipart/form-data"
+          id="civicIssueForm"
+          class="space-y-6">
 
-    <!-- =======================================
-         FOUR-STEP PROGRESS GUIDE
-    ======================================== -->
+        @Html.AntiForgeryToken()
 
-    <nav aria-label="Form sections"
-         class="mb-[25px] flex items-center gap-4 rounded-[13px] border border-[#e2e9f0] bg-white px-6 py-[17px] shadow-[0_4px_18px_rgba(20,37,59,.035)] max-[700px]:gap-2 max-[700px]:px-3 max-[700px]:py-[13px] max-[450px]:flex-wrap max-[450px]:justify-center max-[450px]:gap-x-[13px] max-[450px]:gap-y-[9px]">
-
-        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
-            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">01</span>
-            <span>Issue Details</span>
+        <div asp-validation-summary="All"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 [&.validation-summary-valid]:hidden"
+             role="alert">
         </div>
 
-        <span class="h-px min-w-[10px] flex-1 bg-[#e1e8ed] max-[450px]:hidden"></span>
-
-        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
-            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">02</span>
-            <span>Issue Type</span>
-        </div>
-
-        <span class="h-px min-w-[10px] flex-1 bg-[#e1e8ed] max-[450px]:hidden"></span>
-
-        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
-            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">03</span>
-            <span>Location</span>
-        </div>
-
-        <span class="h-px min-w-[10px] flex-1 bg-[#e1e8ed] max-[450px]:hidden"></span>
-
-        <div class="flex items-center gap-[10px] whitespace-nowrap text-[11px] font-bold text-[#64778b] max-[700px]:gap-[6px] max-[700px]:text-[9px] max-[450px]:basis-[calc(50%-10px)]">
-            <span class="grid size-[29px] shrink-0 place-items-center rounded-[9px] bg-[#eaf6ef] text-[10px] font-extrabold text-[#087851] max-[700px]:size-[23px] max-[700px]:rounded-[7px] max-[700px]:text-[9px]">04</span>
-            <span>Submit</span>
-        </div>
-
-    </nav>
-
-
-    <!-- =======================================
-         TWO-COLUMN LAYOUT
-    ======================================== -->
-
-    <div class="grid grid-cols-[minmax(0,1.65fr)_minmax(280px,.75fr)] items-start gap-[23px] max-[1250px]:grid-cols-[minmax(0,1.5fr)_minmax(255px,.8fr)] max-[1250px]:gap-[17px] max-[1050px]:grid-cols-1">
-
-        <!-- MAIN FORM -->
-
-        <div class="min-w-0">
-
-            <form asp-controller="Issue"
-                  asp-action="Create"
-                  method="post"
-                  id="civicIssueForm"
-                  class="overflow-hidden rounded-[15px] border border-[#e2e9f0] bg-white shadow-[0_6px_25px_rgba(18,38,58,.045)]">
-
-                @Html.AntiForgeryToken()
-
-                <!-- VALIDATION SUMMARY -->
-
-                <div asp-validation-summary="All"
-                     role="alert"
-                     class="mx-[30px] mt-5 mb-0 rounded-[10px] border border-[#f3c8ca] bg-[#fff3f3] px-4 py-[13px] text-xs text-[#b83a42] [&.validation-summary-valid]:hidden [&_ul]:m-0 [&_ul]:pl-[18px]">
-                </div>
-
-
-                <!-- ==================================
-                     SECTION 1 — ISSUE DETAILS
-                =================================== -->
-
-                <section class="@formSection"
-                         aria-labelledby="cr-details-title">
-
-                    <div class="@sectionHeading">
-
-                        <div class="@sectionIcon">01</div>
-
-                        <div>
-                            <span class="@sectionEyebrow">
-                                THE PROBLEM
-                            </span>
-
-                            <h2 id="cr-details-title"
-                                class="@sectionTitle">
-                                Issue Details
-                            </h2>
-
-                            <p class="@sectionDescription">
-
-                                Tell us what happened and
-                                provide enough context to
-                                understand the problem.
-
-                            </p>
-                        </div>
-
-                    </div>
-
-
-                    <!-- ISSUE TITLE -->
-
-                    <div class="@field">
-
-                        <div class="mb-2 flex items-center justify-between gap-3">
-
-                            <label asp-for="Title"
-                                   class="@label mb-0">
-                                Issue Title
-                                <span class="@required">*</span>
-                            </label>
-
-                            <span id="crTitleCount"
-                                  class="@count">
-                                0 / 200
-                            </span>
-
-                        </div>
-
-                        <input asp-for="Title"
-                               class="@input"
-                               placeholder="e.g. Broken streetlight near the main road"
-                               maxlength="200"
-                               minlength="5"
-                               autocomplete="off"
-                               aria-describedby="crTitleHelp" />
-
-                        <div id="crTitleHelp"
-                             class="@help">
-
-                            Use a short, specific title.
-                            Between 5 and 200 characters.
-
-                        </div>
-
-                        <span asp-validation-for="Title"
-                              class="@validation">
-                        </span>
-
-                    </div>
-
-
-                    <!-- DETAILED DESCRIPTION -->
-
-                    <div class="@field">
-
-                        <div class="mb-2 flex items-center justify-between gap-3">
-
-                            <label asp-for="Description"
-                                   class="@label mb-0">
-
-                                Detailed Description
-                                <span class="@required">*</span>
-
-                            </label>
-
-                            <span id="crDescriptionCount"
-                                  class="@count">
-                                0 / 5000
-                            </span>
-
-                        </div>
-
-                        <textarea asp-for="Description"
-                                  class="@textarea"
-                                  rows="7"
-                                  minlength="10"
-                                  maxlength="5000"
-                                  placeholder="Describe the issue, where it occurs, how long it has been happening, and how it affects people..."
-                                  aria-describedby="crDescriptionHelp"></textarea>
-
-                        <div id="crDescriptionHelp"
-                             class="@help">
-
-                            Provide at least 10 characters.
-                            Include useful observations
-                            without sharing unnecessary
-                            personal information.
-
-                        </div>
-
-                        <span asp-validation-for="Description"
-                              class="@validation">
-                        </span>
-
-                    </div>
-
-
-                    <!-- CATEGORY -->
-
-                    <div class="@field">
-
-                        <label asp-for="CategoryId"
-                               class="@label">
-
-                            Issue Category
-                            <span class="@required">*</span>
-
-                        </label>
-
-                        <select asp-for="CategoryId"
-                                asp-items="ViewBag.Categories"
-                                class="@input"
-                                aria-describedby="crCategoryHelp">
-
-                            <option value="">
-                                Select the category that fits best
-                            </option>
-
-                        </select>
-
-                        <div id="crCategoryHelp"
-                             class="@help">
-
-                            Categories are managed by
-                            CivicSense administrators.
-
-                        </div>
-
-                        <span asp-validation-for="CategoryId"
-                              class="@validation">
-                        </span>
-
-                    </div>
-
-                </section>
-
-
-                <!-- ==================================
-                     SECTION 2 — ISSUE TYPE
-                =================================== -->
-
-                <section class="@formSection"
-                         aria-labelledby="cr-type-title">
-
-                    <div class="@sectionHeading">
-
-                        <div class="@sectionIcon">02</div>
-
-                        <div>
-
-                            <span class="@sectionEyebrow">
-                                PRIVACY &amp; VISIBILITY
-                            </span>
-
-                            <h2 id="cr-type-title"
-                                class="@sectionTitle">
-                                Choose Issue Type
-                            </h2>
-
-                            <p class="@sectionDescription">
-
-                                This determines whether
-                                your report belongs to the
-                                public civic workflow or
-                                remains personal and private.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <fieldset class="m-0 min-w-0 border-0 p-0">
-
-                        <legend class="@label mb-[13px] w-auto float-none">
-
-                            Where does this issue belong?
-                            <span class="@required">*</span>
-
-                        </legend>
-
-
-                        <!-- PUBLIC / PRIVATE OPTIONS -->
-
-                        <div class="grid grid-cols-2 gap-[14px] max-[700px]:grid-cols-1">
-
-                            <!-- PUBLIC CIVIC OPTION -->
-
-                            <div class="relative min-w-0">
-
-                                <input asp-for="IssueType"
-                                       type="radio"
-                                       id="crTypePublic"
-                                       value="@IssueTypeLookup.PublicCivic"
-                                       class="peer absolute h-px w-px opacity-0" />
-
-                                <label for="crTypePublic"
-                                       class="@typeCard">
-
-                                    <span class="mb-[18px] flex items-start justify-between gap-[10px]">
-
-                                        <span class="@typeIcon bg-[#e2f5eb] text-[#087754]">
-
-                                            <svg viewBox="0 0 24 24"
-                                                 width="25"
-                                                 height="25"
-                                                 fill="none"
-                                                 stroke="currentColor"
-                                                 stroke-width="1.7"
-                                                 stroke-linecap="round"
-                                                 stroke-linejoin="round">
-
-                                                <path d="M3 10l9-7 9 7" />
-                                                <path d="M5 10v10h14V10" />
-                                                <path d="M9 20v-6h6v6" />
-
-                                            </svg>
-
-                                        </span>
-
-                                        <span class="radio-mark relative block size-[19px] rounded-full border-2 border-[#b8c5d0] bg-white">
-
-                                            <span class="radio-dot absolute inset-[3px] rounded-full bg-[#0c8962] opacity-0"></span>
-
-                                        </span>
-
-                                    </span>
-
-                                    <strong class="@typeTitle">
-                                        Public Civic Issue
-                                    </strong>
-
-                                    <small class="@typeDescription">
-
-                                        Problems affecting public
-                                        roads, streets, drainage,
-                                        infrastructure or shared
-                                        community spaces.
-
-                                    </small>
-
-                                    <span class="mt-[17px] inline-block self-start rounded-[5px] bg-[#e2f3e9] px-2 py-[5px] text-[8px] font-extrabold tracking-[.45px] text-[#087c55]">
-
-                                        ADMIN APPROVAL REQUIRED
-
-                                    </span>
-
-                                </label>
-
-                            </div>
-
-
-                            <!-- PRIVATE OPTION -->
-
-                            <div class="relative min-w-0">
-
-                                <input asp-for="IssueType"
-                                       type="radio"
-                                       id="crTypePrivate"
-                                       value="@IssueTypeLookup.PersonalPrivate"
-                                       class="peer absolute h-px w-px opacity-0" />
-
-                                <label for="crTypePrivate"
-                                       class="@typeCard">
-
-                                    <span class="mb-[18px] flex items-start justify-between gap-[10px]">
-
-                                        <span class="@typeIcon bg-[#edf0fb] text-[#60649b]">
-
-                                            <svg viewBox="0 0 24 24"
-                                                 width="25"
-                                                 height="25"
-                                                 fill="none"
-                                                 stroke="currentColor"
-                                                 stroke-width="1.7"
-                                                 stroke-linecap="round"
-                                                 stroke-linejoin="round">
-
-                                                <rect x="5"
-                                                      y="10"
-                                                      width="14"
-                                                      height="11"
-                                                      rx="2" />
-
-                                                <path d="M8 10V7a4 4 0 018 0v3" />
-
-                                            </svg>
-
-                                        </span>
-
-                                        <span class="radio-mark relative block size-[19px] rounded-full border-2 border-[#b8c5d0] bg-white">
-
-                                            <span class="radio-dot absolute inset-[3px] rounded-full bg-[#0c8962] opacity-0"></span>
-
-                                        </span>
-
-                                    </span>
-
-                                    <strong class="@typeTitle">
-                                        Personal / Private
-                                    </strong>
-
-                                    <small class="@typeDescription">
-
-                                        Personal property,
-                                        household or private
-                                        maintenance problems
-                                        that are not public
-                                        civic issues.
-
-                                    </small>
-
-                                    <span class="mt-[17px] inline-block self-start rounded-[5px] bg-[#eeeefa] px-2 py-[5px] text-[8px] font-extrabold tracking-[.45px] text-[#69649b]">
-
-                                        OWNER-RESTRICTED REPORT
-
-                                    </span>
-
-                                </label>
-
-                            </div>
-
-                        </div>
-
-                    </fieldset>
-
-                    <span asp-validation-for="IssueType"
-                          class="@validation">
-                    </span>
-
-
-                    <!-- PUBLIC EXPLANATION -->
-
-                    <div id="crPublicMessage"
-                         aria-live="polite"
-                         class="@typeMessage">
-
-                        <span class="@typeMessageIcon">
-                            ✓
-                        </span>
-
-                        <div>
-
-                            <strong class="mb-[5px] block text-[11px] text-[#186c4b]">
-                                Public report approval
-                            </strong>
-
-                            <p class="m-0 text-[10px] leading-[1.8] text-[#5f806c]">
-
-                                After submission, this
-                                issue starts as
-                                <b>Pending Approval</b>.
-                                An authorized Admin must
-                                approve it before normal
-                                issue review and assignment.
-                                It does not become publicly
-                                visible immediately.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- PRIVATE EXPLANATION -->
-
-                    <div id="crPrivateMessage"
-                         aria-live="polite"
-                         class="@typeMessage border-[#d9dced] bg-[#f5f6fc]">
-
-                        <span class="grid size-[29px] shrink-0 place-items-center rounded-full bg-[#e4e6f6] text-sm font-extrabold text-[#5b6095]">
-                            ♧
-                        </span>
-
-                        <div>
-
-                            <strong class="mb-[5px] block text-[11px] text-[#575a85]">
-                                Personal and private reporting
-                            </strong>
-
-                            <p class="m-0 text-[10px] leading-[1.8] text-[#737a94]">
-
-                                This issue remains restricted
-                                to your account under the
-                                current private issue workflow.
-                                It does not enter the public
-                                civic approval or Staff
-                                assignment queue.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                <!-- ==================================
-                     SECTION 3 — LOCATION
-                =================================== -->
-
-                <section class="@formSection"
-                         aria-labelledby="cr-location-title">
-
-                    <div class="@sectionHeading">
-
-                        <div class="@sectionIcon">03</div>
-
-                        <div>
-
-                            <span class="@sectionEyebrow">
-                                WHERE IT HAPPENED
-                            </span>
-
-                            <h2 id="cr-location-title"
-                                class="@sectionTitle">
-                                Location Details
-                            </h2>
-
-                            <p class="@sectionDescription">
-
-                                A precise location helps
-                                authorized reviewers
-                                understand where the issue
-                                occurred.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- ADDRESS -->
-
-                    <div class="@field">
-
-                        <div class="mb-2 flex items-center justify-between gap-3">
-
-                            <label asp-for="Address"
-                                   class="@label mb-0">
-
-                                Full Address / Location Description
-                                <span class="@required">*</span>
-
-                            </label>
-
-                            <span id="crAddressCount"
-                                  class="@count">
-                                0 / 500
-                            </span>
-
-                        </div>
-
-                        <input asp-for="Address"
-                               class="@input"
-                               placeholder="e.g. Sector 10, Uttara, near the main intersection, Dhaka"
-                               maxlength="500"
-                               autocomplete="street-address"
-                               aria-describedby="crAddressHelp" />
-
-                        <div id="crAddressHelp"
-                             class="@help">
-
-                            Include a road, area, landmark
-                            or other identifying location details.
-
-                        </div>
-
-                        <span asp-validation-for="Address"
-                              class="@validation">
-                        </span>
-
-                    </div>
-
-
-                    <!-- OPTIONAL GPS COORDINATES -->
-
-                    <details id="crCoordinatePanel"
-                             class="group mt-[3px] overflow-hidden rounded-xl border border-[#dfe8ed] bg-[#fafcfd]">
-
-                        <summary class="flex min-h-[76px] cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden group-open:border-b group-open:border-[#e4ebf0] group-open:bg-[#f7fbf8]">
-
-                            <span class="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#e6f4eb] text-2xl text-[#087f55]">
-                                ⌖
-                            </span>
-
-                            <span class="min-w-0 flex-1">
-
-                                <strong class="block text-xs text-[#304557]">
-                                    GPS Coordinates
-                                </strong>
-
-                                <small class="mt-[3px] block text-[10px] leading-[1.65] text-[#8795a5]">
-
-                                    Optional — add latitude
-                                    and longitude for more
-                                    precise location information.
-
-                                </small>
-
-                            </span>
-
-                            <span class="text-[17px] text-[#758a9f] transition-transform duration-200 group-open:rotate-180">
-                                ▾
-                            </span>
-
-                        </summary>
-
-
-                        <div class="px-[17px] py-5">
-
-                            <div class="grid grid-cols-2 gap-[15px] max-[700px]:grid-cols-1">
-
-                                <!-- LATITUDE -->
-
-                                <div class="@field">
-
-                                    <label asp-for="Latitude"
-                                           class="@label">
-                                        Latitude
-                                    </label>
-
-                                    <input asp-for="Latitude"
-                                           type="number"
-                                           step="any"
-                                           min="-90"
-                                           max="90"
-                                           class="@input"
-                                           placeholder="e.g. 23.810300" />
-
-                                    <span asp-validation-for="Latitude"
-                                          class="@validation">
-                                    </span>
-
-                                </div>
-
-
-                                <!-- LONGITUDE -->
-
-                                <div class="@field">
-
-                                    <label asp-for="Longitude"
-                                           class="@label">
-                                        Longitude
-                                    </label>
-
-                                    <input asp-for="Longitude"
-                                           type="number"
-                                           step="any"
-                                           min="-180"
-                                           max="180"
-                                           class="@input"
-                                           placeholder="e.g. 90.412500" />
-
-                                    <span asp-validation-for="Longitude"
-                                          class="@validation">
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- GPS BUTTON -->
-
-                            <div class="mt-1 flex flex-wrap items-center gap-x-[15px] gap-y-[10px]">
-
-                                <button type="button"
-                                        id="crUseLocation"
-                                        class="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#c7e2d2] bg-[#eaf8f0] px-3 py-[9px] text-[11px] font-extrabold text-[#08754f] hover:bg-[#dbf2e5] disabled:cursor-progress disabled:opacity-65">
-
-                                    <span aria-hidden="true">⌖</span>
-
-                                    Use My Current Coordinates
-
-                                </button>
-
-                                <span class="text-[10px] text-[#8a99a8]">
-
-                                    Both values are required
-                                    if either one is entered.
-
-                                </span>
-
-                            </div>
-
-
-                            <div id="crLocationStatus"
-                                 role="status"
-                                 aria-live="polite"
-                                 class="mt-[10px] text-[11px] font-semibold text-[#087d55] empty:hidden">
-                            </div>
-
-
-                            <div class="mt-[13px] border-t border-[#e4eaf0] pt-3 text-[10px] leading-[1.8] text-[#8795a3]">
-
-                                Location access is requested
-                                only when you click the
-                                location button. You can
-                                always enter coordinates manually.
-                                Your address remains required.
-
-                            </div>
-
-                        </div>
-
-                    </details>
-
-                </section>
-
-
-                <!-- ==================================
-                     SECTION 4 — SUBMIT
-                =================================== -->
-
-                <section class="bg-[#fbfdfa] px-[30px] pt-[27px] pb-[30px] max-[1250px]:p-[25px] max-[700px]:px-[18px] max-[700px]:py-[22px]"
-                         aria-labelledby="cr-submit-title">
-
-                    <div class="mb-[19px] flex items-center gap-[13px]">
-
-                        <span class="grid size-10 shrink-0 place-items-center rounded-[11px] bg-[#e0f4e8] text-[19px] font-extrabold text-[#087d55]">
-                            ✓
-                        </span>
-
-                        <div>
-
-                            <h2 id="cr-submit-title"
-                                class="mt-0 mb-[3px] text-base font-extrabold text-[#273d50]">
-
-                                Ready to Submit?
-
-                            </h2>
-
-                            <p class="m-0 text-[11px] text-[#8594a2]">
-
-                                Review your information
-                                before sending the report.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- SUBMISSION INFORMATION -->
-
-                    <div class="rounded-[10px] border border-[#e0eae1] bg-white px-[18px] py-4">
-
-                        <div class="flex items-start gap-[11px] py-[7px] text-[11px] leading-[1.7] text-[#526d5d]">
-
-                            <span class="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#e2f6e9] text-[10px] font-extrabold text-[#078251]">
-                                ✓
-                            </span>
-
-                            <span>
-
-                                Your report will be saved
-                                under your Resident account.
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="flex items-start gap-[11px] py-[7px] text-[11px] leading-[1.7] text-[#526d5d]">
-
-                            <span class="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#e2f6e9] text-[10px] font-extrabold text-[#078251]">
-                                ✓
-                            </span>
-
-                            <span>
-
-                                The issue will initially
-                                receive a workflow status
-                                of <strong>Reported</strong>.
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="flex items-start gap-[11px] py-[7px] text-[11px] leading-[1.7] text-[#526d5d]">
-
-                            <span class="mt-px grid size-[18px] shrink-0 place-items-center rounded-full bg-[#e2f6e9] text-[10px] font-extrabold text-[#078251]">
-                                ✓
-                            </span>
-
-                            <span>
-
-                                Public Civic submissions
-                                require Admin verification
-                                before operational review.
-
-                            </span>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- FORM ACTIONS -->
-
-                    <div class="mt-[23px] flex items-center justify-between gap-5 max-[700px]:flex-col max-[700px]:items-stretch">
-
-                        <div class="flex max-w-[280px] items-start gap-2 text-[10px] leading-[1.75] text-[#8593a0] max-[700px]:max-w-full">
-
-                            <span class="shrink-0 text-[17px] text-[#358864]">
-                                ♧
-                            </span>
-
-                            <span>
-
-                                Your issue will be
-                                processed according to
-                                its selected visibility
-                                and access rules.
-
-                            </span>
-
-                        </div>
-
-
-                        <div class="flex items-center gap-[10px] max-[700px]:justify-end max-[450px]:flex-col-reverse max-[450px]:items-stretch">
-
-                            <a asp-controller="Issue"
-                               asp-action="Index"
-                               class="inline-flex min-h-[43px] items-center justify-center gap-[9px] whitespace-nowrap rounded-[9px] border border-[#d7e0e8] bg-white px-[19px] py-[11px] text-[11px] font-extrabold text-[#51667a] transition-colors duration-200 hover:bg-[#f1f5f8] hover:text-[#33465b] max-[450px]:w-full">
-
-                                Cancel
-
-                            </a>
-
-                            <button type="submit"
-                                    id="crSubmitButton"
-                                    class="inline-flex min-h-[43px] cursor-pointer items-center justify-center gap-[9px] whitespace-nowrap rounded-[9px] border border-transparent bg-[#047857] px-[19px] py-[11px] text-[11px] font-extrabold text-white shadow-[0_7px_15px_rgba(4,120,87,.13)] transition-[background-color,transform] duration-200 hover:-translate-y-[2px] hover:bg-[#065f46] focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-[#4dd5a5] max-[450px]:w-full">
-
-                                <span aria-hidden="true">↗</span>
-
-                                Submit Issue
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-            </form>
-
-        </div>
-
-
-        <!-- =====================================
-             RIGHT SIDEBAR
-        ====================================== -->
-
-        <aside aria-label="Issue reporting information"
-               class="flex min-w-0 flex-col gap-[19px] max-[1050px]:grid max-[1050px]:grid-cols-2 max-[1050px]:items-start max-[700px]:grid-cols-1">
-
-
-            <!-- =====================================
-                 DARK SUBMISSION PREVIEW
-            ====================================== -->
-
-            <div class="@sideCard relative overflow-hidden border-[#104c3b] bg-[radial-gradient(circle_at_100%_0%,rgba(65,189,138,.22),transparent_42%),linear-gradient(135deg,#143c32,#0d3129)] text-white max-[1050px]:col-span-2 max-[700px]:col-auto">
-
-                <span class="mb-[10px] block text-[9px] font-extrabold tracking-[1.4px] text-[#9dc8b3]">
-
-                    YOUR SUBMISSION
-
+        <!-- 01: ISSUE DETAILS -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    01
                 </span>
-
-                <h2 class="mt-0 mb-[9px] max-w-[270px] text-[22px] leading-[1.25] font-extrabold tracking-[-.65px] text-white">
-
-                    Reporting with purpose.
-
-                </h2>
-
-                <p class="max-w-[270px] text-[11px] leading-[1.8] text-[#b9d9c9]">
-
-                    Every useful civic report begins
-                    with clear, accurate information.
-
-                </p>
-
-
-                <div class="my-5 h-px bg-white/15"></div>
-
-
-                <!-- TYPE -->
-
-                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
-
-                    <span class="text-[10px] text-[#aacdbb]">
-                        Report Type
-                    </span>
-
-                    <strong id="crPreviewType"
-                            class="text-right text-[11px] font-extrabold text-white">
-                        Public Civic
-                    </strong>
-
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Issue Details
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Explain what happened and why it needs attention.
+                    </p>
                 </div>
-
-
-                <!-- PRIORITY -->
-
-                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
-
-                    <span class="text-[10px] text-[#aacdbb]">
-                        Initial Priority
-                    </span>
-
-                    <strong class="text-right text-[11px] font-extrabold text-white">
-                        Medium
-                    </strong>
-
-                </div>
-
-
-                <!-- STATUS -->
-
-                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
-
-                    <span class="text-[10px] text-[#aacdbb]">
-                        Workflow Status
-                    </span>
-
-                    <strong class="text-right text-[11px] font-extrabold text-white">
-                        Reported
-                    </strong>
-
-                </div>
-
-
-                <!-- APPROVAL -->
-
-                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-[6px] border-b border-white/[.09] py-3">
-
-                    <span class="text-[10px] text-[#aacdbb]">
-                        Submission Approval
-                    </span>
-
-                    <strong id="crPreviewApproval"
-                            class="text-right text-[11px] font-extrabold text-white">
-                        Pending Approval
-                    </strong>
-
-                </div>
-
-
-                <div class="mt-[17px] text-[10px] leading-[1.8] text-[#a2c7b2]">
-
-                    These are initial values.
-                    Authorized reviewers and Staff
-                    manage later workflow changes.
-
-                </div>
-
             </div>
 
-
-            <!-- =====================================
-                 WORKFLOW CARD
-            ====================================== -->
-
-            <div class="@sideCard">
-
-                <span class="@sideOverline">
-                    THE CIVIC WORKFLOW
-                </span>
-
-                <h2 class="@sideTitle">
-                    What happens next?
-                </h2>
-
-                <p id="crProcessIntro"
-                   class="mb-[19px] text-[11px] leading-[1.8] text-[#8493a0]">
-
-                    Public civic submissions follow
-                    an approval-first workflow.
-
-                </p>
-
-
-                <div class="mt-2 mb-[15px]">
-
-                    <!-- STEP 01 -->
-
-                    <div class="@timelineItem">
-
-                        <span class="@timelineNumber">
-                            01
-                        </span>
-
-                        <div>
-
-                            <strong class="@timelineTitle">
-                                Submit your report
-                            </strong>
-
-                            <p class="@timelineDescription">
-
-                                Your issue is recorded
-                                under your account.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- STEP 02 -->
-
-                    <div class="@timelineItem">
-
-                        <span class="@timelineNumber">
-                            02
-                        </span>
-
-                        <div>
-
-                            <strong class="@timelineTitle">
-                                Admin verification
-                            </strong>
-
-                            <p class="@timelineDescription">
-
-                                An authorized Admin approves
-                                or rejects a public submission.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- STEP 03 -->
-
-                    <div class="@timelineItem">
-
-                        <span class="@timelineNumber">
-                            03
-                        </span>
-
-                        <div>
-
-                            <strong class="@timelineTitle">
-                                Review and assignment
-                            </strong>
-
-                            <p class="@timelineDescription">
-
-                                Approved public issues
-                                enter normal operational review.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- STEP 04 -->
-
-                    <div class="@timelineItem">
-
-                        <span class="@timelineNumber">
-                            04
-                        </span>
-
-                        <div>
-
-                            <strong class="@timelineTitle">
-                                Work and resolution
-                            </strong>
-
-                            <p class="@timelineDescription">
-
-                                Assigned Staff track progress
-                                and record completion.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
+            <div class="space-y-6">
+                <div>
+                    <label asp-for="Title" class="@labelClass">
+                        Issue Title *
+                    </label>
+                    <input asp-for="Title"
+                           class="@fieldClass"
+                           minlength="5"
+                           maxlength="200"
+                           placeholder="Example: Broken streetlight near main road" />
+                    <span asp-validation-for="Title" class="@errorClass"></span>
                 </div>
 
+                <div>
+                    <label asp-for="Description" class="@labelClass">
+                        Description *
+                    </label>
+                    <textarea asp-for="Description"
+                              rows="6"
+                              minlength="10"
+                              maxlength="5000"
+                              class="@fieldClass"
+                              placeholder="Describe the issue in detail..."></textarea>
+                    <span asp-validation-for="Description" class="@errorClass"></span>
+                </div>
 
-                <a asp-controller="IssueModeration"
-                   asp-action="Mine"
-                   class="mt-[19px] flex items-center justify-between gap-[10px] border-t border-[#edf1f3] pt-[15px] text-[11px] font-extrabold text-[#087951] hover:text-[#065f46]">
+                <div>
+                    <label asp-for="CategoryId" class="@labelClass">
+                        Category *
+                    </label>
+                    <select asp-for="CategoryId"
+                            asp-items="ViewBag.Categories"
+                            class="@fieldClass">
+                        <option value="">Select Category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="@errorClass"></span>
+                </div>
+            </div>
+        </section>
 
-                    Track My Submissions
+        <!-- 02: ISSUE TYPE -->
+        <section class="@sectionClass">
 
-                    <span aria-hidden="true">↗</span>
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    02
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Issue Type
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Choose whether the problem is public or private.
+                    </p>
+                </div>
+            </div>
 
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-5 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                    <input asp-for="IssueType"
+                           id="issueTypePublic"
+                           type="radio"
+                           value="@IssueTypeLookup.PublicCivic"
+                           class="accent-emerald-700" />
+
+                    <div class="mt-3 text-2xl">🏙️</div>
+                    <h3 class="mt-2 font-bold text-slate-800">
+                        Public Civic Issue
+                    </h3>
+                    <p class="mt-2 text-xs leading-6 text-slate-500">
+                        Roads, drainage, streetlights, waste,
+                        infrastructure and community problems.
+                    </p>
+                </label>
+
+                <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-5 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                    <input asp-for="IssueType"
+                           id="issueTypePrivate"
+                           type="radio"
+                           value="@IssueTypeLookup.PersonalPrivate"
+                           class="accent-emerald-700" />
+
+                    <div class="mt-3 text-2xl">🏠</div>
+                    <h3 class="mt-2 font-bold text-slate-800">
+                        Personal / Private
+                    </h3>
+                    <p class="mt-2 text-xs leading-6 text-slate-500">
+                        Problems involving private homes,
+                        apartments or personal property.
+                    </p>
+                </label>
+            </div>
+
+            <span asp-validation-for="IssueType" class="@errorClass"></span>
+
+            <p id="issueTypeMessage"
+               class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900"
+               aria-live="polite"></p>
+        </section>
+
+        <!-- 03: LOCATION -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    03
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Issue Location
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Search an address, use GPS or select the location manually.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+
+                <div>
+                    <label asp-for="Address" class="@labelClass">
+                        Address / Location Description *
+                    </label>
+                    <input asp-for="Address"
+                           class="@fieldClass"
+                           maxlength="500"
+                           placeholder="Example: Road 5, Uttara, Dhaka" />
+                    <span asp-validation-for="Address" class="@errorClass"></span>
+                </div>
+
+                <!-- NEW: ADDRESS SEARCH -->
+                <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
+                    <label for="locationSearch" class="@labelClass">
+                        Search Location on Map
+                    </label>
+
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <input type="search"
+                               id="locationSearch"
+                               class="@fieldClass"
+                               placeholder="Example: Uttara, Dhaka, Bangladesh"
+                               autocomplete="off" />
+
+                        <button type="button"
+                                id="searchLocationButton"
+                                class="shrink-0 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                            Search Location
+                        </button>
+                    </div>
+
+                    <p class="mt-2 text-xs text-slate-500">
+                        Search a place, then choose a result to move the map marker.
+                        Results are provided by Photon/OpenStreetMap.
+                    </p>
+
+                    <p id="searchStatus"
+                       class="mt-3 text-xs text-slate-600"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <div id="searchResults"
+                         class="mt-3 hidden space-y-2"
+                         aria-label="Location search results"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">
+                            Interactive Location Map
+                        </h3>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Click the map or drag the issue marker to adjust.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            id="useCurrentLocation"
+                            class="rounded-xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                        ◎ Use My Current Location
+                    </button>
+                </div>
+
+                <div id="civicIssueMap"
+                     class="relative isolate z-0 h-[390px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                     role="region"
+                     aria-label="Interactive issue location selector"></div>
+
+                <div class="flex flex-wrap gap-5 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-blue-600 ring-2 ring-blue-200"></span>
+                        Your GPS Location
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-emerald-600"></span>
+                        Selected Issue Location
+                    </span>
+                </div>
+
+                <p id="mapStatus"
+                   class="rounded-xl bg-slate-50 p-3 text-xs leading-6 text-slate-600"
+                   role="status"
+                   aria-live="polite">
+                    Search a location, select it on the map or use GPS.
+                </p>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label asp-for="Latitude" class="@labelClass">
+                            Latitude
+                        </label>
+                        <input asp-for="Latitude"
+                               id="Latitude"
+                               type="number"
+                               step="any"
+                               min="-90"
+                               max="90"
+                               value="@latitudeValue"
+                               class="@fieldClass"
+                               placeholder="Latitude" />
+                        <span asp-validation-for="Latitude" class="@errorClass"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Longitude" class="@labelClass">
+                            Longitude
+                        </label>
+                        <input asp-for="Longitude"
+                               id="Longitude"
+                               type="number"
+                               step="any"
+                               min="-180"
+                               max="180"
+                               value="@longitudeValue"
+                               class="@fieldClass"
+                               placeholder="Longitude" />
+                        <span asp-validation-for="Longitude" class="@errorClass"></span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button type="button"
+                            id="clearMapLocation"
+                            class="text-xs font-bold text-red-700 hover:underline">
+                        Clear Selected Issue Location
+                    </button>
+
+                    <button type="button"
+                            id="focusIssueLocation"
+                            class="text-xs font-bold text-emerald-700 hover:underline">
+                        Show Selected Issue on Map
+                    </button>
+                </div>
+
+                <p class="text-xs leading-6 text-slate-500">
+                    The written address is mandatory. Coordinates are optional.
+                    GPS requires location permission and HTTPS or localhost.
+                    Map selection will not automatically replace your written address.
+                </p>
+            </div>
+        </section>
+
+        <!-- 04: PICTURES -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    04
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Supporting Pictures
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Add photographs that help explain your report.
+                    </p>
+                </div>
+            </div>
+
+            <div id="uploadZone"
+                 class="rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 p-8 text-center">
+                <div class="text-4xl">📷</div>
+
+                <h3 class="mt-3 font-bold text-slate-800">
+                    Upload Issue Pictures
+                </h3>
+
+                <p class="mt-2 text-xs text-slate-500">
+                    JPEG, PNG and WebP · Maximum 5 pictures · 5 MB each
+                </p>
+
+                <input id="issueImages"
+                       name="evidence"
+                       type="file"
+                       accept="image/jpeg,image/png,image/webp"
+                       multiple
+                       class="sr-only" />
+
+                <button type="button"
+                        id="selectImagesButton"
+                        class="mt-5 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                    Choose Pictures
+                </button>
+            </div>
+
+            <p id="imageError"
+               class="mt-3 hidden rounded-xl bg-red-50 p-3 text-xs font-bold text-red-700"
+               role="alert"></p>
+
+            <div class="mt-5 flex justify-between text-sm">
+                <h3 class="font-bold text-slate-700">
+                    Selected Pictures
+                </h3>
+                <span id="imageCounter" class="text-slate-500">
+                    0 / 5
+                </span>
+            </div>
+
+            <div id="imagePreview"
+                 class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"></div>
+        </section>
+
+        <!-- 05: SUBMISSION -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    05
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Submit Your Report
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Review your information before submitting.
+                    </p>
+                </div>
+            </div>
+
+            <p id="submissionNotice"
+               class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900"></p>
+
+            <div class="flex flex-wrap justify-end gap-3">
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-600">
+                    Cancel
                 </a>
 
+                <button id="submitIssueButton"
+                        type="submit"
+                        class="rounded-xl bg-emerald-700 px-8 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                    Submit Issue
+                </button>
             </div>
-
-
-            <!-- =====================================
-                 REPORTING TIPS
-            ====================================== -->
-
-            <div class="@sideCard">
-
-                <span class="@sideOverline">
-                    REPORTING GUIDELINES
-                </span>
-
-                <h2 class="@sideTitle">
-                    Make your report useful.
-                </h2>
-
-
-                <div class="mt-[17px]">
-
-                    <div class="@tipItem">
-
-                        <span class="@tipCheck">✓</span>
-
-                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
-
-                            <strong class="text-[#304658]">
-                                Be specific.
-                            </strong>
-
-                            Explain the problem and
-                            its real-world impact.
-
-                        </p>
-
-                    </div>
-
-
-                    <div class="@tipItem">
-
-                        <span class="@tipCheck">✓</span>
-
-                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
-
-                            <strong class="text-[#304658]">
-                                Choose the right type.
-                            </strong>
-
-                            Public reports and private
-                            issues have different workflows.
-
-                        </p>
-
-                    </div>
-
-
-                    <div class="@tipItem">
-
-                        <span class="@tipCheck">✓</span>
-
-                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
-
-                            <strong class="text-[#304658]">
-                                Provide a location.
-                            </strong>
-
-                            Include recognizable landmarks
-                            whenever possible.
-
-                        </p>
-
-                    </div>
-
-
-                    <div class="@tipItem">
-
-                        <span class="@tipCheck">✓</span>
-
-                        <p class="m-0 text-[10px] leading-[1.8] text-[#82909f]">
-
-                            <strong class="text-[#304658]">
-                                Protect privacy.
-                            </strong>
-
-                            Avoid unnecessary personal
-                            or sensitive information.
-
-                        </p>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- FUTURE FEATURE NOTICE -->
-
-            <div class="rounded-[11px] border border-dashed border-[#cbd8d2] bg-[#f5faf7] px-[19px] py-[17px] max-[1050px]:col-span-2 max-[700px]:col-auto">
-
-                <strong class="mb-[5px] block text-[11px] text-[#286649]">
-                    Coming in future updates
-                </strong>
-
-                <p class="m-0 text-[10px] leading-[1.8] text-[#798e81]">
-
-                    Secure evidence uploads,
-                    interactive map selection
-                    and AI-assisted suggestions
-                    are planned improvements,
-                    not part of this submission
-                    form yet.
-
-                </p>
-
-            </div>
-
-        </aside>
-
-    </div>
-
+        </section>
+    </form>
 </div>
 
-
 @section Scripts {
-
     <partial name="_ValidationScriptsPartial" />
 
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
     <script>
-        (function () {
+        (() => {
             "use strict";
 
-            const form =
-                document.getElementById("civicIssueForm");
+            const $ = id => document.getElementById(id);
 
-            if (!form) {
-                return;
-            }
+            const form = $("civicIssueForm");
+            const latInput = $("Latitude");
+            const lngInput = $("Longitude");
+            const addressInput = $("Address");
+            const mapStatus = $("mapStatus");
+            const gpsButton = $("useCurrentLocation");
 
-            // =========================================
-            // LIVE CHARACTER COUNTERS
-            // =========================================
-
-            function setupCounter(inputId, counterId, max) {
-
-                const input =
-                    document.getElementById(inputId);
-
-                const counter =
-                    document.getElementById(counterId);
-
-                if (!input || !counter) {
-                    return;
-                }
-
-                function refresh() {
-
-                    const length = input.value.length;
-
-                    counter.textContent =
-                        length + " / " + max;
-
-                    const nearLimit =
-                        length >= max * 0.9;
-
-                    counter.classList.toggle(
-                        "text-[#bd7020]",
-                        nearLimit
-                    );
-
-                    counter.classList.toggle(
-                        "text-[#9aa6b4]",
-                        !nearLimit
-                    );
-                }
-
-                input.addEventListener(
-                    "input",
-                    refresh
-                );
-
-                refresh();
-            }
-
-            setupCounter(
-                "Title",
-                "crTitleCount",
-                200
-            );
-
-            setupCounter(
-                "Description",
-                "crDescriptionCount",
-                5000
-            );
-
-            setupCounter(
-                "Address",
-                "crAddressCount",
-                500
-            );
-
-
-            // =========================================
-            // PUBLIC / PRIVATE SELECTION
-            // =========================================
-
-            const publicRadio =
-                document.getElementById("crTypePublic");
-
-            const privateRadio =
-                document.getElementById("crTypePrivate");
-
-            const publicMessage =
-                document.getElementById("crPublicMessage");
-
-            const privateMessage =
-                document.getElementById("crPrivateMessage");
-
-            const previewType =
-                document.getElementById("crPreviewType");
-
-            const previewApproval =
-                document.getElementById("crPreviewApproval");
-
-            const processIntro =
-                document.getElementById("crProcessIntro");
-
+            // =====================================
+            // ISSUE TYPE
+            // =====================================
 
             function updateIssueType() {
+                if ($("issueTypePrivate").checked) {
+                    $("issueTypeMessage").textContent =
+                        "Private reports remain restricted to authorized users.";
 
-                const isPrivate =
-                    privateRadio && privateRadio.checked;
+                    $("submissionNotice").textContent =
+                        "Personal/Private reports do not enter the public civic approval workflow.";
+                } else {
+                    $("issueTypeMessage").textContent =
+                        "Public civic reports require Admin verification.";
 
-                if (publicMessage) {
-                    publicMessage.classList.toggle(
-                        "hidden",
-                        isPrivate
-                    );
-
-                    publicMessage.classList.toggle(
-                        "flex",
-                        !isPrivate
-                    );
+                    $("submissionNotice").textContent =
+                        "Your public report will initially have Pending Approval status.";
                 }
-
-                if (privateMessage) {
-                    privateMessage.classList.toggle(
-                        "hidden",
-                        !isPrivate
-                    );
-
-                    privateMessage.classList.toggle(
-                        "flex",
-                        isPrivate
-                    );
-                }
-
-                if (previewType) {
-                    previewType.textContent = isPrivate
-                        ? "Personal / Private"
-                        : "Public Civic";
-                }
-
-                if (previewApproval) {
-                    previewApproval.textContent = isPrivate
-                        ? "Not applicable"
-                        : "Pending Approval";
-                }
-
-                if (processIntro) {
-                    processIntro.textContent = isPrivate
-                        ? "Private reports remain owner-restricted and do not enter the public civic workflow shown below."
-                        : "Public civic submissions follow an approval-first workflow.";
-                }
-
             }
 
-            if (publicRadio) {
-                publicRadio.addEventListener(
-                    "change",
-                    updateIssueType
-                );
-            }
-
-            if (privateRadio) {
-                privateRadio.addEventListener(
-                    "change",
-                    updateIssueType
-                );
-            }
-
+            $("issueTypePublic").addEventListener("change", updateIssueType);
+            $("issueTypePrivate").addEventListener("change", updateIssueType);
             updateIssueType();
 
+            // =====================================
+            // MAP INITIALIZATION
+            // =====================================
 
-            // =========================================
-            // OPTIONAL GPS COORDINATES
-            // =========================================
+            let map = null;
+            let issueMarker = null;
+            let gpsMarker = null;
+            let gpsAccuracyCircle = null;
 
-            const coordinatePanel =
-                document.getElementById("crCoordinatePanel");
+            const defaultPosition = [23.8103, 90.4125];
 
-            const latitude =
-                document.getElementById("Latitude");
-
-            const longitude =
-                document.getElementById("Longitude");
-
-            const useLocationButton =
-                document.getElementById("crUseLocation");
-
-            const locationStatus =
-                document.getElementById("crLocationStatus");
-
-
-            // Reopen coordinates when the server returns
-            // the form with previously entered GPS values.
-
-            if (
-                coordinatePanel &&
-                (
-                    (latitude && latitude.value.trim() !== "") ||
-                    (longitude && longitude.value.trim() !== "")
-                )
-            ) {
-                coordinatePanel.open = true;
+            function validCoordinates(lat, lng) {
+                return Number.isFinite(lat) &&
+                    Number.isFinite(lng) &&
+                    lat >= -90 && lat <= 90 &&
+                    lng >= -180 && lng <= 180;
             }
 
+            function selectedCoordinates() {
+                const a = latInput.value.trim();
+                const b = lngInput.value.trim();
 
-            function setLocationStatus(message, isError) {
+                if (!a || !b) return null;
 
-                if (!locationStatus) {
+                const lat = Number(a);
+                const lng = Number(b);
+
+                return validCoordinates(lat, lng)
+                    ? { lat, lng }
+                    : null;
+            }
+
+            const savedLocation = selectedCoordinates();
+
+            if (typeof L !== "undefined") {
+                map = L.map("civicIssueMap", {
+                    zoomControl: true,
+                    scrollWheelZoom: false
+                }).setView(
+                    savedLocation
+                        ? [savedLocation.lat, savedLocation.lng]
+                        : defaultPosition,
+                    savedLocation ? 16 : 12
+                );
+
+                L.tileLayer(
+                    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    {
+                        maxZoom: 19,
+                        attribution:
+                            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    }
+                ).addTo(map);
+
+                map.on("click", event => {
+                    setIssueLocation(
+                        event.latlng.lat,
+                        event.latlng.lng
+                    );
+                });
+
+                if (savedLocation) {
+                    setIssueLocation(
+                        savedLocation.lat,
+                        savedLocation.lng,
+                        false
+                    );
+                }
+
+                window.addEventListener("resize", () => {
+                    map.invalidateSize();
+                });
+
+                setTimeout(() => map.invalidateSize(), 150);
+            } else {
+                mapStatus.textContent =
+                    "Map unavailable. Please enter the address manually.";
+            }
+
+            // =====================================
+            // ISSUE LOCATION MARKER
+            // =====================================
+
+            function setIssueLocation(lat, lng, moveMap = true) {
+                if (!validCoordinates(lat, lng)) {
+                    mapStatus.textContent = "Invalid location coordinates.";
                     return;
                 }
 
-                locationStatus.textContent = message;
+                latInput.value = lat.toFixed(6);
+                lngInput.value = lng.toFixed(6);
 
-                locationStatus.classList.toggle(
-                    "text-[#c34343]",
-                    isError
-                );
+                if (map) {
+                    if (!issueMarker) {
+                        // Green issue marker
+                        const greenMarker = L.divIcon({
+                            className: "",
+                            html: `
+                                        <div style="
+                                            width:24px;
+                                            height:24px;
+                                            background:#059669;
+                                            border:3px solid white;
+                                            border-radius:50% 50% 50% 0;
+                                            transform:rotate(-45deg);
+                                            box-shadow:0 2px 8px #0005;">
+                                        </div>`,
+                            iconSize: [30, 30],
+                            iconAnchor: [12, 27]
+                        });
 
-                locationStatus.classList.toggle(
-                    "text-[#087d55]",
-                    !isError
-                );
+                        issueMarker = L.marker(
+                            [lat, lng],
+                            {
+                                draggable: true,
+                                icon: greenMarker,
+                                title: "Selected Issue Location"
+                            }
+                        ).addTo(map);
+
+                        issueMarker.bindPopup(
+                            "Selected Issue Location — drag to adjust"
+                        );
+
+                        issueMarker.on("dragend", () => {
+                            const point = issueMarker.getLatLng();
+
+                            setIssueLocation(
+                                point.lat,
+                                point.lng,
+                                false
+                            );
+                        });
+                    } else {
+                        issueMarker.setLatLng([lat, lng]);
+                    }
+
+                    if (moveMap) {
+                        map.setView([lat, lng], 16);
+                    }
+                }
+
+                mapStatus.textContent =
+                    "Selected issue location: " +
+                    lat.toFixed(6) + ", " +
+                    lng.toFixed(6);
             }
 
+            function clearIssueLocation() {
+                latInput.value = "";
+                lngInput.value = "";
 
-            if (useLocationButton) {
+                if (map && issueMarker) {
+                    map.removeLayer(issueMarker);
+                    issueMarker = null;
+                }
 
-                useLocationButton.addEventListener(
-                    "click",
-                    function () {
+                mapStatus.textContent =
+                    "Issue coordinates cleared. You can still submit with an address.";
+            }
 
-                        if (!navigator.geolocation) {
+            $("clearMapLocation")
+                .addEventListener("click", clearIssueLocation);
 
-                            setLocationStatus(
-                                "Your browser does not support location access. Please enter the coordinates manually.",
-                                true
-                            );
+            $("focusIssueLocation")
+                .addEventListener("click", () => {
+                    if (map && issueMarker) {
+                        map.setView(issueMarker.getLatLng(), 16);
+                    } else {
+                        mapStatus.textContent =
+                            "Select an issue location first.";
+                    }
+                });
 
+            function updateManualCoordinates() {
+                const latText = latInput.value.trim();
+                const lngText = lngInput.value.trim();
+
+                if (!latText && !lngText) {
+                    clearIssueLocation();
+                    return;
+                }
+
+                if (!latText || !lngText) {
+                    mapStatus.textContent =
+                        "Enter both coordinates or leave both blank.";
+                    return;
+                }
+
+                const lat = Number(latText);
+                const lng = Number(lngText);
+
+                if (validCoordinates(lat, lng)) {
+                    setIssueLocation(lat, lng);
+                } else {
+                    mapStatus.textContent =
+                        "Latitude or longitude is outside the valid range.";
+                }
+            }
+
+            latInput.addEventListener("change", updateManualCoordinates);
+            lngInput.addEventListener("change", updateManualCoordinates);
+
+            // =====================================
+            // DEVICE GPS
+            // =====================================
+
+            gpsButton.addEventListener("click", () => {
+                if (!navigator.geolocation) {
+                    mapStatus.textContent =
+                        "This browser does not support geolocation.";
+                    return;
+                }
+
+                gpsButton.disabled = true;
+                gpsButton.textContent = "Detecting Location...";
+                mapStatus.textContent =
+                    "Requesting your current device location...";
+
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+
+                        gpsButton.disabled = false;
+                        gpsButton.textContent =
+                            "◎ Use My Current Location";
+
+                        if (!validCoordinates(lat, lng)) {
+                            mapStatus.textContent =
+                                "Invalid GPS coordinates received.";
                             return;
                         }
 
-
-                        useLocationButton.disabled = true;
-
-                        setLocationStatus(
-                            "Requesting your location permission...",
-                            false
-                        );
-
-
-                        navigator.geolocation.getCurrentPosition(
-
-                            function (position) {
-
-                                if (latitude) {
-                                    latitude.value =
-                                        position.coords.latitude.toFixed(6);
-                                }
-
-                                if (longitude) {
-                                    longitude.value =
-                                        position.coords.longitude.toFixed(6);
-                                }
-
-                                if (coordinatePanel) {
-                                    coordinatePanel.open = true;
-                                }
-
-                                setLocationStatus(
-                                    "Coordinates added successfully. Please confirm your address above.",
-                                    false
-                                );
-
-                                useLocationButton.disabled = false;
-                            },
-
-                            function () {
-
-                                setLocationStatus(
-                                    "Location could not be obtained. Please allow location access or enter the coordinates manually.",
-                                    true
-                                );
-
-                                useLocationButton.disabled = false;
-                            },
-
-                            {
-                                enableHighAccuracy: false,
-                                timeout: 15000,
-                                maximumAge: 60000
+                        if (map) {
+                            if (gpsMarker) map.removeLayer(gpsMarker);
+                            if (gpsAccuracyCircle) {
+                                map.removeLayer(gpsAccuracyCircle);
                             }
-                        );
 
+                            gpsMarker = L.circleMarker(
+                                [lat, lng],
+                                {
+                                    radius: 9,
+                                    color: "#ffffff",
+                                    weight: 3,
+                                    fillColor: "#2563eb",
+                                    fillOpacity: 1
+                                }
+                            ).addTo(map);
+
+                            gpsMarker.bindPopup("Your GPS Location");
+
+                            if (Number.isFinite(accuracy) &&
+                                accuracy > 0) {
+                                gpsAccuracyCircle = L.circle(
+                                    [lat, lng],
+                                    {
+                                        radius: accuracy,
+                                        color: "#2563eb",
+                                        weight: 1,
+                                        fillColor: "#60a5fa",
+                                        fillOpacity: 0.10,
+                                        interactive: false
+                                    }
+                                ).addTo(map);
+                            }
+                        }
+
+                        setIssueLocation(lat, lng);
+
+                        mapStatus.textContent =
+                            "Current location detected" +
+                            (Number.isFinite(accuracy)
+                                ? " (estimated accuracy: " +
+                                Math.round(accuracy) + " metres)"
+                                : "") +
+                            ". Drag the green marker if the issue is elsewhere.";
+                    },
+                    error => {
+                        const messages = {
+                            1: "Location permission denied.",
+                            2: "Device location unavailable.",
+                            3: "Location request timed out."
+                        };
+
+                        mapStatus.textContent =
+                            (messages[error.code] ||
+                                "Could not detect your location.") +
+                            " You may select the location manually.";
+
+                        gpsButton.disabled = false;
+                        gpsButton.textContent =
+                            "◎ Use My Current Location";
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
                     }
                 );
+            });
+
+            // =====================================
+            // NEW: ADDRESS SEARCH WITH PHOTON
+            // =====================================
+
+            const searchInput = $("locationSearch");
+            const searchButton = $("searchLocationButton");
+            const searchStatus = $("searchStatus");
+            const searchResults = $("searchResults");
+
+            let searchController = null;
+            let lastSearchAt = 0;
+            const searchCache = new Map();
+
+            function formatPlace(properties) {
+                const parts = [
+                    properties.name,
+                    properties.street,
+                    properties.housenumber,
+                    properties.city ||
+                    properties.district ||
+                    properties.county,
+                    properties.state,
+                    properties.country
+                ].filter(Boolean);
+
+                return [...new Set(parts)].join(", ");
             }
 
+            function renderPlaces(features) {
+                searchResults.replaceChildren();
+
+                if (!features.length) {
+                    searchStatus.textContent =
+                        "No matching locations found. Try a more specific address.";
+                    searchResults.classList.add("hidden");
+                    return;
+                }
+
+                searchStatus.textContent =
+                    features.length + " location result(s) found. Select one.";
+
+                features.forEach(feature => {
+                    if (!feature.geometry ||
+                        !Array.isArray(feature.geometry.coordinates)) {
+                        return;
+                    }
+
+                    const [lng, lat] = feature.geometry.coordinates;
+
+                    if (!validCoordinates(lat, lng)) return;
+
+                    const placeName = formatPlace(
+                        feature.properties || {}
+                    ) || "Unnamed location";
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+
+                    button.className =
+                        "block w-full rounded-xl border border-slate-200 bg-white p-3 text-left text-sm text-slate-700 hover:border-emerald-500 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-200";
+
+                    const heading = document.createElement("span");
+                    heading.className =
+                        "block font-bold text-slate-800";
+                    heading.textContent = placeName;
+
+                    const sub = document.createElement("span");
+                    sub.className =
+                        "mt-1 block text-xs text-slate-500";
+                    sub.textContent =
+                        lat.toFixed(6) + ", " + lng.toFixed(6);
+
+                    button.append(heading, sub);
+
+                    button.addEventListener("click", () => {
+                        setIssueLocation(lat, lng, true);
+
+                        // Fill the required address only if it is empty.
+                        // Never overwrite a resident's own description.
+                        if (!addressInput.value.trim()) {
+                            addressInput.value = placeName.slice(0, 500);
+                        }
+
+                        searchResults.classList.add("hidden");
+                        searchStatus.textContent =
+                            "Selected: " + placeName;
+
+                        mapStatus.textContent =
+                            "Issue marker moved to " + placeName +
+                            ". Check the position and adjust if necessary.";
+                    });
+
+                    searchResults.appendChild(button);
+                });
+
+                searchResults.classList.remove("hidden");
+            }
+
+            async function searchLocation() {
+                const query = searchInput.value.trim();
+
+                if (query.length < 3) {
+                    searchStatus.textContent =
+                        "Enter at least 3 characters to search.";
+                    return;
+                }
+
+                if (!map) {
+                    searchStatus.textContent =
+                        "The map is unavailable. Enter your address manually.";
+                    return;
+                }
+
+                // Search only when the user explicitly presses the button.
+                // No automatic requests while typing.
+                if (searchCache.has(query.toLowerCase())) {
+                    renderPlaces(searchCache.get(query.toLowerCase()));
+                    return;
+                }
+
+                const now = Date.now();
+
+                if (now - lastSearchAt < 1200) {
+                    searchStatus.textContent =
+                        "Please wait a moment before searching again.";
+                    return;
+                }
+
+                lastSearchAt = now;
+
+                if (searchController) {
+                    searchController.abort();
+                }
+
+                searchController = new AbortController();
+
+                searchButton.disabled = true;
+                searchButton.textContent = "Searching...";
+                searchStatus.textContent = "Searching for locations...";
+                searchResults.classList.add("hidden");
+
+                try {
+                    const url = new URL(
+                        "https://photon.komoot.io/api/"
+                    );
+
+                    url.searchParams.set("q", query);
+                    url.searchParams.set("limit", "5");
+                    url.searchParams.set("lang", "en");
+
+                    const response = await fetch(url, {
+                        method: "GET",
+                        signal: searchController.signal,
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(
+                            "Location search service returned " +
+                            response.status
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    const features = Array.isArray(data.features)
+                        ? data.features
+                        : [];
+
+                    searchCache.set(query.toLowerCase(), features);
+                    renderPlaces(features);
+                } catch (error) {
+                    if (error.name !== "AbortError") {
+                        searchStatus.textContent =
+                            "Location search is temporarily unavailable. " +
+                            "You can still select a point on the map or enter an address.";
+                    }
+                } finally {
+                    searchButton.disabled = false;
+                    searchButton.textContent = "Search Location";
+                }
+            }
+
+            searchButton.addEventListener(
+                "click", searchLocation);
+
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    searchLocation();
+                }
+            });
+
+            // =====================================
+            // IMAGE UPLOAD
+            // =====================================
+
+            const imageInput = $("issueImages");
+            const preview = $("imagePreview");
+            const imageCounter = $("imageCounter");
+            const imageError = $("imageError");
+            const uploadZone = $("uploadZone");
+
+            const maxImages = 5;
+            const maxBytes = 5 * 1024 * 1024;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            let images = [];
+
+            function showImageError(message) {
+                imageError.textContent = message;
+                imageError.classList.remove("hidden");
+            }
+
+            function clearImageError() {
+                imageError.textContent = "";
+                imageError.classList.add("hidden");
+            }
+
+            function syncImageInput() {
+                const transfer = new DataTransfer();
+
+                images.forEach(item => {
+                    transfer.items.add(item.file);
+                });
+
+                imageInput.files = transfer.files;
+            }
+
+            function renderImages() {
+                preview.replaceChildren();
+
+                images.forEach((item, index) => {
+                    const card = document.createElement("div");
+
+                    card.className =
+                        "relative overflow-hidden rounded-xl border border-slate-200 bg-white";
+
+                    const img = document.createElement("img");
+                    img.src = item.url;
+                    img.alt = "Issue evidence " + (index + 1);
+                    img.className = "h-32 w-full object-cover";
+
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.textContent = "×";
+                    remove.className =
+                        "absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-red-700 font-bold text-white";
+
+                    remove.setAttribute(
+                        "aria-label",
+                        "Remove image " + (index + 1)
+                    );
+
+                    remove.addEventListener("click", () => {
+                        URL.revokeObjectURL(item.url);
+                        images.splice(index, 1);
+                        syncImageInput();
+                        renderImages();
+                        clearImageError();
+                    });
+
+                    const name = document.createElement("p");
+                    name.textContent = item.file.name;
+                    name.title = item.file.name;
+                    name.className =
+                        "truncate p-2 text-xs text-slate-600";
+
+                    card.append(img, remove, name);
+                    preview.appendChild(card);
+                });
+
+                imageCounter.textContent =
+                    images.length + " / " + maxImages;
+            }
+
+            function addImages(fileList) {
+                clearImageError();
+
+                const incoming = Array.from(fileList);
+                const errors = [];
+
+                incoming.forEach(file => {
+                    if (images.length >= maxImages) {
+                        errors.push("Maximum 5 pictures allowed.");
+                        return;
+                    }
+
+                    if (!allowedTypes.includes(file.type)) {
+                        errors.push(
+                            file.name + " has an unsupported format."
+                        );
+                        return;
+                    }
+
+                    if (file.size <= 0 || file.size > maxBytes) {
+                        errors.push(
+                            file.name + " exceeds 5 MB or is empty."
+                        );
+                        return;
+                    }
+
+                    const duplicate = images.some(item =>
+                        item.file.name === file.name &&
+                        item.file.size === file.size &&
+                        item.file.lastModified === file.lastModified
+                    );
+
+                    if (duplicate) {
+                        errors.push(file.name + " already selected.");
+                        return;
+                    }
+
+                    images.push({
+                        file: file,
+                        url: URL.createObjectURL(file)
+                    });
+                });
+
+                syncImageInput();
+                renderImages();
+
+                if (errors.length) {
+                    showImageError([...new Set(errors)].join(" "));
+                }
+            }
+
+            $("selectImagesButton")
+                .addEventListener("click", () => {
+                    imageInput.value = "";
+                    imageInput.click();
+                });
+
+            imageInput.addEventListener("change", () => {
+                const selected = Array.from(imageInput.files);
+                addImages(selected);
+            });
+
+            uploadZone.addEventListener("dragover", event => {
+                event.preventDefault();
+                uploadZone.classList.add("border-emerald-600");
+            });
+
+            uploadZone.addEventListener("dragleave", () => {
+                uploadZone.classList.remove("border-emerald-600");
+            });
+
+            uploadZone.addEventListener("drop", event => {
+                event.preventDefault();
+                uploadZone.classList.remove("border-emerald-600");
+
+                if (event.dataTransfer?.files.length) {
+                    addImages(event.dataTransfer.files);
+                }
+            });
+
+            // =====================================
+            // SUBMISSION
+            // =====================================
+
+            const submitButton = $("submitIssueButton");
+
+            form.addEventListener("submit", event => {
+                const lat = latInput.value.trim();
+                const lng = lngInput.value.trim();
+
+                if ((lat === "") !== (lng === "")) {
+                    event.preventDefault();
+                    mapStatus.textContent =
+                        "Enter both coordinates or clear both.";
+                    latInput.focus();
+                    return;
+                }
+
+                if (lat !== "" && lng !== "" &&
+                    !validCoordinates(Number(lat), Number(lng))) {
+                    event.preventDefault();
+                    mapStatus.textContent =
+                        "Invalid map coordinates.";
+                    latInput.focus();
+                    return;
+                }
+
+                if (!form.checkValidity()) return;
+
+                if (window.jQuery &&
+                    window.jQuery.validator &&
+                    !window.jQuery(form).valid()) {
+                    return;
+                }
+
+                syncImageInput();
+
+                submitButton.disabled = true;
+                submitButton.textContent = "Submitting Issue...";
+            });
+
+            window.addEventListener("pagehide", () => {
+                images.forEach(item => {
+                    URL.revokeObjectURL(item.url);
+                });
+            });
+
+            renderImages();
         })();
     </script>
 }

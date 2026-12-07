@@ -1,83 +1,1170 @@
 ﻿@model CivicSense.Facade.DTOs.IssueUpdateDto
+@using CivicSense.Web.UI.Models
+@using System.Globalization
 
 @{
-    ViewData["Title"] = "Edit Issue";
+    ViewData["Title"] = "Edit / Resubmit Issue";
+
     int issueId = (int)ViewBag.IssueId;
 
-    string input = "block min-h-10 w-full rounded-md border border-[#ced4da] bg-white px-3 py-2 text-sm text-[#212529] outline-none focus:border-[#86b7fe] focus:ring-2 focus:ring-blue-100";
-    string label = "mb-2 block text-sm font-medium";
-    string error = "mt-1 block text-xs text-[#dc3545] empty:hidden";
-    string button = "inline-flex min-h-10 items-center justify-center rounded-md border px-4 py-2 text-sm font-semibold no-underline!";
+    var existingEvidence =
+        ViewBag.ExistingEvidence as List<IssueEvidenceViewModel>
+        ?? new List<IssueEvidenceViewModel>();
+
+    string inputClass =
+        "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
+
+    string labelClass =
+        "mb-2 block text-sm font-semibold text-slate-700";
+
+    string sectionClass =
+        "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8";
+
+    string errorClass = "mt-1 block text-xs text-red-600";
+
+    string latValue = Model.Latitude?.ToString(
+        CultureInfo.InvariantCulture) ?? "";
+
+    string lngValue = Model.Longitude?.ToString(
+        CultureInfo.InvariantCulture) ?? "";
 }
 
-<div class="max-w-3xl text-[#212529]">
+<div class="mx-auto max-w-5xl space-y-6 pb-12">
 
-    <h1 class="mb-5 text-2xl font-semibold">Edit Issue</h1>
+    <header>
+        <a asp-controller="Issue"
+           asp-action="Details"
+           asp-route-id="@issueId"
+           class="text-sm font-bold text-emerald-700">
+            ← Back to Issue Details
+        </a>
 
-    <form asp-action="Edit" asp-route-id="@issueId" method="post">
+        <p class="mt-5 text-xs font-extrabold uppercase tracking-widest text-emerald-700">
+            CIVICSENSE AI / RESIDENT REPORTING
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            Edit / Resubmit Issue
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Update your issue information, location and supporting evidence.
+        </p>
+    </header>
+
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-5">
+        <h2 class="text-sm font-bold text-amber-900">
+            Public Issue Reapproval
+        </h2>
+
+        <p class="mt-2 text-sm leading-7 text-amber-800">
+            Changes to a Public Civic report require Admin reapproval.
+            Previously approved reports return to Pending Approval
+            when updated.
+        </p>
+    </div>
+
+    <form asp-controller="Issue"
+          asp-action="Edit"
+          asp-route-id="@issueId"
+          method="post"
+          enctype="multipart/form-data"
+          id="editIssueForm"
+          class="space-y-6">
+
         @Html.AntiForgeryToken()
 
-        <!-- Preserve optimistic concurrency protection. -->
         <input type="hidden" asp-for="RowVersion" />
 
         <div asp-validation-summary="All"
-             class="mb-4 text-sm text-[#dc3545] [&.validation-summary-valid]:hidden"></div>
-
-        <div class="mb-4">
-            <label asp-for="Title" class="@label"></label>
-            <input asp-for="Title" class="@input" />
-            <span asp-validation-for="Title" class="@error"></span>
+             role="alert"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 [&.validation-summary-valid]:hidden">
         </div>
 
-        <div class="mb-4">
-            <label asp-for="Description" class="@label"></label>
-            <textarea asp-for="Description" rows="5" class="@input"></textarea>
-            <span asp-validation-for="Description" class="@error"></span>
-        </div>
+        <!-- SECTION 01 -->
+        <section class="@sectionClass">
 
-        <div class="mb-4">
-            <label asp-for="CategoryId" class="@label">Category</label>
-            <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="@input">
-                <option value="">Select a category</option>
-            </select>
-            <span asp-validation-for="CategoryId" class="@error"></span>
-        </div>
+            <h2 class="mb-6 text-xl font-bold text-slate-900">
+                01 — Issue Information
+            </h2>
 
-        <div class="mb-4">
-            <label asp-for="Address" class="@label"></label>
-            <input asp-for="Address" class="@input" />
-            <span asp-validation-for="Address" class="@error"></span>
-        </div>
+            <div class="space-y-5">
 
-        <div class="grid gap-4 md:grid-cols-2">
-            <div class="mb-4">
-                <label asp-for="Latitude" class="@label"></label>
-                <input asp-for="Latitude" class="@input" type="number" step="any" />
-                <span asp-validation-for="Latitude" class="@error"></span>
+                <div>
+                    <label asp-for="Title" class="@labelClass">
+                        Issue Title *
+                    </label>
+                    <input asp-for="Title"
+                           class="@inputClass"
+                           minlength="5"
+                           maxlength="200" />
+                    <span asp-validation-for="Title"
+                          class="@errorClass"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Description" class="@labelClass">
+                        Description *
+                    </label>
+                    <textarea asp-for="Description"
+                              class="@inputClass"
+                              rows="6"
+                              minlength="10"
+                              maxlength="5000"></textarea>
+                    <span asp-validation-for="Description"
+                          class="@errorClass"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CategoryId" class="@labelClass">
+                        Category *
+                    </label>
+                    <select asp-for="CategoryId"
+                            asp-items="ViewBag.Categories"
+                            class="@inputClass">
+                        <option value="">Select Category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId"
+                          class="@errorClass"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 02 -->
+        <section class="@sectionClass">
+
+            <h2 class="mb-2 text-xl font-bold text-slate-900">
+                02 — Issue Location
+            </h2>
+
+            <p class="mb-6 text-sm text-slate-500">
+                Keep the existing location or choose a different one.
+            </p>
+
+            <div class="space-y-5">
+
+                <div>
+                    <label asp-for="Address" class="@labelClass">
+                        Address / Location Description *
+                    </label>
+                    <input asp-for="Address"
+                           class="@inputClass"
+                           maxlength="500" />
+                    <span asp-validation-for="Address"
+                          class="@errorClass"></span>
+                </div>
+
+                <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
+
+                    <label for="editLocationSearch"
+                           class="@labelClass">
+                        Search Location
+                    </label>
+
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <input id="editLocationSearch"
+                               type="search"
+                               class="@inputClass"
+                               autocomplete="off"
+                               placeholder="Example: Uttara, Dhaka" />
+
+                        <button type="button"
+                                id="editSearchButton"
+                                class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                            Search
+                        </button>
+                    </div>
+
+                    <p id="editSearchStatus"
+                       class="mt-3 text-xs text-slate-600"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <div id="editSearchResults"
+                         class="mt-3 hidden space-y-2"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-sm font-bold text-slate-800">
+                        Interactive Location Map
+                    </p>
+
+                    <button type="button"
+                            id="editUseGps"
+                            class="rounded-xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                        ◎ Use My Current Location
+                    </button>
+                </div>
+
+                <div id="editIssueMap"
+                     class="relative isolate z-0 h-[390px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                     role="region"
+                     aria-label="Editable issue location map"></div>
+
+                <div class="flex flex-wrap gap-5 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-blue-600"></span>
+                        GPS Location
+                    </span>
+
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-emerald-600"></span>
+                        Selected Issue Location
+                    </span>
+                </div>
+
+                <p id="editMapStatus"
+                   class="rounded-xl bg-slate-50 p-3 text-xs text-slate-600"
+                   role="status"
+                   aria-live="polite">
+                    Your previously saved issue location is shown if available.
+                </p>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+
+                    <div>
+                        <label asp-for="Latitude" class="@labelClass">
+                            Latitude
+                        </label>
+                        <input asp-for="Latitude"
+                               id="Latitude"
+                               type="number"
+                               step="any"
+                               min="-90"
+                               max="90"
+                               value="@latValue"
+                               class="@inputClass" />
+                        <span asp-validation-for="Latitude"
+                              class="@errorClass"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Longitude" class="@labelClass">
+                            Longitude
+                        </label>
+                        <input asp-for="Longitude"
+                               id="Longitude"
+                               type="number"
+                               step="any"
+                               min="-180"
+                               max="180"
+                               value="@lngValue"
+                               class="@inputClass" />
+                        <span asp-validation-for="Longitude"
+                              class="@errorClass"></span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-between gap-3">
+                    <button type="button"
+                            id="clearEditLocation"
+                            class="text-xs font-bold text-red-700 hover:underline">
+                        Clear Map Location
+                    </button>
+
+                    <button type="button"
+                            id="focusEditLocation"
+                            class="text-xs font-bold text-emerald-700 hover:underline">
+                        Show Issue Location
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 03: EXISTING EVIDENCE -->
+        <section class="@sectionClass">
+
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        03 — Existing Pictures
+                    </h2>
+
+                    <p class="mt-2 text-sm text-slate-500">
+                        Choose which pictures to keep or withdraw.
+                    </p>
+                </div>
+
+                <span id="existingCount"
+                      class="rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-600">
+                    @existingEvidence.Count Existing
+                </span>
             </div>
 
-            <div class="mb-4">
-                <label asp-for="Longitude" class="@label"></label>
-                <input asp-for="Longitude" class="@input" type="number" step="any" />
-                <span asp-validation-for="Longitude" class="@error"></span>
+            @if (existingEvidence.Count == 0)
+            {
+                <div class="mt-6 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
+                    <p class="text-sm text-slate-500">
+                        No existing pictures are attached.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+
+                    @foreach (var photo in existingEvidence)
+                    {
+                        string photoUrl = Url.Action(
+                            "Evidence",
+                            "Issue",
+                            new { id = photo.Id }) ?? "";
+
+                        <div class="existing-evidence-card overflow-hidden rounded-xl border border-slate-200 bg-white"
+                             data-image-id="@photo.Id">
+
+                            <a href="@photoUrl"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="block"
+                               aria-label="Open picture @photo.FileName">
+
+                                <img src="@photoUrl"
+                                     alt="Existing evidence: @photo.FileName"
+                                     loading="lazy"
+                                     class="h-32 w-full object-cover" />
+                            </a>
+
+                            <div class="space-y-3 p-3">
+                                <p class="truncate text-xs text-slate-600"
+                                   title="@photo.FileName">
+                                    @photo.FileName
+                                </p>
+
+                                <label class="flex cursor-pointer items-start gap-2 text-xs font-bold text-red-700">
+                                    <input type="checkbox"
+                                           name="removeEvidenceIds"
+                                           value="@photo.Id"
+                                           class="withdraw-evidence mt-0.5 accent-red-700" />
+                                    <span>Remove picture</span>
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <p class="mt-5 text-xs leading-6 text-slate-500">
+                Marked pictures will be withdrawn only after you save
+                the issue. Their original records are retained for audit history.
+            </p>
+        </section>
+
+        <!-- SECTION 04: NEW PICTURES -->
+        <section class="@sectionClass">
+
+            <h2 class="text-xl font-bold text-slate-900">
+                04 — Add New Pictures
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Add new photographs or replace pictures marked for removal.
+            </p>
+
+            <div id="editUploadZone"
+                 class="mt-6 rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 p-8 text-center">
+
+                <div class="text-4xl">📷</div>
+
+                <h3 class="mt-3 font-bold text-slate-800">
+                    Upload Supporting Evidence
+                </h3>
+
+                <p class="mt-2 text-xs text-slate-500">
+                    JPEG, PNG or WebP · 5 MB per picture
+                </p>
+
+                <input id="editIssueImages"
+                       name="evidence"
+                       type="file"
+                       accept="image/jpeg,image/png,image/webp"
+                       multiple
+                       class="sr-only" />
+
+                <button type="button"
+                        id="selectEditImages"
+                        class="mt-5 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                    Choose Pictures
+                </button>
             </div>
-        </div>
 
-        <div class="flex flex-wrap gap-2">
-            <button type="submit"
-                    class="@button border-[#0d6efd] bg-[#0d6efd] text-white hover:bg-[#0a58ca]">
-                Save Changes
-            </button>
+            <p id="editImageError"
+               class="mt-3 hidden rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700"
+               role="alert"></p>
 
-            <a asp-action="Details" asp-route-id="@issueId"
-               class="@button border-[#6c757d] bg-[#6c757d] text-white! hover:bg-[#5c636a]">
-                Cancel
-            </a>
-        </div>
+            <div class="mt-5 flex items-center justify-between gap-3">
+                <h3 class="text-sm font-bold text-slate-700">
+                    New Pictures
+                </h3>
+
+                <span id="totalEvidenceCount"
+                      class="text-xs font-bold text-slate-600">
+                    @existingEvidence.Count / 5 total pictures
+                </span>
+            </div>
+
+            <div id="newImagePreview"
+                 class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"></div>
+
+            <p class="mt-5 text-xs leading-6 text-slate-500">
+                Your final report may contain up to five active pictures,
+                including existing pictures you keep and new pictures.
+            </p>
+        </section>
+
+        <!-- SECTION 05: SAVE -->
+        <section class="@sectionClass">
+
+            <h2 class="text-xl font-bold text-slate-900">
+                05 — Save Updated Report
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Review your information and selected evidence changes before saving.
+            </p>
+
+            <div class="mt-6 flex flex-wrap justify-end gap-3">
+                <a asp-controller="Issue"
+                   asp-action="Details"
+                   asp-route-id="@issueId"
+                   class="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-600">
+                    Cancel
+                </a>
+
+                <button id="saveIssueButton"
+                        type="submit"
+                        class="rounded-xl bg-emerald-700 px-8 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                    Save Changes & Resubmit
+                </button>
+            </div>
+        </section>
     </form>
-
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const get = id => document.getElementById(id);
+
+            const form = get("editIssueForm");
+            const latInput = get("Latitude");
+            const lngInput = get("Longitude");
+            const addressInput = get("Address");
+            const mapStatus = get("editMapStatus");
+
+            const validCoordinates = (lat, lng) =>
+                Number.isFinite(lat) &&
+                Number.isFinite(lng) &&
+                lat >= -90 && lat <= 90 &&
+                lng >= -180 && lng <= 180;
+
+            // ======================================
+            // MAP AND ISSUE MARKER
+            // ======================================
+
+            let map = null;
+            let issueMarker = null;
+            let gpsMarker = null;
+            let accuracyCircle = null;
+
+            function setLocation(lat, lng, center = true) {
+                if (!validCoordinates(lat, lng)) {
+                    mapStatus.textContent = "Invalid coordinates.";
+                    return;
+                }
+
+                latInput.value = lat.toFixed(6);
+                lngInput.value = lng.toFixed(6);
+
+                if (map) {
+                    if (!issueMarker) {
+                        const icon = L.divIcon({
+                            className: "",
+                            html: '<div style="width:24px;height:24px;background:#059669;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px #0005;"></div>',
+                            iconSize: [30, 30],
+                            iconAnchor: [12, 27]
+                        });
+
+                        issueMarker = L.marker([lat, lng], {
+                            draggable: true,
+                            icon: icon
+                        }).addTo(map);
+
+                        issueMarker.bindPopup(
+                            "Selected Issue Location"
+                        );
+
+                        issueMarker.on("dragend", () => {
+                            const point = issueMarker.getLatLng();
+                            setLocation(point.lat, point.lng, false);
+                        });
+                    } else {
+                        issueMarker.setLatLng([lat, lng]);
+                    }
+
+                    if (center) {
+                        map.setView([lat, lng], 16);
+                    }
+                }
+
+                mapStatus.textContent =
+                    "Selected location: " +
+                    lat.toFixed(6) + ", " +
+                    lng.toFixed(6);
+            }
+
+            function clearLocation() {
+                latInput.value = "";
+                lngInput.value = "";
+
+                if (map && issueMarker) {
+                    map.removeLayer(issueMarker);
+                    issueMarker = null;
+                }
+
+                mapStatus.textContent =
+                    "Map location cleared. The written address is unchanged.";
+            }
+
+            if (typeof L !== "undefined") {
+                const savedLat = Number(latInput.value);
+                const savedLng = Number(lngInput.value);
+
+                const hasSaved =
+                    latInput.value.trim() !== "" &&
+                    lngInput.value.trim() !== "" &&
+                    validCoordinates(savedLat, savedLng);
+
+                map = L.map("editIssueMap", {
+                    scrollWheelZoom: false
+                }).setView(
+                    hasSaved
+                        ? [savedLat, savedLng]
+                        : [23.8103, 90.4125],
+                    hasSaved ? 16 : 12
+                );
+
+                L.tileLayer(
+                    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    {
+                        maxZoom: 19,
+                        attribution:
+                            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    }
+                ).addTo(map);
+
+                if (hasSaved) {
+                    setLocation(savedLat, savedLng, false);
+                }
+
+                map.on("click", event => {
+                    setLocation(
+                        event.latlng.lat,
+                        event.latlng.lng
+                    );
+                });
+
+                window.addEventListener(
+                    "resize",
+                    () => map.invalidateSize()
+                );
+
+                setTimeout(() => map.invalidateSize(), 150);
+            } else {
+                mapStatus.textContent =
+                    "Map unavailable. Enter the address manually.";
+            }
+
+            function updateManualLocation() {
+                const a = latInput.value.trim();
+                const b = lngInput.value.trim();
+
+                if (!a && !b) {
+                    clearLocation();
+                    return;
+                }
+
+                if (!a || !b) {
+                    mapStatus.textContent =
+                        "Enter both latitude and longitude.";
+                    return;
+                }
+
+                const lat = Number(a);
+                const lng = Number(b);
+
+                if (validCoordinates(lat, lng)) {
+                    setLocation(lat, lng);
+                } else {
+                    mapStatus.textContent =
+                        "Coordinates are outside the valid range.";
+                }
+            }
+
+            latInput.addEventListener(
+                "change", updateManualLocation);
+
+            lngInput.addEventListener(
+                "change", updateManualLocation);
+
+            get("clearEditLocation").addEventListener(
+                "click", clearLocation);
+
+            get("focusEditLocation").addEventListener(
+                "click", () => {
+                    if (map && issueMarker) {
+                        map.setView(issueMarker.getLatLng(), 16);
+                    } else {
+                        mapStatus.textContent =
+                            "Select an issue location first.";
+                    }
+                });
+
+            // ======================================
+            // GPS LOCATION
+            // ======================================
+
+            const gpsButton = get("editUseGps");
+
+            gpsButton.addEventListener("click", () => {
+                if (!navigator.geolocation) {
+                    mapStatus.textContent =
+                        "Browser geolocation is unavailable.";
+                    return;
+                }
+
+                gpsButton.disabled = true;
+                gpsButton.textContent = "Detecting...";
+
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        gpsButton.disabled = false;
+                        gpsButton.textContent =
+                            "◎ Use My Current Location";
+
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+
+                        if (!validCoordinates(lat, lng)) {
+                            mapStatus.textContent =
+                                "Invalid GPS coordinates received.";
+                            return;
+                        }
+
+                        if (map) {
+                            if (gpsMarker) {
+                                map.removeLayer(gpsMarker);
+                            }
+
+                            if (accuracyCircle) {
+                                map.removeLayer(accuracyCircle);
+                            }
+
+                            gpsMarker = L.circleMarker(
+                                [lat, lng],
+                                {
+                                    radius: 9,
+                                    color: "#ffffff",
+                                    weight: 3,
+                                    fillColor: "#2563eb",
+                                    fillOpacity: 1
+                                }
+                            ).addTo(map);
+
+                            if (Number.isFinite(accuracy) &&
+                                accuracy > 0) {
+                                accuracyCircle = L.circle(
+                                    [lat, lng],
+                                    {
+                                        radius: accuracy,
+                                        color: "#2563eb",
+                                        fillColor: "#60a5fa",
+                                        fillOpacity: 0.1,
+                                        weight: 1,
+                                        interactive: false
+                                    }
+                                ).addTo(map);
+                            }
+                        }
+
+                        setLocation(lat, lng);
+
+                        mapStatus.textContent =
+                            "GPS detected. Drag the green marker if the issue is elsewhere.";
+                    },
+                    error => {
+                        gpsButton.disabled = false;
+                        gpsButton.textContent =
+                            "◎ Use My Current Location";
+
+                        const messages = {
+                            1: "Location permission denied.",
+                            2: "Location unavailable.",
+                            3: "Location request timed out."
+                        };
+
+                        mapStatus.textContent =
+                            (messages[error.code] ||
+                                "GPS detection failed.") +
+                            " Select a location manually.";
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+                );
+            });
+
+            // ======================================
+            // LOCATION SEARCH
+            // ======================================
+
+            const searchInput = get("editLocationSearch");
+            const searchButton = get("editSearchButton");
+            const searchStatus = get("editSearchStatus");
+            const results = get("editSearchResults");
+
+            let lastSearch = 0;
+            let searchController = null;
+
+            function formatPlace(properties) {
+                return [...new Set([
+                    properties.name,
+                    properties.street,
+                    properties.city ||
+                    properties.district ||
+                    properties.county,
+                    properties.state,
+                    properties.country
+                ].filter(Boolean))].join(", ");
+            }
+
+            async function searchLocation() {
+                const query = searchInput.value.trim();
+
+                if (query.length < 3) {
+                    searchStatus.textContent =
+                        "Enter at least three characters.";
+                    return;
+                }
+
+                if (!map) {
+                    searchStatus.textContent =
+                        "Map unavailable. Use the written address.";
+                    return;
+                }
+
+                if (Date.now() - lastSearch < 1200) {
+                    searchStatus.textContent =
+                        "Please wait before searching again.";
+                    return;
+                }
+
+                lastSearch = Date.now();
+
+                if (searchController) {
+                    searchController.abort();
+                }
+
+                searchController = new AbortController();
+
+                searchButton.disabled = true;
+                searchButton.textContent = "Searching...";
+                results.classList.add("hidden");
+                results.replaceChildren();
+                searchStatus.textContent = "Searching...";
+
+                try {
+                    const url = new URL(
+                        "https://photon.komoot.io/api/"
+                    );
+
+                    url.searchParams.set("q", query);
+                    url.searchParams.set("limit", "5");
+                    url.searchParams.set("lang", "en");
+
+                    const response = await fetch(url, {
+                        signal: searchController.signal,
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error("Search failed");
+                    }
+
+                    const data = await response.json();
+                    const features = Array.isArray(data.features)
+                        ? data.features
+                        : [];
+
+                    let count = 0;
+
+                    features.forEach(feature => {
+                        const coords = feature.geometry?.coordinates;
+
+                        if (!Array.isArray(coords) ||
+                            coords.length < 2) {
+                            return;
+                        }
+
+                        const lng = Number(coords[0]);
+                        const lat = Number(coords[1]);
+
+                        if (!validCoordinates(lat, lng)) return;
+
+                        const name = formatPlace(
+                            feature.properties || {}
+                        ) || "Unnamed location";
+
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className =
+                            "block w-full rounded-xl border border-slate-200 bg-white p-3 text-left text-sm hover:border-emerald-600 hover:bg-emerald-50";
+
+                        button.textContent = name;
+
+                        button.addEventListener("click", () => {
+                            setLocation(lat, lng);
+
+                            if (!addressInput.value.trim()) {
+                                addressInput.value =
+                                    name.slice(0, 500);
+                            }
+
+                            results.classList.add("hidden");
+                            searchStatus.textContent =
+                                "Selected: " + name;
+                        });
+
+                        results.appendChild(button);
+                        count++;
+                    });
+
+                    results.classList.toggle(
+                        "hidden", count === 0
+                    );
+
+                    searchStatus.textContent = count
+                        ? count + " result(s) found."
+                        : "No matching locations found.";
+                } catch (error) {
+                    if (error.name !== "AbortError") {
+                        searchStatus.textContent =
+                            "Search unavailable. Select the location manually.";
+                    }
+                } finally {
+                    searchButton.disabled = false;
+                    searchButton.textContent = "Search";
+                }
+            }
+
+            searchButton.addEventListener(
+                "click", searchLocation);
+
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    searchLocation();
+                }
+            });
+
+            // ======================================
+            // EXISTING AND NEW EVIDENCE
+            // ======================================
+
+            const existingCards = Array.from(
+                document.querySelectorAll(
+                    ".existing-evidence-card"
+                )
+            );
+
+            const removeChecks = Array.from(
+                document.querySelectorAll(
+                    ".withdraw-evidence"
+                )
+            );
+
+            const imageInput = get("editIssueImages");
+            const preview = get("newImagePreview");
+            const counter = get("totalEvidenceCount");
+            const error = get("editImageError");
+            const uploadZone = get("editUploadZone");
+
+            const maxImages = 5;
+            const maxBytes = 5 * 1024 * 1024;
+            const allowed = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            let newImages = [];
+
+            function showError(message) {
+                error.textContent = message;
+                error.classList.remove("hidden");
+            }
+
+            function clearError() {
+                error.textContent = "";
+                error.classList.add("hidden");
+            }
+
+            function keptCount() {
+                return removeChecks.filter(
+                    checkbox => !checkbox.checked
+                ).length;
+            }
+
+            function totalCount() {
+                return keptCount() + newImages.length;
+            }
+
+            function updateEvidenceCounts() {
+                counter.textContent =
+                    totalCount() + " / 5 total pictures";
+
+                get("existingCount").textContent =
+                    keptCount() + " Existing Kept";
+
+                existingCards.forEach(card => {
+                    const checkbox = card.querySelector(
+                        ".withdraw-evidence"
+                    );
+
+                    card.classList.toggle(
+                        "opacity-40",
+                        Boolean(checkbox?.checked)
+                    );
+                });
+            }
+
+            function syncImages() {
+                const transfer = new DataTransfer();
+
+                newImages.forEach(item => {
+                    transfer.items.add(item.file);
+                });
+
+                imageInput.files = transfer.files;
+            }
+
+            function renderNewImages() {
+                preview.replaceChildren();
+
+                newImages.forEach((item, index) => {
+                    const card = document.createElement("div");
+                    card.className =
+                        "relative overflow-hidden rounded-xl border border-slate-200 bg-white";
+
+                    const image = document.createElement("img");
+                    image.src = item.url;
+                    image.alt = "New evidence " + (index + 1);
+                    image.className = "h-32 w-full object-cover";
+
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.textContent = "×";
+                    remove.className =
+                        "absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-red-700 font-bold text-white";
+
+                    remove.setAttribute(
+                        "aria-label",
+                        "Remove new picture " + (index + 1)
+                    );
+
+                    remove.addEventListener("click", () => {
+                        URL.revokeObjectURL(item.url);
+                        newImages.splice(index, 1);
+                        syncImages();
+                        renderNewImages();
+                        clearError();
+                    });
+
+                    const name = document.createElement("p");
+                    name.textContent = item.file.name;
+                    name.className =
+                        "truncate p-2 text-xs text-slate-600";
+
+                    card.append(image, remove, name);
+                    preview.appendChild(card);
+                });
+
+                updateEvidenceCounts();
+            }
+
+            function addImages(files) {
+                clearError();
+
+                const messages = [];
+
+                Array.from(files).forEach(file => {
+                    if (totalCount() >= maxImages) {
+                        messages.push(
+                            "Only five active pictures are allowed."
+                        );
+                        return;
+                    }
+
+                    if (!allowed.includes(file.type)) {
+                        messages.push(
+                            file.name + ": unsupported format."
+                        );
+                        return;
+                    }
+
+                    if (file.size <= 0 || file.size > maxBytes) {
+                        messages.push(
+                            file.name + ": maximum size is 5 MB."
+                        );
+                        return;
+                    }
+
+                    const duplicate = newImages.some(item =>
+                        item.file.name === file.name &&
+                        item.file.size === file.size &&
+                        item.file.lastModified === file.lastModified
+                    );
+
+                    if (duplicate) {
+                        messages.push(
+                            file.name + ": already selected."
+                        );
+                        return;
+                    }
+
+                    newImages.push({
+                        file: file,
+                        url: URL.createObjectURL(file)
+                    });
+                });
+
+                syncImages();
+                renderNewImages();
+
+                if (messages.length) {
+                    showError([...new Set(messages)].join(" "));
+                }
+            }
+
+            removeChecks.forEach(checkbox => {
+                checkbox.addEventListener("change", () => {
+                    updateEvidenceCounts();
+
+                    if (totalCount() > maxImages) {
+                        showError(
+                            "You have more than five active pictures. " +
+                            "Remove a new picture or withdraw another existing picture."
+                        );
+                    } else {
+                        clearError();
+                    }
+                });
+            });
+
+            get("selectEditImages").addEventListener(
+                "click", () => {
+                    imageInput.value = "";
+                    imageInput.click();
+                });
+
+            imageInput.addEventListener("change", () => {
+                const files = Array.from(imageInput.files);
+                addImages(files);
+            });
+
+            uploadZone.addEventListener("dragover", event => {
+                event.preventDefault();
+                uploadZone.classList.add("border-emerald-600");
+            });
+
+            uploadZone.addEventListener("dragleave", () => {
+                uploadZone.classList.remove("border-emerald-600");
+            });
+
+            uploadZone.addEventListener("drop", event => {
+                event.preventDefault();
+                uploadZone.classList.remove("border-emerald-600");
+
+                if (event.dataTransfer?.files.length) {
+                    addImages(event.dataTransfer.files);
+                }
+            });
+
+            // ======================================
+            // SAVE VALIDATION
+            // ======================================
+
+            const saveButton = get("saveIssueButton");
+
+            form.addEventListener("submit", event => {
+                clearError();
+
+                if (totalCount() > maxImages) {
+                    event.preventDefault();
+                    showError(
+                        "A maximum of five active pictures is allowed."
+                    );
+                    uploadZone.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center"
+                    });
+                    return;
+                }
+
+                const lat = latInput.value.trim();
+                const lng = lngInput.value.trim();
+
+                if ((lat === "") !== (lng === "")) {
+                    event.preventDefault();
+                    mapStatus.textContent =
+                        "Enter both coordinates or clear both.";
+                    latInput.focus();
+                    return;
+                }
+
+                if (lat && lng &&
+                    !validCoordinates(Number(lat), Number(lng))) {
+                    event.preventDefault();
+                    mapStatus.textContent =
+                        "Invalid coordinates.";
+                    latInput.focus();
+                    return;
+                }
+
+                if (!form.checkValidity()) return;
+
+                if (window.jQuery &&
+                    window.jQuery.validator &&
+                    !window.jQuery(form).valid()) {
+                    return;
+                }
+
+                syncImages();
+
+                saveButton.disabled = true;
+                saveButton.textContent = "Saving Changes...";
+            });
+
+            window.addEventListener("pagehide", () => {
+                newImages.forEach(item => {
+                    URL.revokeObjectURL(item.url);
+                });
+            });
+
+            updateEvidenceCounts();
+            renderNewImages();
+        })();
+    </script>
 }

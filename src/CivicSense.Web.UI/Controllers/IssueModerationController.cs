@@ -1,5 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using System.Security.Claims;
+using System.Threading.Tasks;
+using CivicSense.DataAccess;
+using CivicSense.Entities;
 using CivicSense.Facade.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +18,14 @@ namespace CivicSense.Web.UI.Controllers
     public class IssueModerationController : Controller
     {
         private readonly IIssueModerationService _moderation;
+        private readonly ApplicationDbContext _db;
 
         public IssueModerationController(
-            IIssueModerationService moderation)
+            IIssueModerationService moderation,
+            ApplicationDbContext db)
         {
             _moderation = moderation;
+            _db = db;
         }
 
         private int CurrentUserId
@@ -36,18 +46,119 @@ namespace CivicSense.Web.UI.Controllers
             }
         }
 
-        // GET: /IssueModeration/Pending
+        // ==========================================
+        // PENDING PUBLIC ISSUE APPROVALS
+        // ==========================================
+
         [HttpGet]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Pending()
         {
+            // The moderation service validates access
+            // to the pending approval queue.
             var items = await _moderation.GetPendingAsync(
                 CurrentUserId);
+
+            var issueIds = items
+                .Select(x => x.IssueId)
+                .Distinct()
+                .ToList();
+
+            var evidenceByIssue =
+                new Dictionary<int, List<int>>();
+
+            var coordinatesByIssue =
+                new Dictionary<int, (
+                    decimal Latitude,
+                    decimal Longitude)>();
+
+            if (issueIds.Count > 0)
+            {
+                // Only ACTIVE evidence belonging to
+                // pending, non-archived Public Civic issues.
+                //
+                // Withdrawn images remain in the database
+                // for audit purposes but must not appear
+                // in the Admin's current evidence gallery.
+                var evidence = await _db.IssueImages
+                    .AsNoTracking()
+                    .Where(x =>
+                        issueIds.Contains(x.IssueId) &&
+                        x.IsCurrent &&
+                        !x.IsWithdrawn &&
+                        x.Issue.IssueType ==
+                            IssueTypeLookup.PublicCivic &&
+                        x.Issue.ModerationStatus ==
+                            IssueModerationStatusLookup.Pending &&
+                        !x.Issue.IsArchived)
+                    .OrderBy(x => x.Id)
+                    .Select(x => new
+                    {
+                        x.Id,
+                        x.IssueId
+                    })
+                    .ToListAsync();
+
+                evidenceByIssue = evidence
+                    .GroupBy(x => x.IssueId)
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group
+                            .Select(x => x.Id)
+                            .ToList());
+
+                // Read coordinates only for issues
+                // in the authorized pending queue.
+                var locations = await _db.Issues
+                    .AsNoTracking()
+                    .Where(x =>
+                        issueIds.Contains(x.Id) &&
+                        x.IssueType ==
+                            IssueTypeLookup.PublicCivic &&
+                        x.ModerationStatus ==
+                            IssueModerationStatusLookup.Pending &&
+                        !x.IsArchived &&
+                        x.Latitude.HasValue &&
+                        x.Longitude.HasValue)
+                    .Select(x => new
+                    {
+                        x.Id,
+                        x.Latitude,
+                        x.Longitude
+                    })
+                    .ToListAsync();
+
+                foreach (var location in locations)
+                {
+                    if (!location.Latitude.HasValue ||
+                        !location.Longitude.HasValue)
+                    {
+                        continue;
+                    }
+
+                    coordinatesByIssue[location.Id] =
+                    (
+                        location.Latitude.Value,
+                        location.Longitude.Value
+                    );
+                }
+            }
+
+            // Keep the same ViewData keys expected by
+            // the existing Pending.cshtml gallery.
+            ViewData["EvidenceByIssue"] =
+                evidenceByIssue;
+
+            ViewData["CoordinatesByIssue"] =
+                coordinatesByIssue;
 
             return View(items);
         }
 
-        // GET: /IssueModeration/Mine
+        // ==========================================
+        // MY MODERATION HISTORY
+        // ==========================================
+
         [HttpGet]
         public async Task<IActionResult> Mine()
         {
@@ -57,7 +168,10 @@ namespace CivicSense.Web.UI.Controllers
             return View(items);
         }
 
-        // POST: /IssueModeration/Approve/5
+        // ==========================================
+        // APPROVE ISSUE
+        // ==========================================
+
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -68,20 +182,23 @@ namespace CivicSense.Web.UI.Controllers
             try
             {
                 await _moderation.ApproveAsync(
-                    id, CurrentUserId, rowVersion);
+                    id,
+                    CurrentUserId,
+                    rowVersion);
 
                 TempData["SuccessMessage"] =
                     "Issue approved and sent to the review queue.";
             }
             catch (ValidationException ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] =
+                    ex.Message;
             }
             catch (DbUpdateConcurrencyException)
             {
                 TempData["ErrorMessage"] =
-                    "This submission changed. " +
-                    "Review the latest version.";
+                    "This submission was changed by another user. " +
+                    "Review the latest version before approving.";
             }
             catch (KeyNotFoundException)
             {
@@ -91,7 +208,10 @@ namespace CivicSense.Web.UI.Controllers
             return RedirectToAction(nameof(Pending));
         }
 
-        // POST: /IssueModeration/Reject/5
+        // ==========================================
+        // REJECT ISSUE
+        // ==========================================
+
         [HttpPost]
         [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
@@ -103,20 +223,24 @@ namespace CivicSense.Web.UI.Controllers
             try
             {
                 await _moderation.RejectAsync(
-                    id, CurrentUserId, rowVersion, reason);
+                    id,
+                    CurrentUserId,
+                    rowVersion,
+                    reason);
 
                 TempData["SuccessMessage"] =
                     "Submission rejected and Reporter notified.";
             }
             catch (ValidationException ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] =
+                    ex.Message;
             }
             catch (DbUpdateConcurrencyException)
             {
                 TempData["ErrorMessage"] =
-                    "This submission changed. " +
-                    "Review the latest version.";
+                    "This submission was changed by another user. " +
+                    "Review the latest version before rejecting.";
             }
             catch (KeyNotFoundException)
             {

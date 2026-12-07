@@ -221,10 +221,42 @@ namespace CivicSense.Facade.Implementation
         // ==========================================
         // UPDATE / RESUBMIT ISSUE
         // ==========================================
-        public async Task<bool> UpdateAsync(
+        public Task<bool> UpdateAsync(
             int issueId,
             IssueUpdateDto dto,
             int actorId)
+        {
+            return UpdateCoreAsync(
+                issueId, dto, actorId, null, null);
+        }
+
+        // Updates the issue, evidence metadata and
+        // moderation history in one database transaction.
+        // Physical files are handled separately.
+        public Task<bool> UpdateWithEvidenceAsync(
+            int issueId,
+            IssueUpdateDto dto,
+            int actorId,
+            IReadOnlyCollection<int> withdrawEvidenceIds,
+            IReadOnlyCollection<IssueImage> newEvidence)
+        {
+            ArgumentNullException.ThrowIfNull(withdrawEvidenceIds);
+            ArgumentNullException.ThrowIfNull(newEvidence);
+
+            return UpdateCoreAsync(
+                issueId,
+                dto,
+                actorId,
+                withdrawEvidenceIds,
+                newEvidence);
+        }
+
+        private async Task<bool> UpdateCoreAsync(
+            int issueId,
+            IssueUpdateDto dto,
+            int actorId,
+            IReadOnlyCollection<int>? withdrawEvidenceIds,
+            IReadOnlyCollection<IssueImage>? newEvidence)
         {
             var user = await FacadeValidation
                 .GetActiveUserAsync(_users, actorId);
@@ -263,7 +295,6 @@ namespace CivicSense.Facade.Implementation
             }
 
             // Editing is allowed before normal work begins.
-            // A rejected submission still has Reported status.
             if (issue.Status != IssueStatusLookup.Reported &&
                 issue.Status != IssueStatusLookup.NeedsInformation)
             {
@@ -303,7 +334,7 @@ namespace CivicSense.Facade.Implementation
             await using var transaction =
                 await _context.Database.BeginTransactionAsync();
 
-            // Update only resident-editable properties.
+            // Update only Resident-editable fields.
             issue.Title = dto.Title.Trim();
             issue.Description = dto.Description.Trim();
             issue.Address = dto.Address.Trim();
@@ -314,8 +345,6 @@ namespace CivicSense.Facade.Implementation
 
             if (publicIssue)
             {
-                // An editable public issue must be
-                // reviewed again after modification.
                 issue.ModerationStatus =
                     IssueModerationStatusLookup.Pending;
 
@@ -323,12 +352,11 @@ namespace CivicSense.Facade.Implementation
                 issue.ModeratedById = null;
                 issue.ModeratedAt = null;
 
-                // The database requires an unapproved
-                // public submission to have Reported status.
                 if (previousStatus ==
                     IssueStatusLookup.NeedsInformation)
                 {
-                    issue.Status = IssueStatusLookup.Reported;
+                    issue.Status =
+                        IssueStatusLookup.Reported;
                 }
 
                 if (previousModeration !=
@@ -362,12 +390,71 @@ namespace CivicSense.Facade.Implementation
                 }
             }
 
-            // Repository save retains the SQL Server
-            // row-version concurrency check.
+            if (withdrawEvidenceIds != null &&
+                newEvidence != null)
+            {
+                var removeIds = withdrawEvidenceIds
+                    .Distinct()
+                    .ToList();
+
+                var current = await _context.IssueImages
+                    .Where(x =>
+                        x.IssueId == issueId &&
+                        x.IsCurrent &&
+                        !x.IsWithdrawn)
+                    .ToListAsync();
+
+                if (removeIds.Any(id =>
+                    !current.Any(x => x.Id == id)))
+                {
+                    throw new ValidationException(
+                        "A selected picture is no longer part of the report.");
+                }
+
+                if (current.Count - removeIds.Count +
+                    newEvidence.Count > 5)
+                {
+                    throw new ValidationException(
+                        "The report cannot have more than five active pictures.");
+                }
+
+                if (newEvidence.Any(x =>
+                    x.IssueId != issueId ||
+                    x.UploadedById != user.Id ||
+                    !x.IsCurrent ||
+                    x.IsWithdrawn))
+                {
+                    throw new ValidationException(
+                        "The new evidence metadata is invalid.");
+                }
+
+                int nextRevision =
+                    (await _context.IssueImages
+                        .Where(x => x.IssueId == issueId)
+                        .MaxAsync(x => (int?)x.RevisionNumber) ?? 0) + 1;
+
+                foreach (var image in current.Where(x =>
+                    removeIds.Contains(x.Id)))
+                {
+                    image.IsCurrent = false;
+                    image.IsWithdrawn = true;
+                    image.WithdrawnAt = now;
+                    image.WithdrawnById = user.Id;
+                }
+
+                foreach (var image in newEvidence)
+                {
+                    image.RevisionNumber = nextRevision;
+                    _context.IssueImages.Add(image);
+                }
+            }
+
+            // The repository update retains the SQL Server
+            // RowVersion concurrency check.
             await _issues.UpdateAsync(issue);
 
-            // Save moderation/status audit records
-            // within the same transaction.
+            // Save moderation and evidence metadata
+            // before committing the same transaction.
             await _context.SaveChangesAsync();
 
             await transaction.CommitAsync();
@@ -407,7 +494,8 @@ namespace CivicSense.Facade.Implementation
                 issue.Status == IssueStatusLookup.Rejected;
 
             bool submissionRejected =
-                issue.IssueType == IssueTypeLookup.PublicCivic &&
+                issue.IssueType ==
+                    IssueTypeLookup.PublicCivic &&
                 issue.ModerationStatus ==
                     IssueModerationStatusLookup.Rejected;
 

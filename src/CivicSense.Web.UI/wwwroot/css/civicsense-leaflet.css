@@ -1,0 +1,194 @@
+﻿
+/*
+ * CivicSense AI — Leaflet map integration
+ * Shared by Report New Issue and Issue Details.
+ * Requires Leaflet 1.9.4's original stylesheet.
+ */
+
+/* Report New Issue and Issue Details */
+#civicIssueMap,
+#issueDetailsMap,
+#civicCreateMap,
+.civicsense-map {
+    display: block;
+    width: 100%;
+    height: 390px;
+    min-height: 300px;
+    position: relative;
+    overflow: hidden !important;
+    isolation: isolate;
+    border: 1px solid #dbe4eb;
+    border-radius: 14px;
+    background: #eef2f4;
+    z-index: 0;
+}
+
+#issueDetailsMap {
+    height: 340px;
+}
+
+.leaflet-container {
+    position: relative !important;
+    overflow: hidden !important;
+    background: #ddd;
+    outline-offset: 1px;
+    font-family: inherit;
+    touch-action: none;
+}
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.leaflet-pane,
+.leaflet-tile-container {
+    pointer-events: none;
+}
+
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-interactive {
+    pointer-events: auto;
+}
+
+.leaflet-map-pane,
+.leaflet-tile-pane,
+.leaflet-overlay-pane,
+.leaflet-shadow-pane,
+.leaflet-marker-pane,
+.leaflet-tooltip-pane,
+.leaflet-popup-pane {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.leaflet-tile {
+    display: block;
+    width: 256px;
+    height: 256px;
+    max-width: none !important;
+    max-height: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    object-fit: fill !important;
+    user-select: none;
+}
+
+.leaflet-container img {
+    max-width: none !important;
+    max-height: none !important;
+}
+
+.leaflet-container .leaflet-marker-icon,
+.leaflet-container .leaflet-marker-shadow {
+    max-width: none !important;
+    max-height: none !important;
+}
+
+.leaflet-map-pane canvas,
+.leaflet-map-pane svg {
+    max-width: none !important;
+    max-height: none !important;
+}
+
+.leaflet-control-container {
+    position: relative;
+}
+
+.leaflet-top,
+.leaflet-bottom {
+    position: absolute;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.leaflet-top {
+    top: 0;
+}
+
+.leaflet-bottom {
+    bottom: 0;
+}
+
+.leaflet-left {
+    left: 0;
+}
+
+.leaflet-right {
+    right: 0;
+}
+
+.leaflet-control {
+    position: relative;
+    z-index: 800;
+    pointer-events: auto;
+}
+
+.leaflet-top .leaflet-control {
+    margin-top: 10px;
+}
+
+.leaflet-bottom .leaflet-control {
+    margin-bottom: 10px;
+}
+
+.leaflet-left .leaflet-control {
+    margin-left: 10px;
+}
+
+.leaflet-right .leaflet-control {
+    margin-right: 10px;
+}
+
+.leaflet-control-zoom a {
+    display: block;
+    width: 30px;
+    height: 30px;
+    line-height: 30px;
+    text-align: center;
+    text-decoration: none;
+    background: #fff;
+    color: #334155;
+}
+
+.leaflet-control-attribution {
+    background: rgba(255,255,255,.8);
+    padding: 2px 6px;
+    font-size: 10px;
+}
+
+.leaflet-marker-pane {
+    z-index: 600;
+}
+
+.leaflet-popup-pane {
+    z-index: 700;
+}
+
+.leaflet-control-container .leaflet-top,
+.leaflet-control-container .leaflet-bottom {
+    z-index: 1000;
+}
+
+@media (max-width: 640px) {
+    #civicIssueMap,
+    #issueDetailsMap,
+    #civicCreateMap,
+    .civicsense-map {
+        height: 300px;
+        min-height: 300px;
+    }
+}

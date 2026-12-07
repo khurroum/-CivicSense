@@ -18,22 +18,36 @@ namespace CivicSense.Web.UI.Models
 
         public byte? ModerationStatus { get; set; }
         public string? ModerationReason { get; set; }
+
         public DateTime? ModeratedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }
         public DateTime? ResolvedAt { get; set; }
 
         public string? WorkflowRejectionReason { get; set; }
 
+        // Uploaded evidence images
+        public List<IssueEvidenceViewModel> Evidence
+        { get; set; } = new();
+
+        public bool HasEvidence => Evidence.Count > 0;
+
+        public int EvidenceCount => Evidence.Count;
+
+        // Comments
         public int TotalComments { get; set; }
 
-        public List<CommentDto> RecentComments { get; set; } = new();
+        public List<CommentDto> RecentComments
+        { get; set; } = new();
 
+        // Workflow history
         public List<IssueDetailsHistoryItem> RecentWorkflow
         { get; set; } = new();
 
+        // Issue type
         public bool IsPublic =>
             Issue.IssueType == IssueTypeLookup.PublicCivic;
 
+        // Resident editing rules
         public bool CanEdit =>
             IsOwner &&
             (
@@ -41,11 +55,14 @@ namespace CivicSense.Web.UI.Models
                 Issue.Status == IssueStatusLookup.NeedsInformation
             );
 
+        // Rejected submission correction
         public bool CanResubmit =>
             CanEdit &&
             IsPublic &&
-            ModerationStatus == IssueModerationStatusLookup.Rejected;
+            ModerationStatus ==
+                IssueModerationStatusLookup.Rejected;
 
+        // Archive rules
         public bool CanArchive =>
             IsOwner &&
             (
@@ -58,21 +75,25 @@ namespace CivicSense.Web.UI.Models
                 )
             );
 
+        // Staff workflow permissions
         public bool CanStartWork =>
             IsStaff &&
             IsPublic &&
-            ModerationStatus == IssueModerationStatusLookup.Approved &&
+            ModerationStatus ==
+                IssueModerationStatusLookup.Approved &&
             Issue.Status == IssueStatusLookup.Assigned;
 
         public bool CanResolve =>
             IsStaff &&
             IsPublic &&
-            ModerationStatus == IssueModerationStatusLookup.Approved &&
+            ModerationStatus ==
+                IssueModerationStatusLookup.Approved &&
             Issue.Status == IssueStatusLookup.InProgress;
 
         public bool CanViewWorkflowHistory =>
             IsPublic && (IsAdmin || IsStaff);
 
+        // Moderation display
         public string ModerationLabel =>
             !IsPublic
                 ? "Not applicable"
@@ -87,57 +108,89 @@ namespace CivicSense.Web.UI.Models
             {
                 IssueModerationStatusLookup.Pending =>
                     "id-badge-amber",
+
                 IssueModerationStatusLookup.Approved =>
                     "id-badge-green",
+
                 IssueModerationStatusLookup.Rejected =>
                     "id-badge-red",
+
                 _ => "id-badge-neutral"
             };
 
+        // Operational workflow display
         public string WorkflowLabel => Issue.Status switch
         {
             IssueStatusLookup.Reported => "Reported",
+
             IssueStatusLookup.UnderReview => "Under Review",
+
             IssueStatusLookup.Assigned => "Assigned",
+
             IssueStatusLookup.InProgress => "In Progress",
+
             IssueStatusLookup.Resolved => "Resolved",
+
             IssueStatusLookup.Rejected => "Rejected",
+
             IssueStatusLookup.NeedsInformation =>
                 "Needs Information",
+
             IssueStatusLookup.Reopened => "Reopened",
+
             _ => "Unknown"
         };
 
         public string WorkflowBadgeClass => Issue.Status switch
         {
             IssueStatusLookup.UnderReview => "id-badge-blue",
+
             IssueStatusLookup.Assigned => "id-badge-indigo",
+
             IssueStatusLookup.InProgress => "id-badge-cyan",
+
             IssueStatusLookup.Resolved => "id-badge-green",
+
             IssueStatusLookup.Rejected => "id-badge-red",
+
             IssueStatusLookup.NeedsInformation => "id-badge-amber",
+
             IssueStatusLookup.Reopened => "id-badge-indigo",
+
             _ => "id-badge-neutral"
         };
 
+        // Priority display
         public string PriorityBadgeClass => Issue.Priority switch
         {
             IssuePriorityLookup.Critical => "id-badge-red",
+
             IssuePriorityLookup.High => "id-badge-amber",
+
             IssuePriorityLookup.Medium => "id-badge-blue",
+
             _ => "id-badge-neutral"
         };
 
+        // Workflow progress indicator
         public int ProgressStep => Issue.Status switch
         {
             IssueStatusLookup.Reported => 1,
+
             IssueStatusLookup.UnderReview => 2,
+
             IssueStatusLookup.NeedsInformation => 2,
+
             IssueStatusLookup.Reopened => 2,
+
             IssueStatusLookup.Assigned => 3,
+
             IssueStatusLookup.InProgress => 4,
+
             IssueStatusLookup.Resolved => 5,
+
             IssueStatusLookup.Rejected => 2,
+
             _ => 1
         };
 
@@ -147,12 +200,25 @@ namespace CivicSense.Web.UI.Models
             Issue.Status == IssueStatusLookup.Reopened;
     }
 
+    // Individual workflow history item
     public sealed class IssueDetailsHistoryItem
     {
         public byte Status { get; set; }
+
         public DateTime ChangedAt { get; set; }
 
         public string StatusLabel =>
             IssueStatusLookup.NameOf(Status);
+    }
+
+    // Uploaded image display information
+    public sealed class IssueEvidenceViewModel
+    {
+        public int Id { get; set; }
+
+        public string FileName { get; set; } = string.Empty;
+
+        // Secure endpoint; never expose the physical file path.
+        public string ImageUrl => $"/Issue/Evidence/{Id}";
     }
 }

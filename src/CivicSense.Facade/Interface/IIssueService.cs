@@ -16,6 +16,13 @@ namespace CivicSense.Facade.Interface
         Task<bool> UpdateAsync(
             int issueId, IssueUpdateDto dto, int actorId);
 
+        Task<bool> UpdateWithEvidenceAsync(
+            int issueId,
+            IssueUpdateDto dto,
+            int actorId,
+            IReadOnlyCollection<int> withdrawEvidenceIds,
+            IReadOnlyCollection<CivicSense.Entities.IssueImage> newEvidence);
+
         Task<bool> ArchiveAsync(
             int issueId, int actorId);
     }

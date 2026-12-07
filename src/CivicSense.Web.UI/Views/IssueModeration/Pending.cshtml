@@ -1,768 +1,622 @@
 ﻿@model List<CivicSense.Facade.DTOs.IssueModerationQueueItemDto>
+@using System.Globalization
 @using System.Linq
 
 @{
     ViewData["Title"] = "Submission Approval Queue";
 
+    var evidenceByIssue =
+        ViewData["EvidenceByIssue"]
+        as Dictionary<int, List<int>>
+        ?? new Dictionary<int, List<int>>();
+
+    var coordinatesByIssue =
+        ViewData["CoordinatesByIssue"]
+        as Dictionary<int, (decimal Latitude, decimal Longitude)>
+        ?? new Dictionary<int, (decimal Latitude, decimal Longitude)>();
+
     var oldest = Model.Count > 0
         ? Model.Min(x => x.SubmittedAt)
         : (DateTime?)null;
+
+    string panelClass =
+        "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+
+    string buttonClass =
+        "inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50";
 }
 
-<div class="mx-auto w-full max-w-7xl space-y-6 pb-10 font-sans text-slate-800">
+<div class="mx-auto w-full max-w-7xl space-y-6 pb-12 text-slate-800">
 
-    <!-- ===================================
-         PAGE HEADER
-    ==================================== -->
-
-    <header class="flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
-
-        <div class="max-w-3xl">
-
+    <!-- HEADER -->
+    <header class="flex flex-wrap items-end justify-between gap-5">
+        <div>
             <a asp-controller="Dashboard"
                asp-action="Index"
-               class="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-slate-500 no-underline transition hover:text-blue-700">
-
-                <span aria-hidden="true">←</span>
-                Back to Dashboard
-
+               class="text-xs font-semibold text-blue-700">
+                ← Back to Dashboard
             </a>
 
-            <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-700">
-                Admin Workspace / Submission Verification
+            <p class="mt-5 text-xs font-extrabold uppercase tracking-widest text-blue-700">
+                ADMIN WORKSPACE / SUBMISSION VERIFICATION
             </p>
 
-            <h1 class="mb-2 text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
                 Submission Approval Queue
             </h1>
 
-            <p class="max-w-2xl text-sm leading-7 text-slate-500">
-                Verify pending Public Civic submissions
-                before they enter the normal operational
-                review process. Every decision is recorded
-                by the existing moderation service.
+            <p class="mt-3 max-w-2xl text-sm leading-7 text-slate-500">
+                Review submitted reports, inspect supporting pictures
+                and check reported locations before making a decision.
             </p>
-
         </div>
 
-
-        <!-- HEADER ACTIONS -->
-
-        <div class="flex flex-wrap gap-3">
-
-            <a asp-controller="AdminDashboard"
-               asp-action="Index"
-               class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 no-underline transition hover:bg-slate-50">
-
-                Admin Dashboard
-
-            </a>
-
-            <a asp-controller="IssueWorkflow"
-               asp-action="AdminQueue"
-               class="inline-flex items-center justify-center rounded-xl bg-[#2459d3] px-4 py-2.5 text-xs font-bold text-white no-underline transition hover:bg-[#1d49b3]">
-
-                Normal Review Queue
-
-                <span class="ml-2" aria-hidden="true">↗</span>
-
-            </a>
-
-        </div>
-
+        <a asp-controller="IssueWorkflow"
+           asp-action="AdminQueue"
+           class="@buttonClass">
+            Normal Review Queue
+        </a>
     </header>
 
-
-    <!-- ===================================
-         SUCCESS AND ERROR MESSAGES
-    ==================================== -->
+    <!-- MESSAGES -->
     @if (TempData["SuccessMessage"] != null)
     {
         <div role="status"
-             class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
-
-            <span class="mr-2" aria-hidden="true">✓</span>
-
+             class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-800">
             @TempData["SuccessMessage"]
-
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
         <div role="alert"
-             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800">
-
-            <span class="mr-2" aria-hidden="true">!</span>
-
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
             @TempData["ErrorMessage"]
-
         </div>
     }
 
+    <!-- SUMMARY -->
+    <div class="grid gap-4 sm:grid-cols-3">
 
-    <!-- ===================================
-         REAL STATISTICS
-    ==================================== -->
-
-    <section aria-label="Approval queue summary"
-             class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
-        <!-- PENDING COUNT -->
-
-        <div class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
-
-            <p class="mb-3 text-[10px] font-extrabold uppercase tracking-widest text-amber-700">
-                Awaiting Verification
+        <div class="@panelClass">
+            <p class="text-xs font-bold text-amber-700">
+                Pending Approval
             </p>
-
-            <p class="mb-1 text-4xl font-extrabold tabular-nums text-slate-900">
+            <p class="mt-3 text-4xl font-extrabold text-slate-900">
                 @Model.Count
             </p>
-
-            <p class="mb-0 text-xs text-slate-500">
-                Public Civic submissions pending approval
-            </p>
-
         </div>
 
-
-        <!-- OLDEST SUBMISSION -->
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-
-            <p class="mb-3 text-[10px] font-extrabold uppercase tracking-widest text-blue-700">
-                Oldest Pending Report
+        <div class="@panelClass">
+            <p class="text-xs font-bold text-blue-700">
+                Oldest Submission
             </p>
-
-            @if (oldest.HasValue)
-            {
-                <p class="mb-1 text-xl font-extrabold text-slate-900">
-                    @oldest.Value.ToString("dd MMM yyyy")
-                </p>
-
-                <p class="mb-0 text-xs text-slate-500">
-                    Submission date (UTC)
-                </p>
-            }
-            else
-            {
-                <p class="mb-1 text-xl font-extrabold text-slate-900">
-                    No Pending Reports
-                </p>
-
-                <p class="mb-0 text-xs text-slate-500">
-                    The queue is currently empty
-                </p>
-            }
-
+            <p class="mt-3 text-xl font-extrabold">
+                @(oldest?.ToString("dd MMM yyyy") ?? "None")
+            </p>
         </div>
 
-
-        <!-- WORKFLOW REMINDER -->
-
-        <div class="rounded-2xl border border-blue-100 bg-[#eff5ff] p-5 sm:col-span-2 xl:col-span-1">
-
-            <p class="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-blue-700">
-                Two Separate Workflows
+        <div class="rounded-2xl border border-blue-100 bg-blue-50 p-5">
+            <p class="text-xs font-bold text-blue-800">
+                Verification Workflow
             </p>
-
-            <p class="mb-0 text-sm leading-6 text-slate-700">
-
-                <strong>Submission approval</strong>
-                verifies a report.
-
-                <strong>Operational review</strong>
-                handles assignment and resolution afterward.
-
+            <p class="mt-3 text-sm leading-6 text-slate-700">
+                Approval verifies the report.
+                Operational review and Staff assignment happen afterward.
             </p>
+        </div>
+    </div>
 
+    <!-- FILTER BAR -->
+    <section class="@panelClass">
+
+        <div class="flex flex-wrap items-end gap-4">
+            <div class="min-w-0 flex-1">
+                <label for="approvalSearch"
+                       class="mb-2 block text-xs font-bold">
+                    Search Reports
+                </label>
+
+                <input id="approvalSearch"
+                       type="search"
+                       placeholder="Search issue ID, title, category or address"
+                       class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-600" />
+            </div>
+
+            <div class="w-full sm:w-48">
+                <label for="approvalSort"
+                       class="mb-2 block text-xs font-bold">
+                    Sort By
+                </label>
+
+                <select id="approvalSort"
+                        class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm">
+                    <option value="oldest">Oldest First</option>
+                    <option value="newest">Newest First</option>
+                </select>
+            </div>
+
+            <button type="button"
+                    id="approvalReset"
+                    class="@buttonClass">
+                Clear Filters
+            </button>
         </div>
 
-    </section>
-
-
-    <!-- ===================================
-         MAIN APPROVAL QUEUE
-    ==================================== -->
-
-    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
-        <!-- PANEL HEADER -->
-
-        <div class="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:p-6">
-
-            <div>
-
-                <p class="mb-1 text-[10px] font-extrabold uppercase tracking-widest text-blue-700">
-                    Pending Public Submissions
-                </p>
-
-                <h2 class="mb-1 text-lg font-extrabold text-slate-900">
-                    Review Incoming Reports
-                </h2>
-
-                <p class="mb-0 text-xs text-slate-500">
-                    Approve eligible reports or provide
-                    a clear reason for rejection.
-                </p>
-
-            </div>
-
-            <span class="self-start rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 sm:self-center">
-                @Model.Count pending
-            </span>
-
-        </div>
-
-
-        <!-- EMPTY QUEUE -->
-        @if (Model.Count == 0)
-        {
-            <div class="px-6 py-16 text-center">
-
-                <div class="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-emerald-50 text-3xl text-emerald-600"
-                     aria-hidden="true">
-                    ✓
-                </div>
-
-                <h3 class="mb-2 text-lg font-extrabold text-slate-900">
-                    The Approval Queue Is Clear
-                </h3>
-
-                <p class="mx-auto mb-5 max-w-md text-sm leading-6 text-slate-500">
-
-                    There are currently no Public Civic reports
-                    waiting for verification.
-
-                </p>
-
-                <a asp-controller="IssueWorkflow"
-                   asp-action="AdminQueue"
-                   class="text-sm font-bold text-blue-700 no-underline hover:underline">
-
-                    Go to Normal Review Queue ↗
-
-                </a>
-
-            </div>
-        }
-        else
-        {
-            <!-- ===================================
-                 SEARCH AND SORT
-            ==================================== -->
-
-            <div class="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-
-                <div class="w-full sm:max-w-lg">
-
-                    <label for="approvalSearch"
-                           class="mb-1.5 block text-xs font-bold text-slate-600">
-
-                        Search Pending Reports
-
-                    </label>
-
-                    <input id="approvalSearch"
-                           type="search"
-                           autocomplete="off"
-                           placeholder="Search title, ID, category, reporter or address"
-                           class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
-
-                </div>
-
-
-                <div class="w-full sm:w-48">
-
-                    <label for="approvalSort"
-                           class="mb-1.5 block text-xs font-bold text-slate-600">
-
-                        Sort by Submission
-
-                    </label>
-
-                    <select id="approvalSort"
-                            class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-
-                        <option value="oldest">
-                            Oldest First
-                        </option>
-
-                        <option value="newest">
-                            Newest First
-                        </option>
-
-                    </select>
-
-                </div>
-
-            </div>
-
-
-            <!-- SEARCH RESULT COUNT -->
-
-            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
-
-                <p id="approvalResults"
-                   role="status"
-                   aria-live="polite"
-                   class="mb-0 text-xs font-medium text-slate-500">
-
-                    Showing @Model.Count of @Model.Count submissions
-
-                </p>
-
-                <button type="button"
-                        id="approvalReset"
-                        class="cursor-pointer bg-transparent text-xs font-bold text-blue-700 hover:underline">
-
-                    Clear Filters
-
-                </button>
-
-            </div>
-
-
-            <!-- ===================================
-                 ACTUAL PENDING SUBMISSIONS
-            ==================================== -->
-
-            <div id="approvalList"
-                 class="space-y-4 bg-slate-50/50 px-4 pb-6 sm:px-6">
-
-                @foreach (var item in Model)
-                {
-                    <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
-                             data-search="@($"{item.IssueId} {item.Title} {item.CategoryName} {item.ReporterName} {item.Address}")"
-                             data-submitted="@item.SubmittedAt.ToString("O")">
-
-
-                        <!-- ISSUE HEADING -->
-
-                        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-
-                            <div class="min-w-0 flex-1">
-
-                                <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[0.13em] text-blue-700">
-
-                                    Issue #@item.IssueId
-
-                                    <span class="mx-1 text-slate-300">
-                                        ·
-                                    </span>
-
-                                    @item.CategoryName
-
-                                </p>
-
-                                <h3 class="mb-2 text-base font-extrabold leading-snug text-slate-900 sm:text-lg">
-                                    @item.Title
-                                </h3>
-
-                                <p class="mb-0 text-xs text-slate-500">
-
-                                    Submitted
-                                    @item.SubmittedAt.ToString("dd MMM yyyy, HH:mm")
-                                    UTC
-
-                                </p>
-
-                            </div>
-
-
-                            <span class="self-start whitespace-nowrap rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
-
-                                ● Pending Approval
-
-                            </span>
-
-                        </div>
-
-
-                        <!-- REPORTER AND ADDRESS -->
-
-                        <div class="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 text-xs sm:grid-cols-2">
-
-                            <div>
-
-                                <span class="block text-slate-500">
-                                    Reported By
-                                </span>
-
-                                <strong class="mt-1 block text-slate-800">
-                                    @item.ReporterName
-                                </strong>
-
-                            </div>
-
-
-                            <div>
-
-                                <span class="block text-slate-500">
-                                    Location
-                                </span>
-
-                                <strong class="mt-1 block break-words text-slate-800">
-                                    @item.Address
-                                </strong>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- ISSUE DESCRIPTION -->
-
-                        <div class="mt-5">
-
-                            <p class="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-500">
-
-                                Report Description
-
-                            </p>
-
-                            <p class="mb-0 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
-
-                                @item.Description
-
-                            </p>
-
-                        </div>
-
-
-
-
-                        
-                        <!-- STAGE 15: OPTIONAL AI ANALYSIS -->
-
-                        <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
-
-                            <div class="min-w-0">
-
-                                <strong class="block text-xs font-extrabold text-blue-900">
-
-                                    AI-Assisted Civic Issue Analysis
-
-                                </strong>
-
-                                <p class="mt-1 mb-0 text-xs leading-6 text-blue-700">
-
-                                    Get suggested category, priority and summary.
-                                    Admin approval remains a separate decision.
-
-                                </p>
-
-                            </div>
-
-                            <a asp-controller="AIAnalysis"
-                               asp-action="Index"
-                               asp-route-id="@item.IssueId"
-                               class="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#2459d3] px-4 py-2.5 text-xs font-extrabold text-white no-underline hover:bg-[#194bb9]">
-
-                                ✦ Analyze Issue
-
-                            </a>
-
-                        </div>
-
-                        <!-- ===================================
-                             APPROVE / REJECT CONTROLS
-                        ==================================== -->
-
-                        <div class="mt-6 grid gap-4 border-t border-slate-100 pt-5 lg:grid-cols-2">
-
-
-                            <!-- APPROVE FORM -->
-
-                            <form asp-controller="IssueModeration"
-                                  asp-action="Approve"
-                                  asp-route-id="@item.IssueId"
-                                  method="post"
-                                  class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4"
-                                  onsubmit="return confirm('Approve this public submission and send it to the operational review queue?');">
-
-                                @Html.AntiForgeryToken()
-
-                                <!-- Required concurrency token -->
-
-                                <input type="hidden"
-                                       name="rowVersion"
-                                       value="@item.RowVersion" />
-
-
-                                <p class="mb-3 text-xs leading-6 text-emerald-900">
-
-                                    Approve if the report is appropriate
-                                    and contains sufficient information
-                                    for normal civic review.
-
-                                </p>
-
-
-                                <button type="submit"
-                                        class="w-full cursor-pointer rounded-xl bg-emerald-700 px-4 py-3 text-xs font-extrabold text-white transition hover:bg-emerald-800 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700">
-
-                                    ✓ Approve Submission
-
-                                </button>
-
-                            </form>
-
-
-
-                            <!-- REJECT FORM -->
-
-                            <form asp-controller="IssueModeration"
-                                  asp-action="Reject"
-                                  asp-route-id="@item.IssueId"
-                                  method="post"
-                                  class="rounded-xl border border-red-100 bg-red-50/50 p-4"
-                                  onsubmit="return confirm('Reject this submission and notify the Resident?');">
-
-                                @Html.AntiForgeryToken()
-
-                                <!-- Required concurrency token -->
-
-                                <input type="hidden"
-                                       name="rowVersion"
-                                       value="@item.RowVersion" />
-
-
-                                <label for="reason-@item.IssueId"
-                                       class="mb-2 block text-xs font-extrabold text-red-900">
-
-                                    Reason for Rejection
-
-                                    <span class="text-red-600">
-                                        *
-                                    </span>
-
-                                </label>
-
-
-                                <textarea id="reason-@item.IssueId"
-                                          name="reason"
-                                          rows="3"
-                                          minlength="1"
-                                          maxlength="1000"
-                                          required
-                                          placeholder="Explain what the Resident needs to correct..."
-                                          class="w-full resize-y rounded-xl border border-red-200 bg-white p-3 text-sm leading-6 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-red-500 focus:ring-2 focus:ring-red-100"></textarea>
-
-
-                                <p class="mb-3 mt-2 text-[11px] leading-5 text-red-700">
-
-                                    The rejection reason is required
-                                    and cannot exceed 1,000 characters.
-
-                                </p>
-
-
-                                <button type="submit"
-                                        class="w-full cursor-pointer rounded-xl border border-red-300 bg-white px-4 py-3 text-xs font-extrabold text-red-700 transition hover:bg-red-100 focus:outline-2 focus:outline-offset-2 focus:outline-red-700">
-
-                                    Reject and Notify Resident
-
-                                </button>
-
-                            </form>
-
-                        </div>
-
-                    </article>
-                }
-
-            </div>
-
-
-            <!-- NO SEARCH MATCHES -->
-
-            <div id="approvalNoMatches"
-                 class="hidden px-6 py-12 text-center">
-
-                <h3 class="mb-2 text-base font-bold text-slate-800">
-
-                    No Matching Pending Reports
-
-                </h3>
-
-                <p class="mb-0 text-sm text-slate-500">
-
-                    Try another search or clear the filters.
-
-                </p>
-
-            </div>
-
-        }
-
-    </section>
-
-
-    <!-- ===================================
-         SECURITY INFORMATION
-    ==================================== -->
-
-    <section class="rounded-2xl border border-blue-100 bg-[#eff5ff] p-5 sm:p-6">
-
-        <h2 class="mb-2 text-sm font-extrabold text-blue-900">
-
-            How Approval Decisions Are Protected
-
-        </h2>
-
-        <p class="mb-0 text-xs leading-6 text-blue-900/80">
-
-            Only an active Admin with the
-            <strong>Issues.Moderate</strong> permission
-            can access and process this queue.
-
-            Every decision requires a valid antiforgery token
-            and the correct row version.
-
-            The moderation service records the decision
-            and notifies the Resident.
-
-            If a submission changes before a decision is saved,
-            the Admin must review its latest version.
-
+        <p id="approvalResults"
+           class="mt-4 text-xs text-slate-500"
+           aria-live="polite">
+            Showing @Model.Count submissions
         </p>
-
     </section>
 
+    <!-- PENDING SUBMISSIONS -->
+    @if (Model.Count == 0)
+    {
+        <section class="@panelClass">
+            <div class="py-14 text-center">
+                <div class="text-4xl">✓</div>
+                <h2 class="mt-4 text-xl font-bold text-slate-800">
+                    The Approval Queue Is Clear
+                </h2>
+                <p class="mt-2 text-sm text-slate-500">
+                    There are no public civic submissions awaiting approval.
+                </p>
+            </div>
+        </section>
+    }
+    else
+    {
+        <div id="approvalList" class="space-y-6">
+
+            @foreach (var item in Model)
+            {
+                evidenceByIssue.TryGetValue(
+                    item.IssueId, out var photos);
+
+                photos ??= new List<int>();
+
+                bool hasLocation =
+                    coordinatesByIssue.TryGetValue(
+                        item.IssueId, out var location);
+
+                string latitude = hasLocation
+                    ? location.Latitude.ToString(CultureInfo.InvariantCulture)
+                    : "";
+
+                string longitude = hasLocation
+                    ? location.Longitude.ToString(CultureInfo.InvariantCulture)
+                    : "";
+
+                <article class="@panelClass"
+                         data-submitted="@item.SubmittedAt.ToString("O")"
+                         data-search="@($"{item.IssueId} {item.Title} {item.CategoryName} {item.ReporterName} {item.Address}")">
+
+                    <!-- REPORT HEADER -->
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-xs font-extrabold text-blue-700">
+                                ISSUE #@item.IssueId · @item.CategoryName
+                            </p>
+
+                            <h2 class="mt-2 text-xl font-extrabold text-slate-900">
+                                @item.Title
+                            </h2>
+
+                            <p class="mt-2 text-xs text-slate-500">
+                                Submitted @item.SubmittedAt.ToString("dd MMM yyyy, HH:mm") UTC
+                            </p>
+                        </div>
+
+                        <span class="rounded-full bg-amber-50 px-4 py-2 text-xs font-bold text-amber-800">
+                            Pending Approval
+                        </span>
+                    </div>
+
+                    <!-- REPORTER AND ADDRESS -->
+                    <div class="mt-6 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+                        <div>
+                            <p class="text-xs text-slate-500">Reported By</p>
+                            <p class="mt-2 text-sm font-bold text-slate-800">
+                                @item.ReporterName
+                            </p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs text-slate-500">Address</p>
+                            <p class="mt-2 break-words text-sm font-bold text-slate-800">
+                                @item.Address
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="mt-6">
+                        <h3 class="text-sm font-bold text-slate-800">
+                            Issue Description
+                        </h3>
+
+                        <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@item.Description</p>
+                    </div>
+
+                    <!-- EVIDENCE GALLERY -->
+                    <section class="mt-6 border-t border-slate-100 pt-6">
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">
+                                    Supporting Evidence
+                                </h3>
+                                <p class="mt-1 text-xs text-slate-500">
+                                    Review the attached images before approving.
+                                </p>
+                            </div>
+
+                            <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+                                @photos.Count Picture(s)
+                            </span>
+                        </div>
+
+                        @if (photos.Count > 0)
+                        {
+                            <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+
+                                @foreach (var imageId in photos)
+                                {
+                                    var imageUrl = Url.Action(
+                                        "Evidence",
+                                        "Issue",
+                                        new { id = imageId });
+
+                                    <button type="button"
+                                            class="evidence-preview overflow-hidden rounded-xl border border-slate-200 bg-slate-50 text-left transition hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                                            data-image-url="@imageUrl"
+                                            data-image-label="Issue #@item.IssueId · Evidence #@imageId"
+                                            aria-label="View evidence image @imageId">
+
+                                        <img src="@imageUrl"
+                                             alt="Evidence attached to issue @item.IssueId"
+                                             loading="lazy"
+                                             class="h-32 w-full object-cover" />
+
+                                        <p class="truncate px-3 py-2 text-xs text-slate-500">
+                                            View Picture
+                                        </p>
+                                    </button>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+                                <p class="text-sm font-semibold text-slate-500">
+                                    No supporting pictures attached
+                                </p>
+                            </div>
+                        }
+                    </section>
+
+                    <!-- LOCATION MAP -->
+                    <section class="mt-6 border-t border-slate-100 pt-6">
+
+                        <h3 class="text-base font-bold text-slate-900">
+                            Reported Location
+                        </h3>
+
+                        @if (hasLocation)
+                        {
+                            <p class="mt-2 text-xs text-slate-500">
+                                Latitude: @latitude · Longitude: @longitude
+                            </p>
+
+                            <button type="button"
+                                    class="show-review-map mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100"
+                                    data-map-id="review-map-@item.IssueId">
+                                Show Location on Map
+                            </button>
+
+                            <div id="review-map-@item.IssueId"
+                                 data-latitude="@latitude"
+                                 data-longitude="@longitude"
+                                 class="review-location-map relative isolate z-0 mt-4 hidden h-[300px] w-full overflow-hidden rounded-xl border border-slate-200"
+                                 role="region"
+                                 aria-label="Reported location for issue @item.IssueId">
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="mt-3 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                                No map coordinates were provided.
+                                Review the written address above.
+                            </p>
+                        }
+                    </section>
+
+                    <!-- AI ANALYSIS -->
+                    <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-100 bg-blue-50 p-4">
+                        <div>
+                            <h3 class="text-xs font-bold text-blue-900">
+                                AI-Assisted Civic Issue Analysis
+                            </h3>
+
+                            <p class="mt-2 text-xs text-blue-700">
+                                AI suggestions are advisory.
+                                Admin approval remains a human decision.
+                            </p>
+                        </div>
+
+                        <a asp-controller="AIAnalysis"
+                           asp-action="Index"
+                           asp-route-id="@item.IssueId"
+                           class="rounded-xl bg-blue-700 px-5 py-3 text-xs font-bold text-white hover:bg-blue-800">
+                            Analyze Issue
+                        </a>
+                    </div>
+
+                    <!-- APPROVAL ACTIONS -->
+                    <div class="mt-6 grid gap-5 border-t border-slate-100 pt-6 lg:grid-cols-2">
+
+                        <!-- APPROVE -->
+                        <form asp-controller="IssueModeration"
+                              asp-action="Approve"
+                              asp-route-id="@item.IssueId"
+                              method="post"
+                              class="rounded-xl border border-green-100 bg-green-50 p-5"
+                              onsubmit="return confirm('Approve this submission and send it to the normal review queue?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="rowVersion"
+                                   value="@item.RowVersion" />
+
+                            <h3 class="text-sm font-bold text-green-900">
+                                Approve Submission
+                            </h3>
+
+                            <p class="mt-3 text-xs leading-6 text-green-800">
+                                Approve only after verifying the report,
+                                its evidence and its location.
+                            </p>
+
+                            <button type="submit"
+                                    class="mt-5 w-full rounded-xl bg-green-700 px-5 py-3 text-xs font-bold text-white hover:bg-green-800">
+                                ✓ Approve Submission
+                            </button>
+                        </form>
+
+                        <!-- REJECT -->
+                        <form asp-controller="IssueModeration"
+                              asp-action="Reject"
+                              asp-route-id="@item.IssueId"
+                              method="post"
+                              class="rounded-xl border border-red-100 bg-red-50 p-5"
+                              onsubmit="return confirm('Reject this submission and notify the Resident?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="rowVersion"
+                                   value="@item.RowVersion" />
+
+                            <label for="reason-@item.IssueId"
+                                   class="block text-sm font-bold text-red-900">
+                                Reason for Rejection *
+                            </label>
+
+                            <textarea id="reason-@item.IssueId"
+                                      name="reason"
+                                      rows="3"
+                                      required
+                                      maxlength="1000"
+                                      placeholder="Explain what the Resident needs to correct..."
+                                      class="mt-3 w-full rounded-xl border border-red-200 bg-white p-3 text-sm outline-none focus:border-red-600"></textarea>
+
+                            <button type="submit"
+                                    class="mt-4 w-full rounded-xl border border-red-300 bg-white px-5 py-3 text-xs font-bold text-red-700 hover:bg-red-100">
+                                Reject and Notify Resident
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div id="approvalNoMatches"
+             class="hidden rounded-xl border border-slate-200 bg-white p-10 text-center">
+            <p class="text-sm font-semibold text-slate-500">
+                No matching reports found.
+            </p>
+        </div>
+    }
 </div>
 
+<!-- IMAGE PREVIEW DIALOG -->
+<dialog id="evidenceDialog"
+        aria-label="Evidence image preview"
+        class="m-auto w-[95vw] max-w-5xl rounded-2xl border border-slate-200 bg-slate-900 p-4 text-white shadow-2xl backdrop:bg-black/80">
 
-<!-- ===================================
-     SEARCH AND SORT JAVASCRIPT
-==================================== -->
+    <div class="mb-4 flex items-center justify-between gap-3">
+        <p id="evidenceDialogTitle" class="text-sm font-bold">
+            Evidence Preview
+        </p>
+
+        <button type="button"
+                id="closeEvidenceDialog"
+                class="rounded-lg border border-slate-600 px-4 py-2 text-xs font-bold text-white">
+            Close ✕
+        </button>
+    </div>
+
+    <img id="evidenceDialogImage"
+         alt="Full-size issue evidence"
+         class="mx-auto max-h-[75vh] max-w-full rounded-lg object-contain" />
+</dialog>
+
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
         (() => {
             "use strict";
 
-            const list =
-                document.getElementById("approvalList");
+            // =====================================
+            // FILTER AND SORT
+            // =====================================
 
-            if (!list) {
-                return;
-            }
+            const list = document.getElementById("approvalList");
 
-            const cards = Array.from(
-                list.querySelectorAll(
-                    "article[data-submitted]"
-                )
-            );
-
-            const search =
-                document.getElementById("approvalSearch");
-
-            const sort =
-                document.getElementById("approvalSort");
-
-            const results =
-                document.getElementById("approvalResults");
-
-            const noMatches =
-                document.getElementById("approvalNoMatches");
-
-            const reset =
-                document.getElementById("approvalReset");
-
-
-            // Update visible submissions.
-            function updateQueue() {
-
-                const query =
-                    search.value.trim().toLowerCase();
-
-
-                // Sort by original submission date.
-                const ordered = [...cards].sort((a, b) => {
-
-                    const difference =
-                        Date.parse(a.dataset.submitted) -
-                        Date.parse(b.dataset.submitted);
-
-                    return sort.value === "oldest"
-                        ? difference
-                        : -difference;
-
-                });
-
-
-                ordered.forEach(card => {
-                    list.appendChild(card);
-                });
-
-
-                // Search the real returned records.
-                let visible = 0;
-
-                cards.forEach(card => {
-
-                    const searchableText =
-                        (card.dataset.search || "")
-                            .toLowerCase();
-
-                    const matches =
-                        !query ||
-                        searchableText.includes(query);
-
-                    card.classList.toggle(
-                        "hidden",
-                        !matches
-                    );
-
-                    if (matches) {
-                        visible++;
-                    }
-
-                });
-
-
-                // Update results text.
-                results.textContent =
-                    `Showing ${visible} of ${cards.length} submissions`;
-
-
-                // Display the empty search state.
-                noMatches.classList.toggle(
-                    "hidden",
-                    visible !== 0
+            if (list) {
+                const cards = Array.from(
+                    list.querySelectorAll("article[data-submitted]")
                 );
-            }
 
+                const search = document.getElementById("approvalSearch");
+                const sort = document.getElementById("approvalSort");
+                const results = document.getElementById("approvalResults");
+                const reset = document.getElementById("approvalReset");
+                const noMatches = document.getElementById("approvalNoMatches");
 
-            // Recalculate while typing.
-            search.addEventListener(
-                "input",
-                updateQueue
-            );
+                function updateQueue() {
+                    const query = search.value.trim().toLowerCase();
 
+                    const ordered = [...cards].sort((a, b) => {
+                        const difference =
+                            Date.parse(a.dataset.submitted) -
+                            Date.parse(b.dataset.submitted);
 
-            // Recalculate when sorting changes.
-            sort.addEventListener(
-                "change",
-                updateQueue
-            );
+                        return sort.value === "oldest"
+                            ? difference
+                            : -difference;
+                    });
 
+                    ordered.forEach(card => list.appendChild(card));
 
-            // Reset filters.
-            reset.addEventListener("click", () => {
+                    let visible = 0;
 
-                search.value = "";
-                sort.value = "oldest";
+                    cards.forEach(card => {
+                        const matches =
+                            !query ||
+                            (card.dataset.search || "")
+                                .toLowerCase()
+                                .includes(query);
+
+                        card.classList.toggle("hidden", !matches);
+
+                        if (matches) visible++;
+                    });
+
+                    results.textContent =
+                        `Showing ${visible} of ${cards.length} submissions`;
+
+                    noMatches.classList.toggle("hidden", visible !== 0);
+                }
+
+                search.addEventListener("input", updateQueue);
+                sort.addEventListener("change", updateQueue);
+
+                reset.addEventListener("click", () => {
+                    search.value = "";
+                    sort.value = "oldest";
+                    updateQueue();
+                });
 
                 updateQueue();
+            }
 
+            // =====================================
+            // EVIDENCE IMAGE PREVIEW
+            // =====================================
+
+            const dialog = document.getElementById("evidenceDialog");
+            const dialogImage = document.getElementById("evidenceDialogImage");
+            const dialogTitle = document.getElementById("evidenceDialogTitle");
+
+            document.querySelectorAll(".evidence-preview")
+                .forEach(button => {
+                    button.addEventListener("click", () => {
+                        dialogImage.src = button.dataset.imageUrl;
+                        dialogTitle.textContent =
+                            button.dataset.imageLabel || "Evidence Preview";
+
+                        dialog.showModal();
+                    });
+                });
+
+            document.getElementById("closeEvidenceDialog")
+                .addEventListener("click", () => dialog.close());
+
+            dialog.addEventListener("close", () => {
+                dialogImage.removeAttribute("src");
             });
 
+            // =====================================
+            // ADMIN LOCATION MAP
+            // =====================================
 
-            // Initial render.
-            updateQueue();
+            document.querySelectorAll(".show-review-map")
+                .forEach(button => {
+
+                    let initializedMap = null;
+
+                    button.addEventListener("click", () => {
+                        const mapElement = document.getElementById(
+                            button.dataset.mapId
+                        );
+
+                        if (!mapElement) return;
+
+                        const isHidden =
+                            mapElement.classList.contains("hidden");
+
+                        mapElement.classList.toggle("hidden", !isHidden);
+
+                        button.textContent = isHidden
+                            ? "Hide Location Map"
+                            : "Show Location on Map";
+
+                        if (!isHidden) return;
+
+                        if (initializedMap) {
+                            initializedMap.invalidateSize();
+                            return;
+                        }
+
+                        const lat = Number(mapElement.dataset.latitude);
+                        const lng = Number(mapElement.dataset.longitude);
+
+                        if (
+                            typeof L === "undefined" ||
+                            !Number.isFinite(lat) ||
+                            !Number.isFinite(lng) ||
+                            lat < -90 || lat > 90 ||
+                            lng < -180 || lng > 180
+                        ) {
+                            mapElement.textContent =
+                                "Map unavailable. Use the saved coordinates above.";
+                            return;
+                        }
+
+                        initializedMap = L.map(mapElement, {
+                            scrollWheelZoom: false
+                        }).setView([lat, lng], 16);
+
+                        L.tileLayer(
+                            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                            {
+                                maxZoom: 19,
+                                attribution:
+                                    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            }
+                        ).addTo(initializedMap);
+
+                        L.marker([lat, lng])
+                            .addTo(initializedMap)
+                            .bindPopup("Reported Issue Location");
+
+                        initializedMap.invalidateSize();
+                    });
+                });
 
         })();
     </script>
