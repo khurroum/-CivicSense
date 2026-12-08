@@ -1,95 +1,317 @@
 ﻿@model List<CivicSense.Facade.DTOs.NotificationDto>
+@using System.Linq
 
 @{
-    ViewData["Title"] = "My Notifications";
-    int unreadCount = Model.Count(x => !x.IsRead);
+    ViewData["Title"] = "Notification Center";
+
+    var ordered = Model
+        .OrderByDescending(x => x.CreatedAt)
+        .ToList();
+
+    int unread = ordered.Count(x => !x.IsRead);
 }
 
-<div class="w-full max-w-5xl text-[#212529]">
+<div class="mx-auto max-w-5xl space-y-6 pb-16 text-slate-800">
 
-    <h1 class="mb-2 text-2xl font-semibold">My Notifications</h1>
-    <p class="mb-4 text-sm text-[#6c757d]">
-        Notifications about civic issue updates and your assigned work.
-    </p>
+    <header class="flex flex-wrap items-start justify-between gap-4">
+
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                CIVICSENSE AI / NOTIFICATIONS
+            </p>
+
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+                Notification Center
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Stay connected to your reports, discussions and civic updates.
+            </p>
+        </div>
+
+        @if (unread > 0)
+        {
+            <form asp-controller="Notification"
+                  asp-action="MarkAllRead"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-700 hover:bg-emerald-100">
+                    ✓ Mark All as Read
+                </button>
+            </form>
+        }
+    </header>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div role="status" class="mb-4 rounded-md border border-[#badbcc] bg-[#d1e7dd] p-4 text-sm text-[#0f5132]">
+        <div role="status"
+             class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
             @TempData["SuccessMessage"]
         </div>
     }
 
-    <div class="mb-4 flex flex-wrap gap-2">
-        <span class="rounded bg-[#0d6efd] px-2 py-1 text-xs font-bold text-white">@unreadCount unread</span>
-        <span class="rounded bg-[#6c757d] px-2 py-1 text-xs font-bold text-white">@Model.Count total</span>
+    <div class="grid grid-cols-2 gap-4">
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Total Notifications
+            </p>
+            <p class="mt-2 text-3xl font-extrabold text-slate-900">
+                @ordered.Count
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">
+                Unread Notifications
+            </p>
+            <p class="mt-2 text-3xl font-extrabold text-emerald-800">
+                @unread
+            </p>
+        </div>
     </div>
 
-    @if (Model.Count == 0)
-    {
-        <div class="rounded-md border border-[#b6d4fe] bg-[#cff4fc] p-4 text-sm text-[#055160]">
-            You have no notifications yet.
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 sm:px-6">
+
+            <h2 class="text-base font-extrabold text-slate-900">
+                Recent Activity
+            </h2>
+
+            <div role="group"
+                 aria-label="Filter notifications"
+                 class="inline-flex rounded-xl bg-slate-100 p-1">
+
+                <button type="button"
+                        data-notification-filter="all"
+                        aria-pressed="true"
+                        class="rounded-lg bg-white px-4 py-2 text-xs font-bold text-slate-900 shadow-sm">
+                    All
+                </button>
+
+                <button type="button"
+                        data-notification-filter="unread"
+                        aria-pressed="false"
+                        class="rounded-lg px-4 py-2 text-xs font-bold text-slate-600">
+                    Unread
+                </button>
+            </div>
         </div>
-    }
-    else
-    {
-        @foreach (var notification in Model)
-        {
-            <article class="mb-3 rounded-md border bg-white p-4 @(notification.IsRead ? "border-[#6c757d]" : "border-[#0d6efd]")">
 
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                        <h2 class="mb-2 text-xl font-medium">@notification.Title</h2>
-                        <span class="rounded px-2 py-1 text-xs font-bold text-white @(notification.IsRead ? "bg-[#6c757d]" : "bg-[#0d6efd]")">
-                            @(notification.IsRead ? "Read" : "Unread")
-                        </span>
+        <div id="notificationList">
+
+            @if (ordered.Count == 0)
+            {
+                <div class="p-14 text-center">
+
+                    <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-3xl text-emerald-600">
+                        ✓
                     </div>
-                    <small class="text-xs text-[#6c757d]">
-                        @notification.CreatedAt.ToString("dd MMM yyyy HH:mm") UTC
-                    </small>
-                </div>
 
-                <p class="my-4 whitespace-pre-wrap break-words">@notification.Message</p>
+                    <h3 class="mt-4 text-lg font-bold text-slate-900">
+                        You're all caught up!
+                    </h3>
 
-                @if (notification.IssueId.HasValue)
-                {
-                    <p class="mb-3 text-xs text-[#6c757d]">Issue #@notification.IssueId</p>
-                }
-
-                <div class="flex flex-wrap gap-2">
-                    @if (notification.IssueId.HasValue)
-                    {
-                        <a asp-controller="Issue" asp-action="Details"
-                           asp-route-id="@notification.IssueId"
-                           class="inline-flex min-h-9 items-center rounded-md border border-[#0d6efd] px-3 py-2 text-xs font-semibold text-[#0d6efd]! no-underline! hover:bg-blue-50">
-                            View Issue
-                        </a>
-                    }
-
-                    @if (!notification.IsRead)
-                    {
-                        <form asp-action="MarkRead" asp-route-id="@notification.Id" method="post">
-                            @Html.AntiForgeryToken()
-                            <button type="submit"
-                                    class="min-h-9 rounded-md border border-[#198754] bg-[#198754] px-3 py-2 text-xs font-semibold text-white hover:bg-[#146c43]">
-                                Mark as Read
-                            </button>
-                        </form>
-                    }
-                </div>
-
-                @if (notification.IsRead && notification.ReadAt.HasValue)
-                {
-                    <p class="mt-3 mb-0 text-xs text-[#6c757d]">
-                        Read on: @notification.ReadAt.Value.ToString("dd MMM yyyy HH:mm") UTC
+                    <p class="mt-2 text-sm text-slate-500">
+                        Your future CivicSense updates will appear here.
                     </p>
-                }
-            </article>
-        }
-    }
+                </div>
+            }
 
-    <a asp-controller="Dashboard" asp-action="Index"
-       class="mt-2 inline-flex rounded-md bg-[#6c757d] px-4 py-2 text-sm font-semibold text-white! no-underline! hover:bg-[#5c636a]">
-        Back to Dashboard
+            @foreach (var item in ordered)
+            {
+                string category = item.NotificationType switch
+                {
+                    "CommunityReply" => "Reply",
+                    "CommunityComment" => "Comment",
+                    _ => "Update"
+                };
+
+                string symbol = item.NotificationType switch
+                {
+                    "CommunityReply" => "↳",
+                    "CommunityComment" => "▤",
+                    _ => "✓"
+                };
+
+                <article data-notification-item
+                         data-is-read="@item.IsRead.ToString().ToLowerInvariant()"
+                         class="border-b border-slate-100 p-5 last:border-b-0 sm:p-6 @(item.IsRead ? "bg-white" : "bg-emerald-50/40")">
+
+                    <div class="flex items-start gap-4">
+
+                        <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full @(item.IsRead ? "bg-slate-100 text-slate-600" : "bg-emerald-100 text-emerald-700")">
+                            <span class="text-xl font-bold">
+                                @symbol
+                            </span>
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+
+                            <div class="flex flex-wrap items-center gap-2">
+
+                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-600">
+                                    @category
+                                </span>
+
+                                @if (!item.IsRead)
+                                {
+                                    <span class="rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold uppercase text-white">
+                                        New
+                                    </span>
+                                }
+                            </div>
+
+                            <h3 class="mt-3 text-sm font-extrabold text-slate-900">
+                                @item.Title
+                            </h3>
+
+                            <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@item.Message</p>
+
+                            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+
+                                <time datetime="@item.CreatedAt.ToString("O")">
+                                    @item.CreatedAt.ToString("dd MMM yyyy, hh:mm tt") UTC
+                                </time>
+
+                                @if (item.IssueId.HasValue)
+                                {
+                                    <span>·</span>
+
+                                    <span>
+                                        Issue #@item.IssueId
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="mt-4 flex flex-wrap items-center gap-3">
+
+                                <form asp-controller="Notification"
+                                      asp-action="Open"
+                                      asp-route-id="@item.Id"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-800">
+                                        @(item.IssueId.HasValue
+                                            ? "View Related Issue →"
+                                            : "Open Notification →")
+                                    </button>
+                                </form>
+
+                                @if (!item.IsRead)
+                                {
+                                    <form asp-controller="Notification"
+                                          asp-action="MarkRead"
+                                          asp-route-id="@item.Id"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                                            Mark as Read
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-xs font-semibold text-emerald-700">
+                                        ✓ Read
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div id="noUnreadMessage"
+             class="hidden px-6 py-14 text-center text-sm text-slate-500">
+            No unread notifications. You're up to date!
+        </div>
+    </section>
+
+    <a asp-controller="Dashboard"
+       asp-action="Index"
+       class="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+        ← Back to Dashboard
     </a>
-
 </div>
+
+@section Scripts {
+    <script>
+        (() => {
+            "use strict";
+
+            const buttons = document.querySelectorAll(
+                "[data-notification-filter]"
+            );
+
+            const items = Array.from(
+                document.querySelectorAll(
+                    "[data-notification-item]"
+                )
+            );
+
+            const empty = document.getElementById(
+                "noUnreadMessage"
+            );
+
+            function applyFilter(filter) {
+                let visibleCount = 0;
+
+                items.forEach(item => {
+                    const visible =
+                        filter === "all" ||
+                        item.dataset.isRead === "false";
+
+                    item.classList.toggle("hidden", !visible);
+
+                    if (visible) visibleCount++;
+                });
+
+                empty.classList.toggle(
+                    "hidden",
+                    filter !== "unread" || visibleCount > 0
+                );
+
+                buttons.forEach(button => {
+                    const selected =
+                        button.dataset.notificationFilter === filter;
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(selected)
+                    );
+
+                    button.classList.toggle("bg-white", selected);
+                    button.classList.toggle("shadow-sm", selected);
+                    button.classList.toggle(
+                        "text-slate-900", selected
+                    );
+                    button.classList.toggle(
+                        "text-slate-600", !selected
+                    );
+                });
+            }
+
+            buttons.forEach(button => {
+                button.addEventListener("click", () => {
+                    applyFilter(
+                        button.dataset.notificationFilter
+                    );
+                });
+            });
+
+            applyFilter("all");
+        })();
+    </script>
+}

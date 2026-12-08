@@ -1,382 +1,168 @@
-﻿@model CivicSense.Web.UI.Models.CommunityDetailsPageViewModel
-@using CivicSense.Entities
+﻿
+@model CivicSense.Web.UI.Models.CommunityDetailsPageViewModel
+@using System.Collections.Generic
 
 @{
-    ViewData["Title"] = "Community Issue Details";
+    ViewData["Title"] = "Community Post";
 
-    bool isResident = User.IsInRole("Resident");
+    bool resident = User.IsInRole("Resident");
 
-    string statusStyle =
-        Model.Issue.Status == IssueStatusLookup.Resolved
-            ? "bg-emerald-50 text-emerald-700"
-            : Model.Issue.Status == IssueStatusLookup.InProgress
-                ? "bg-blue-50 text-blue-700"
-                : "bg-amber-50 text-amber-700";
+    var photos = ViewBag.PhotoIds as List<int>
+        ?? new List<int>();
 
-    string panel =
-        "rounded-2xl border border-[#e2eaf1] bg-white p-6 shadow-sm sm:p-8";
-
-    string primaryButton =
-        "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border-0 bg-[#176b76] px-5 py-2.5 text-sm font-bold text-white! no-underline! hover:bg-[#11545d]";
-
-    string secondaryButton =
-        "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-[#dce5ee] bg-white px-5 py-2.5 text-sm font-bold text-[#43566c]! no-underline! hover:bg-[#f0f6fa]";
+    string card =
+        "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm";
 }
 
-<div class="mx-auto w-full max-w-4xl space-y-6 pb-10 text-[#23374a]">
+<div class="mx-auto max-w-[820px] space-y-5 pb-16"
+     data-community-page
+     data-can-comment="@resident.ToString().ToLowerInvariant()">
 
-    <!-- BACK LINK -->
+    @Html.AntiForgeryToken()
 
     <a asp-controller="Community"
        asp-action="Index"
-       class="inline-flex items-center text-sm font-semibold text-[#176b76]! no-underline! hover:underline!">
+       class="inline-flex text-sm font-bold text-emerald-700">
         ← Back to Community Feed
     </a>
 
-    <!-- SUCCESS / ERROR MESSAGES -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div role="status"
-             class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
             @TempData["SuccessMessage"]
         </div>
     }
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div role="alert"
-             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            @TempData["ErrorMessage"]
-        </div>
-    }
+    <article class="@card"
+             data-community-post
+             data-issue-id="@Model.Issue.Id">
 
-    <!-- ISSUE HEADER -->
+        <header class="flex items-start justify-between gap-3 px-5 pt-5">
+            <div class="flex items-center gap-3">
+                <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-100 text-lg font-extrabold text-emerald-700">
+                    C
+                </div>
 
-    <section class="overflow-hidden rounded-2xl bg-[linear-gradient(120deg,#123f49,#176b76)] p-6 text-white shadow-sm sm:p-8">
+                <div>
+                    <p class="text-sm font-extrabold text-slate-900">
+                        Community Resident
+                    </p>
+                    <time class="mt-1 block text-xs text-slate-500"
+                          datetime="@Model.Issue.CreatedAt.ToString("O")">
+                        @Model.Issue.CreatedAt.ToString("dd MMM yyyy")
+                        · Public Civic
+                    </time>
+                </div>
+            </div>
 
-        <span class="mb-3 inline-flex rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold text-white">
-            Published Public Civic Report
-        </span>
+            <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                @Model.Issue.StatusName
+            </span>
+        </header>
 
-        <h1 class="mb-4 text-2xl font-extrabold leading-tight text-white [overflow-wrap:anywhere] sm:text-3xl">
-            @Model.Issue.Title
-        </h1>
-
-        <div class="flex flex-wrap items-center gap-3 text-xs text-white/90">
-            <span>Issue #@Model.Issue.Id</span>
-            <span aria-hidden="true">•</span>
-            <time datetime="@Model.Issue.CreatedAt.ToString("yyyy-MM-dd")">
-                Reported @Model.Issue.CreatedAt.ToString("dd MMM yyyy")
-            </time>
-        </div>
-
-    </section>
-
-    <!-- PUBLIC ISSUE INFORMATION -->
-
-    <section class="@panel">
-
-        <h2 class="mb-5 text-xl font-extrabold text-[#21374b]">
-            Civic Issue Information
-        </h2>
-
-        <dl class="mb-6 grid gap-4 sm:grid-cols-3">
-
-            <div class="rounded-xl bg-[#f5f8fa] p-4">
-                <dt class="mb-2 text-xs font-bold text-[#8191a1]">
-                    Category
-                </dt>
-                <dd class="m-0 text-sm font-bold text-[#2c465b]">
+        <div class="px-5 py-5">
+            <div class="flex flex-wrap gap-2">
+                <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
                     @Model.Issue.CategoryName
-                </dd>
-            </div>
-
-            <div class="rounded-xl bg-[#f5f8fa] p-4">
-                <dt class="mb-2 text-xs font-bold text-[#8191a1]">
-                    Current Status
-                </dt>
-                <dd class="m-0">
-                    <span class="inline-flex rounded-lg px-3 py-1.5 text-xs font-bold @statusStyle">
-                        @Model.Issue.StatusName
-                    </span>
-                </dd>
-            </div>
-
-            <div class="rounded-xl bg-[#f5f8fa] p-4">
-                <dt class="mb-2 text-xs font-bold text-[#8191a1]">
-                    Priority
-                </dt>
-                <dd class="m-0 text-sm font-bold text-[#2c465b]">
-                    @Model.Issue.PriorityName
-                </dd>
-            </div>
-
-        </dl>
-
-        <h3 class="mb-3 text-base font-bold text-[#21374b]">
-            Issue Description
-        </h3>
-
-        <p class="mb-0 whitespace-pre-wrap text-sm leading-8 text-[#566e83] [overflow-wrap:anywhere]">
-            @Model.Issue.Description
-        </p>
-
-    </section>
-
-    <!-- CONFIRMATION SECTION -->
-
-    <section class="@panel" id="confirmations">
-
-        <div class="mb-5 flex flex-wrap items-start justify-between gap-4">
-
-            <div>
-                <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#176b76]">
-                    Community Verification
-                </p>
-
-                <h2 class="text-xl font-extrabold text-[#21374b]">
-                    Resident Confirmations
-                </h2>
-
-                <p class="mt-2 max-w-xl text-sm leading-7 text-[#718093]">
-                    Residents can indicate that they have
-                    observed this civic issue.
-                    These are community reports, not
-                    independent official verification.
-                </p>
-            </div>
-
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-center">
-                <strong class="block text-2xl font-extrabold text-emerald-800">
-                    @Model.Engagement.ConfirmationCount
-                </strong>
-                <span class="text-xs font-semibold text-emerald-700">
-                    Confirmations
+                </span>
+                <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+                    Issue #@Model.Issue.Id
+                </span>
+                <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+                    @Model.Issue.PriorityName Priority
                 </span>
             </div>
 
+            <h1 class="mt-5 text-2xl font-extrabold text-slate-900">
+                @Model.Issue.Title
+            </h1>
+
+            <p class="mt-4 whitespace-pre-wrap break-words text-sm leading-8 text-slate-700">@Model.Issue.Description</p>
         </div>
 
-        @if (isResident)
+        @if (photos.Count > 0)
         {
-            <form asp-controller="Community"
-                  asp-action="SetConfirmation"
-                  asp-route-id="@Model.Issue.Id"
-                  method="post">
-
-                @Html.AntiForgeryToken()
-
-                <input type="hidden"
-                       name="confirmed"
-                       value="@(Model.Engagement.CurrentUserConfirmed ? "false" : "true")" />
-
-                @if (Model.Engagement.CurrentUserConfirmed)
-                {
-                    <p class="mb-4 text-sm font-semibold text-emerald-700">
-                        ✓ You have confirmed this issue.
-                    </p>
-
-                    <button type="submit" class="@secondaryButton">
-                        Withdraw My Confirmation
-                    </button>
-                }
-                else
-                {
-                    <button type="submit" class="@primaryButton">
-                        ✓ I Can Confirm This Issue
-                    </button>
-                }
-
-            </form>
-        }
-        else
-        {
-            <p class="mb-0 text-xs text-[#718093]">
-                Only Resident accounts can confirm civic reports.
-            </p>
-        }
-
-    </section>
-
-    <!-- PUBLIC COMMENTS -->
-
-    <section class="@panel" id="discussion">
-
-        <div class="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-[#e8eef4] pb-5">
-
-            <div>
-                <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#176b76]">
-                    Community Conversation
-                </p>
-
-                <h2 class="text-xl font-extrabold text-[#21374b]">
-                    Public Discussion
+            <div class="px-3 pb-4 sm:px-5">
+                <h2 class="mb-3 text-sm font-bold text-slate-900">
+                    Supporting Photographs
                 </h2>
 
-                <p class="mt-2 text-sm leading-7 text-[#718093]">
-                    Discuss the published report and share
-                    helpful observations.
-                </p>
+                <partial name="_CommunityPhotoGallery"
+                         model="photos" />
             </div>
+        }
 
-            <span class="rounded-full bg-[#eaf3f5] px-4 py-2 text-xs font-bold text-[#176b76]">
-                @Model.Engagement.PublicCommentCount comments
+        <div class="mx-5 flex items-center justify-between border-b border-slate-100 py-3 text-xs text-slate-500">
+            <span>
+                ✓ <strong data-confirm-count>@Model.Engagement.ConfirmationCount</strong>
+                confirmations
             </span>
 
+            <button type="button"
+                    data-open-comments
+                    class="hover:text-emerald-700">
+                <span data-comment-count>@Model.Engagement.PublicCommentCount</span>
+                comments and replies
+            </button>
         </div>
 
-        @if (Model.Engagement.Comments.Count == 0)
-        {
-            <div class="rounded-xl border border-dashed border-[#dce5ee] bg-[#f7fafb] px-6 py-10 text-center">
-                <div class="mb-3 text-3xl text-[#176b76]">
-                    ◇
-                </div>
+        <footer class="grid grid-cols-3 gap-2 px-4 py-3">
+            <button type="button"
+                    data-toggle-confirm
+                    data-confirmed="@Model.Engagement.CurrentUserConfirmed.ToString().ToLowerInvariant()"
+                    disabled="@(!resident)"
+                    class="min-h-11 rounded-xl text-sm font-bold hover:bg-emerald-50 disabled:opacity-50 @(Model.Engagement.CurrentUserConfirmed ? "text-emerald-700" : "text-slate-600")">
+                @(Model.Engagement.CurrentUserConfirmed ? "✓ Confirmed" : "✓ Confirm")
+            </button>
 
-                <h3 class="mb-2 text-sm font-bold text-[#21374b]">
-                    No public comments yet
-                </h3>
+            <button type="button"
+                    data-open-comments
+                    class="min-h-11 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">
+                ▤ Comment
+            </button>
 
-                <p class="mb-0 text-xs text-[#718093]">
-                    Be the first resident to share an observation.
-                </p>
-            </div>
-        }
-        else
-        {
-            @if (Model.Engagement.PublicCommentCount > Model.Engagement.Comments.Count)
-            {
-                <p class="mb-4 text-xs text-[#718093]">
-                    Showing the latest @Model.Engagement.Comments.Count public comments.
-                </p>
-            }
+            <button type="button"
+                    data-share-post
+                    data-share-title="@Model.Issue.Title"
+                    data-share-url="@Url.Action("Details", "Community", new { id = Model.Issue.Id }, Context.Request.Scheme)"
+                    class="min-h-11 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">
+                ↗ Share
+            </button>
+        </footer>
+    </article>
 
-            <div class="space-y-3">
-
-                @foreach (var comment in Model.Engagement.Comments)
-                {
-                    <article class="rounded-xl border border-[#e2eaf1] bg-[#f9fbfc] p-5">
-
-                        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-
-                            <div class="flex items-center gap-3">
-                                <span class="grid size-9 place-items-center rounded-full bg-[#dcefeb] text-sm font-extrabold text-[#176b76]">
-                                    C
-                                </span>
-
-                                <strong class="text-xs font-bold text-[#36546a]">
-                                    Community member
-                                </strong>
-                            </div>
-
-                            <time class="text-xs text-[#8290a1]">
-                                @comment.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC
-                            </time>
-
-                        </div>
-
-                        <!-- Razor HTML-encodes public comments. -->
-                        <p class="mb-0 whitespace-pre-wrap text-sm leading-7 text-[#526a7f] [overflow-wrap:anywhere]">
-                            @comment.Content
-                        </p>
-
-                    </article>
-                }
-
-            </div>
-        }
-
-    </section>
-
-    <!-- ADD PUBLIC COMMENT -->
-    @if (isResident)
-    {
-        <section class="@panel">
-
-            <h2 class="mb-3 text-xl font-extrabold text-[#21374b]">
-                Add a Public Comment
-            </h2>
-
-            <p class="mb-5 text-xs leading-6 text-[#718093]">
-                Your comment is visible to others on this published report.
-                Do not include phone numbers, home addresses,
-                personal details or confidential information.
-            </p>
-
-            <form asp-controller="Community"
-                  asp-action="AddComment"
-                  asp-route-id="@Model.Issue.Id"
-                  method="post">
-
-                @Html.AntiForgeryToken()
-
-                <div class="mb-4">
-                    <label for="content"
-                           class="mb-2 block text-xs font-bold text-[#40546b]">
-                        Your comment
-                    </label>
-
-                    <textarea id="content"
-                              name="content"
-                              rows="5"
-                              required
-                              maxlength="2000"
-                              placeholder="Share a helpful observation..."
-                              class="w-full rounded-xl border border-[#dce5ee] bg-white px-4 py-3 text-sm leading-7 text-[#23374a] outline-none focus:border-[#176b76] focus:ring-2 focus:ring-emerald-100"></textarea>
-
-                    <p class="mt-2 text-xs text-[#8290a1]">
-                        Maximum 2,000 characters.
-                        This form cannot create internal Staff notes.
-                    </p>
-                </div>
-
-                <button type="submit" class="@primaryButton">
-                    Post Public Comment
-                </button>
-
-            </form>
-
-        </section>
-    }
-
-    <!-- PRIVACY NOTICE -->
-
-    <section class="rounded-xl border border-[#cde3db] bg-[#edf8f3] p-5">
-
-        <h2 class="mb-2 text-sm font-bold text-[#17634d]">
-            Community Privacy
+    <section class="@card p-6">
+        <h2 class="text-lg font-extrabold text-slate-900">
+            Community Discussion
         </h2>
 
-        <p class="mb-0 text-xs leading-7 text-[#597b6e]">
-            This page displays only published civic issues
-            and non-internal, non-deleted comments.
-            Resident identities, stored addresses,
-            GPS coordinates and internal Staff notes
-            are not included in the community view.
-            User-written report and comment text may still
-            contain personal information.
+        <p class="mt-2 text-sm leading-7 text-slate-500">
+            Read conversations, reply to residents, and edit
+            or delete your own comments without leaving the page.
         </p>
 
+        <button type="button"
+                data-open-comments
+                class="mt-5 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+            Open Discussion
+        </button>
     </section>
 
-    <!-- FOOTER ACTIONS -->
-
-    <div class="flex flex-wrap gap-3">
-
-        <a asp-controller="Community"
-           asp-action="Index"
-           class="@primaryButton">
-            Browse More Reports
-        </a>
-
-        @if (isResident)
-        {
-            <a asp-controller="Issue"
-               asp-action="Create"
-               class="@secondaryButton">
-                Report Another Issue
-            </a>
-        }
-
-    </div>
-
+    <section class="rounded-2xl border border-emerald-100 bg-emerald-50 p-5">
+        <h2 class="text-sm font-bold text-emerald-800">
+            Community Privacy
+        </h2>
+        <p class="mt-2 text-xs leading-6 text-emerald-900">
+            Only published public civic reports are shown here.
+            Private reports, internal notes and withdrawn evidence
+            are not part of the community discussion.
+        </p>
+    </section>
 </div>
+
+<partial name="_CommunityDiscussionDialog" />
+
+@section Scripts {
+    <script src="~/js/community-discussion.js"
+            asp-append-version="true"></script>
+}

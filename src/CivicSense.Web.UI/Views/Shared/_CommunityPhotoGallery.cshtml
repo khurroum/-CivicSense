@@ -1,0 +1,67 @@
+﻿@model List<int>
+
+@{
+    int count = Model?.Count ?? 0;
+
+    string gridClass = count switch
+    {
+        1 => "grid grid-cols-1",
+        2 => "grid grid-cols-2",
+        _ => "grid grid-cols-2"
+    };
+}
+
+@if (count > 0)
+{
+    <div class="community-gallery mt-4 overflow-hidden rounded-xl bg-slate-100">
+
+        <div class="@gridClass gap-1">
+
+            @for (int index = 0; index < count; index++)
+            {
+                int photoId = Model![index];
+
+                string photoUrl =
+                    Url.Action(
+                        "Photo",
+                        "Community",
+                        new { id = photoId }) ?? "";
+
+                bool single = count == 1;
+
+                string cellClass = single
+                    ? "relative flex min-h-[240px] max-h-[620px] items-center justify-center overflow-hidden bg-slate-100"
+                    : count == 3 && index == 0
+                        ? "relative col-span-2 overflow-hidden bg-slate-100"
+                        : "relative overflow-hidden bg-slate-100";
+
+                string imageClass = single
+                    ? "block max-h-[620px] w-full object-contain"
+                    : count == 2
+                        ? "block h-[230px] w-full object-cover sm:h-[340px]"
+                        : count == 3 && index == 0
+                            ? "block h-[260px] w-full object-cover sm:h-[360px]"
+                            : "block h-[180px] w-full object-cover sm:h-[240px]";
+
+                <button type="button"
+                        class="community-photo-trigger @cellClass group cursor-zoom-in"
+                        data-photo-url="@photoUrl"
+                        data-photo-index="@(index + 1)"
+                        data-photo-total="@count"
+                        aria-label="Open picture @(index + 1) of @count">
+
+                    <img src="@photoUrl"
+                         alt="Supporting photograph @(index + 1)"
+                         loading="lazy"
+                         decoding="async"
+                         class="@imageClass transition-transform duration-300 group-hover:scale-[1.015]" />
+
+                    <span class="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1.5 text-xs font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                        View photo
+                    </span>
+                </button>
+            }
+
+        </div>
+    </div>
+}

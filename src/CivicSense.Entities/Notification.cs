@@ -13,8 +13,11 @@ namespace CivicSense.Entities
         public int? IssueId { get; set; }
         public virtual Issue? Issue { get; set; }
 
-        public string Title { get; set; } = string.Empty;
+        // Exact community comment or reply.
+        // Null for normal issue-status notifications.
+        public int? CommentId { get; set; }
 
+        public string Title { get; set; } = string.Empty;
         public string Message { get; set; } = string.Empty;
 
         public string NotificationType { get; set; }

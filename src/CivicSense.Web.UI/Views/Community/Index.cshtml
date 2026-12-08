@@ -1,293 +1,285 @@
-﻿@model CivicSense.Web.UI.Models.CommunityFeedPageViewModel
+﻿
+@model CivicSense.Web.UI.Models.CommunityFeedPageViewModel
+@using System.Collections.Generic
 
 @{
     ViewData["Title"] = "Community Feed";
 
-    string field = "min-h-11 w-full rounded-xl border border-[#dce5ee] bg-white px-4 py-2.5 text-sm text-[#24364b] outline-none focus:border-[#3482ba] focus:ring-2 focus:ring-[#e3f2fb]";
+    var photos = ViewBag.ImagesByIssue
+        as Dictionary<int, List<int>> ?? new();
 
-    string primaryButton = "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#176b76] px-5 py-2.5 text-sm font-bold text-white! no-underline! transition-colors hover:bg-[#11545d]";
+    var confirmations = ViewBag.ConfirmationCounts
+        as Dictionary<int, int> ?? new();
 
-    string secondaryButton = "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#dce5ee] bg-white px-4 py-2.5 text-sm font-semibold text-[#43566c]! no-underline! hover:bg-[#f0f6fa]";
+    var counts = ViewBag.CommentCounts
+        as Dictionary<int, int> ?? new();
+
+    var mine = ViewBag.MyConfirmations
+        as HashSet<int> ?? new();
+
+    bool resident = User.IsInRole("Resident");
+
+    string card =
+        "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm";
 }
 
-<div class="mx-auto w-full max-w-7xl pb-10 text-[#213247]">
+<div class="mx-auto max-w-[1080px] space-y-6 pb-16"
+     data-community-page
+     data-can-comment="@resident.ToString().ToLowerInvariant()">
 
-    <!-- HEADER -->
+    @Html.AntiForgeryToken()
 
-    <header class="mb-7 flex flex-wrap items-start justify-between gap-5">
-
-        <div class="max-w-2xl">
-            <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#176b76]">
-                CIVICSENSE / COMMUNITY
+    <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                CIVICSENSE AI / COMMUNITY
             </p>
-
-            <h1 class="mb-3 text-3xl font-extrabold tracking-tight text-[#172b3e] sm:text-4xl">
-                Community Issue Feed
+            <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+                Community Feed
             </h1>
-
-            <p class="max-w-xl text-sm leading-7 text-[#718093]">
-                Discover verified public civic reports, follow their
-                progress, and see how reported issues are being handled.
+            <p class="mt-2 text-sm text-slate-500">
+                Discover civic problems and join community conversations.
             </p>
         </div>
 
-        @if (User.IsInRole("Resident"))
+        @if (resident)
         {
             <a asp-controller="Issue"
                asp-action="Create"
-               class="@primaryButton">
-                + Report an Issue
+               class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                + Create Report
             </a>
         }
-
     </header>
 
-    <!-- PUBLICATION NOTICE -->
-
-    <section class="mb-6 flex items-start gap-3 rounded-2xl border border-[#cde3db] bg-[#edf8f3] p-4">
-        <span aria-hidden="true" class="text-xl text-[#14805c]">✓</span>
-
-        <div>
-            <h2 class="mb-1 text-sm font-bold text-[#17634d]">
-                Approved civic reports only
-            </h2>
-
-            <p class="mb-0 text-xs leading-6 text-[#56776a]">
-                This feed shows Admin-approved Public Civic reports
-                that have entered assignment or resolution.
-                Pending and private submissions are never displayed.
-            </p>
-        </div>
-    </section>
-
-    <!-- SEARCH AND FILTERS -->
-
-    <section class="mb-6 rounded-2xl border border-[#e2eaf1] bg-white p-5 shadow-sm">
-
-        <form asp-controller="Community"
-              asp-action="Index"
-              method="get">
-
-            <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(180px,250px)_auto] md:items-end">
-
-                <div class="min-w-0">
-                    <label for="community-search"
-                           class="mb-2 block text-xs font-bold text-[#40546b]">
-                        Search published issues
-                    </label>
-
-                    <input id="community-search"
-                           type="search"
-                           name="q"
-                           value="@Model.Feed.Search"
-                           maxlength="80"
-                           placeholder="Search roads, lights, drainage..."
-                           class="@field" />
-                </div>
-
-                <div class="min-w-0">
-                    <label for="community-category"
-                           class="mb-2 block text-xs font-bold text-[#40546b]">
-                        Category
-                    </label>
-
-                    <select id="community-category"
-                            name="categoryId"
-                            class="@field">
-
-                        <option value="">
-                            All categories
-                        </option>
-
-                        @foreach (var category in Model.Categories)
-                        {
-                            <option value="@category.Id"
-                                    selected="@(Model.Feed.CategoryId == category.Id)">
-                                @category.Name
-                            </option>
-                        }
-                    </select>
-                </div>
-
-                <button type="submit"
-                        class="@primaryButton cursor-pointer border-0">
-                    Search Issues
-                </button>
-
-            </div>
-        </form>
-
-        @if (!string.IsNullOrWhiteSpace(Model.Feed.Search) ||
-             Model.Feed.CategoryId.HasValue)
-        {
-            <a asp-action="Index"
-               class="mt-4 inline-block text-xs font-semibold text-[#176b76]! no-underline! hover:underline!">
-                Clear all filters
-            </a>
-        }
-
-    </section>
-
-    <!-- RESULTS HEADER -->
-
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-
-        <div>
-            <h2 class="text-xl font-bold text-[#172b3e]">
-                Published Reports
-            </h2>
-
-            <p class="mt-1 text-xs text-[#8290a1]">
-                @Model.Feed.TotalCount matching reports
-            </p>
-        </div>
-
-        <span class="rounded-full bg-[#eaf3f5] px-4 py-2 text-xs font-bold text-[#176b76]">
-            Page @Model.Feed.Page of @Model.Feed.TotalPages
-        </span>
-
-    </div>
-
-    <!-- EMPTY STATE -->
-    @if (Model.Feed.Items.Count == 0)
+    @if (resident)
     {
-        <div class="rounded-2xl border border-[#e2eaf1] bg-white px-6 py-16 text-center shadow-sm">
-
-            <div class="mx-auto mb-5 grid size-16 place-items-center rounded-2xl bg-[#eaf3f5] text-3xl text-[#176b76]">
-                ▤
+        <div class="@card flex items-center gap-3 p-4">
+            <div class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-100 font-bold text-emerald-700">
+                R
             </div>
-
-            <h3 class="mb-3 text-xl font-bold text-[#263b50]">
-                No published issues found
-            </h3>
-
-            <p class="mx-auto max-w-lg text-sm leading-7 text-[#8190a1]">
-                There are no matching published civic reports yet.
-                New submissions must pass Admin moderation and enter
-                the operational workflow before appearing here.
-            </p>
-
-            <a asp-action="Index"
-               class="@secondaryButton mt-5">
-                View All Published Issues
+            <a asp-controller="Issue"
+               asp-action="Create"
+               class="flex min-h-12 flex-1 items-center rounded-full bg-slate-100 px-5 text-sm text-slate-500 hover:bg-slate-200">
+                What's happening in your community?
             </a>
-
         </div>
     }
-    else
-    {
-        <!-- ISSUE CARDS -->
 
-        <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_250px]">
 
-            @foreach (var item in Model.Feed.Items)
+        <main class="min-w-0 space-y-5">
+
+            <form asp-action="Index" method="get"
+                  class="@card flex flex-wrap gap-3 p-4">
+
+                <input name="q"
+                       type="search"
+                       value="@Model.Feed.Search"
+                       maxlength="80"
+                       placeholder="Search civic reports..."
+                       class="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-200 px-4 text-sm" />
+
+                <select name="categoryId"
+                        aria-label="Filter category"
+                        class="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+                    <option value="">All Categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id"
+                                selected="@(Model.Feed.CategoryId == category.Id)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+
+                <button type="submit"
+                        class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                    Search
+                </button>
+            </form>
+
+            <div class="flex items-center justify-between">
+                <h2 class="font-extrabold text-slate-900">
+                    Latest Published Posts
+                </h2>
+                <span class="text-xs text-slate-500">
+                    @Model.Feed.TotalCount reports
+                </span>
+            </div>
+
+            @if (Model.Feed.Items.Count == 0)
             {
-                string preview =
-                    item.Description.Length > 170
-                        ? item.Description[..170] + "…"
-                        : item.Description;
+                <section class="@card p-10 text-center text-sm text-slate-500">
+                    No published posts match your filters.
+                </section>
+            }
 
-                string statusStyle =
-                    item.Status ==
-                        CivicSense.Entities.IssueStatusLookup.Resolved
-                        ? "bg-emerald-50 text-emerald-700"
-                        : item.Status ==
-                            CivicSense.Entities.IssueStatusLookup.InProgress
-                            ? "bg-blue-50 text-blue-700"
-                            : "bg-amber-50 text-amber-700";
+            @foreach (var issue in Model.Feed.Items)
+            {
+                photos.TryGetValue(issue.Id, out var photoIds);
+                photoIds ??= new List<int>();
 
-                <article class="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e2eaf1] bg-white shadow-sm transition-shadow hover:shadow-md">
+                confirmations.TryGetValue(
+                    issue.Id, out int confirmationCount);
 
-                    <div class="flex-1 p-5">
+                counts.TryGetValue(
+                    issue.Id, out int commentCount);
 
-                        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                bool confirmed = mine.Contains(issue.Id);
 
-                            <span class="rounded-lg bg-[#edf5f7] px-3 py-1.5 text-xs font-bold text-[#176b76]">
-                                @item.CategoryName
-                            </span>
+                <article class="@card"
+                         data-community-post
+                         data-issue-id="@issue.Id">
 
-                            <span class="rounded-lg px-3 py-1.5 text-xs font-bold @statusStyle">
-                                @item.StatusName
-                            </span>
-
+                    <header class="flex items-start justify-between gap-3 px-5 pt-5">
+                        <div class="flex items-center gap-3">
+                            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-100 text-lg font-extrabold text-emerald-700">
+                                C
+                            </div>
+                            <div>
+                                <p class="text-sm font-extrabold text-slate-900">
+                                    Community Resident
+                                </p>
+                                <p class="mt-1 text-xs text-slate-500">
+                                    @issue.CreatedAt.ToString("dd MMM yyyy")
+                                    · Public Civic · #@issue.Id
+                                </p>
+                            </div>
                         </div>
 
-                        <h3 class="mb-3 text-lg font-extrabold leading-7 text-[#20344a] [overflow-wrap:anywhere]">
-                            @item.Title
+                        <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                            @issue.StatusName
+                        </span>
+                    </header>
+
+                    <div class="px-5 py-4">
+                        <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+                            @issue.CategoryName
+                        </span>
+
+                        <h3 class="mt-3 text-lg font-extrabold text-slate-900">
+                            @issue.Title
                         </h3>
 
-                        <p class="mb-5 whitespace-pre-wrap text-sm leading-7 text-[#708297] [overflow-wrap:anywhere]">
-                            @preview
-                        </p>
+                        <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">@issue.Description</p>
 
-                        <div class="flex flex-wrap gap-2">
-
-                            <span class="rounded-lg border border-[#e2eaf1] px-3 py-1.5 text-xs text-[#60768b]">
-                                Priority: @item.PriorityName
-                            </span>
-
-                            <span class="rounded-lg border border-[#e2eaf1] px-3 py-1.5 text-xs text-[#60768b]">
-                                Issue #@item.Id
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="flex items-center justify-between gap-3 border-t border-[#edf1f5] px-5 py-4">
-
-                        <time class="text-xs text-[#8190a1]">
-                            @item.CreatedAt.ToString("dd MMM yyyy")
-                        </time>
-
-                        <a asp-controller="Community"
-                           asp-action="Details"
-                           asp-route-id="@item.Id"
-                           class="text-xs font-extrabold text-[#176b76]! no-underline! hover:underline!">
-                            View Details →
+                        <a asp-action="Details"
+                           asp-route-id="@issue.Id"
+                           class="mt-3 inline-block text-xs font-bold text-emerald-700">
+                            View full report
                         </a>
-
                     </div>
 
+                    @if (photoIds.Count > 0)
+                    {
+                        <div class="px-3 pb-3 sm:px-5">
+                            <partial name="_CommunityPhotoGallery"
+                                     model="photoIds" />
+                        </div>
+                    }
+
+                    <div class="mx-5 flex items-center justify-between border-b border-slate-100 py-3 text-xs text-slate-500">
+                        <span>
+                            ✓ <strong data-confirm-count>@confirmationCount</strong>
+                            confirmations
+                        </span>
+
+                        <button type="button"
+                                data-open-comments
+                                class="hover:text-emerald-700">
+                            <span data-comment-count>@commentCount</span>
+                            comments
+                        </button>
+                    </div>
+
+                    <footer class="grid grid-cols-3 gap-2 px-4 py-2">
+                        <button type="button"
+                                data-toggle-confirm
+                                data-confirmed="@confirmed.ToString().ToLowerInvariant()"
+                                disabled="@(!resident)"
+                                class="min-h-11 rounded-xl text-sm font-bold hover:bg-emerald-50 disabled:opacity-50 @(confirmed ? "text-emerald-700" : "text-slate-600")">
+                            @(confirmed ? "✓ Confirmed" : "✓ Confirm")
+                        </button>
+
+                        <button type="button"
+                                data-open-comments
+                                class="min-h-11 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">
+                            ▤ Comment
+                        </button>
+
+                        <button type="button"
+                                data-share-post
+                                data-share-url="@Url.Action("Details", "Community", new { id = issue.Id }, Context.Request.Scheme)"
+                                data-share-title="@issue.Title"
+                                class="min-h-11 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">
+                            ↗ Share
+                        </button>
+                    </footer>
                 </article>
             }
 
-        </div>
-    }
-
-    <!-- PAGINATION -->
-    @if (Model.Feed.TotalPages > 1)
-    {
-        <nav aria-label="Community feed pagination"
-             class="mt-8 flex flex-wrap items-center justify-center gap-3">
-
-            @if (Model.Feed.Page > 1)
+            @if (Model.Feed.TotalPages > 1)
             {
-                <a asp-action="Index"
-                   asp-route-q="@Model.Feed.Search"
-                   asp-route-categoryId="@Model.Feed.CategoryId"
-                   asp-route-page="@(Model.Feed.Page - 1)"
-                   class="@secondaryButton">
-                    ← Previous
-                </a>
+                <nav class="flex items-center justify-center gap-3"
+                     aria-label="Feed pagination">
+
+                    @if (Model.Feed.Page > 1)
+                    {
+                        <a asp-action="Index"
+                           asp-route-q="@Model.Feed.Search"
+                           asp-route-categoryId="@Model.Feed.CategoryId"
+                           asp-route-page="@(Model.Feed.Page - 1)"
+                           class="rounded-xl border bg-white px-5 py-3 text-sm font-bold">
+                            Previous
+                        </a>
+                    }
+
+                    <span class="text-sm text-slate-500">
+                        @Model.Feed.Page / @Model.Feed.TotalPages
+                    </span>
+
+                    @if (Model.Feed.Page < Model.Feed.TotalPages)
+                    {
+                        <a asp-action="Index"
+                           asp-route-q="@Model.Feed.Search"
+                           asp-route-categoryId="@Model.Feed.CategoryId"
+                           asp-route-page="@(Model.Feed.Page + 1)"
+                           class="rounded-xl border bg-white px-5 py-3 text-sm font-bold">
+                            Next
+                        </a>
+                    }
+                </nav>
             }
+        </main>
 
-            <span class="px-3 text-sm font-semibold text-[#6d8094]">
-                @Model.Feed.Page / @Model.Feed.TotalPages
-            </span>
+        <aside class="hidden space-y-4 lg:block">
+            <div class="@card p-5">
+                <h2 class="font-extrabold text-slate-900">
+                    Community Guidelines
+                </h2>
+                <p class="mt-3 text-xs leading-6 text-slate-600">
+                    Confirm only issues you have observed.
+                    Be respectful when commenting and replying.
+                </p>
+            </div>
 
-            @if (Model.Feed.Page < Model.Feed.TotalPages)
-            {
-                <a asp-action="Index"
-                   asp-route-q="@Model.Feed.Search"
-                   asp-route-categoryId="@Model.Feed.CategoryId"
-                   asp-route-page="@(Model.Feed.Page + 1)"
-                   class="@secondaryButton">
-                    Next →
-                </a>
-            }
-
-        </nav>
-    }
-
+            <div class="@card p-5">
+                <h2 class="font-extrabold text-slate-900">
+                    CivicSense AI
+                </h2>
+                <p class="mt-3 text-xs leading-6 text-slate-600">
+                    Community posts are public civic reports
+                    that have passed moderation.
+                </p>
+            </div>
+        </aside>
+    </div>
 </div>
+
+<partial name="_CommunityDiscussionDialog" />
+
+@section Scripts {
+    <script src="~/js/community-discussion.js"
+            asp-append-version="true"></script>
+}

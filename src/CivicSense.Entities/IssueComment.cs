@@ -19,6 +19,10 @@ namespace CivicSense.Entities
 
         public bool IsDeleted { get; set; } = false;
 
+        // Null means a top-level comment.
+        // Otherwise this identifies the parent comment.
+        public int? ParentCommentId { get; set; }
+
         public DateTime CreatedAt { get; set; }
             = DateTime.UtcNow;
 
