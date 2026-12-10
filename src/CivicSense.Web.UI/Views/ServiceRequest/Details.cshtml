@@ -1,0 +1,274 @@
+﻿@model CivicSense.Entities.ServiceRequest
+@using CivicSense.Entities
+
+@{
+    ViewData["Title"] = "Service Request Details";
+
+    bool isCustomer = ViewBag.IsCustomer == true;
+    bool isProvider = ViewBag.IsProvider == true;
+
+    string statusName =
+        ServiceRequestStatusLookup.NameOf(Model.Status);
+}
+
+<div class="mx-auto max-w-4xl space-y-6 pb-16">
+
+    <a asp-action="Index"
+       class="text-sm font-bold text-emerald-700">
+        ← Back to Service Requests
+    </a>
+
+    <header class="flex flex-wrap items-start justify-between gap-4">
+
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                PRIVATE SERVICE / REQUEST #@Model.Id
+            </p>
+
+            <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+                Service Request Details
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Submitted @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt") UTC
+            </p>
+        </div>
+
+        <span class="rounded-full bg-emerald-50 px-5 py-2 text-sm font-bold text-emerald-700">
+            @statusName
+        </span>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+        <div>
+            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Service Provider
+            </p>
+
+            <h2 class="mt-2 text-xl font-extrabold text-slate-900">
+                @Model.ServiceProvider.BusinessName
+            </h2>
+
+            <p class="mt-2 text-sm text-emerald-700">
+                @Model.ServiceProvider.ServiceType
+            </p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-6">
+            <h3 class="text-sm font-extrabold text-slate-900">
+                Requested Work
+            </h3>
+
+            <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@Model.Description</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-6">
+            <h3 class="text-sm font-extrabold text-slate-900">
+                Service Address
+            </h3>
+
+            <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@Model.ServiceAddress</p>
+        </div>
+
+        @if (Model.IssueId.HasValue)
+        {
+            <div class="border-t border-slate-100 pt-6">
+
+                <h3 class="text-sm font-extrabold text-slate-900">
+                    Linked Private Issue
+                </h3>
+
+                <p class="mt-2 text-sm text-slate-600">
+                    Issue #@Model.IssueId
+                </p>
+
+                @if (isCustomer)
+                {
+                    <a asp-controller="Issue"
+                       asp-action="Details"
+                       asp-route-id="@Model.IssueId"
+                       class="mt-3 inline-block text-sm font-bold text-emerald-700">
+                        View My Issue
+                    </a>
+                }
+            </div>
+        }
+
+        <div class="grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2">
+
+            <div>
+                <p class="text-xs font-bold uppercase text-slate-500">
+                    Scheduled Time
+                </p>
+
+                <p class="mt-2 text-sm text-slate-900">
+                    @(Model.ScheduledAt.HasValue
+                        ? Model.ScheduledAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                        : "Not scheduled")
+                </p>
+            </div>
+
+            <div>
+                <p class="text-xs font-bold uppercase text-slate-500">
+                    Estimated Cost
+                </p>
+
+                <p class="mt-2 text-lg font-extrabold text-slate-900">
+                    @(Model.EstimatedCost.HasValue
+                        ? "৳" + Model.EstimatedCost.Value.ToString("N2")
+                        : "Not quoted yet")
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATUS TRANSITIONS -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+        <h2 class="text-lg font-extrabold text-slate-900">
+            Request Actions
+        </h2>
+
+        <p class="mt-2 text-sm leading-7 text-slate-500">
+            Available actions depend on your role,
+            ownership and the current request status.
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-3">
+
+            @if (isCustomer &&
+                 Model.Status == ServiceRequestStatusLookup.Pending)
+            {
+                <form asp-action="UpdateStatus"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="newStatus"
+                           value="@ServiceRequestStatusLookup.Cancelled" />
+
+                    <button type="submit"
+                            class="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-700">
+                        Cancel Request
+                    </button>
+                </form>
+            }
+
+            @if (isProvider &&
+                 Model.Status == ServiceRequestStatusLookup.Pending)
+            {
+                <form asp-action="UpdateStatus"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="newStatus"
+                           value="@ServiceRequestStatusLookup.Accepted" />
+
+                    <button type="submit"
+                            class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                        Accept Request
+                    </button>
+                </form>
+
+                <form asp-action="UpdateStatus"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="newStatus"
+                           value="@ServiceRequestStatusLookup.Rejected" />
+
+                    <button type="submit"
+                            class="rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-700">
+                        Reject Request
+                    </button>
+                </form>
+            }
+
+            @if (isProvider &&
+                 Model.Status == ServiceRequestStatusLookup.Accepted)
+            {
+                <form asp-action="UpdateStatus"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="newStatus"
+                           value="@ServiceRequestStatusLookup.InProgress" />
+
+                    <button type="submit"
+                            class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">
+                        Start Work
+                    </button>
+                </form>
+            }
+
+            @if (isProvider &&
+                 Model.Status == ServiceRequestStatusLookup.InProgress)
+            {
+                <form asp-action="UpdateStatus"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="newStatus"
+                           value="@ServiceRequestStatusLookup.Completed" />
+
+                    <button type="submit"
+                            class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                        Mark Completed
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == ServiceRequestStatusLookup.Completed)
+            {
+                <p class="rounded-xl bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-700">
+                    ✓ Service request completed.
+                </p>
+            }
+
+            @if (Model.Status == ServiceRequestStatusLookup.Cancelled ||
+                 Model.Status == ServiceRequestStatusLookup.Rejected)
+            {
+                <p class="rounded-xl bg-slate-100 px-5 py-3 text-sm text-slate-600">
+                    This request is closed.
+                </p>
+            }
+
+        </div>
+    </section>
+
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+        <strong>Payment status:</strong>
+        No online payment is collected through this screen.
+        Estimated costs shown here are informational until
+        the quotation workflow is implemented.
+    </div>
+</div>

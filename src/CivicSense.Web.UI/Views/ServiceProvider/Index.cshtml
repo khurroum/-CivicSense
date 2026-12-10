@@ -1,0 +1,173 @@
+﻿@model List<CivicSense.Entities.ServiceProvider>
+@using System.Collections.Generic
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Find Service Providers";
+
+    string search = ViewBag.Search as string ?? "";
+    string type = ViewBag.ServiceType as string ?? "";
+
+    var types = ViewBag.ServiceTypes
+        as List<string> ?? new List<string>();
+}
+
+<div class="mx-auto max-w-6xl space-y-6 pb-16">
+
+    <header class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                CIVICSENSE AI / PRIVATE SERVICES
+            </p>
+
+            <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+                Find a Service Provider
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Browse Admin-verified providers for
+                home and personal maintenance services.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+            <a asp-controller="ServiceRequest"
+               asp-action="Index"
+               class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700">
+                My Requests
+            </a>
+
+            @if (User.IsInRole("Resident"))
+            {
+                <a asp-action="Register"
+                   class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                    Become a Provider
+                </a>
+            }
+        </div>
+    </header>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <form asp-action="Index"
+          method="get"
+          class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[1fr_220px_auto]">
+
+        <input name="search"
+               value="@search"
+               placeholder="Search provider, service, or area"
+               class="min-h-12 rounded-xl border border-slate-200 px-4 text-sm" />
+
+        <select name="serviceType"
+                class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 text-sm">
+            <option value="">All Services</option>
+
+            @foreach (var item in types)
+            {
+                <option value="@item" selected="@(item == type)">
+                    @item
+                </option>
+            }
+        </select>
+
+        <button type="submit"
+                class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+            Search
+        </button>
+    </form>
+
+    <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-slate-900">
+            Verified Professionals
+        </h2>
+
+        <span class="text-sm text-slate-500">
+            @Model.Count available
+        </span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center">
+            <h3 class="text-lg font-bold text-slate-900">
+                No providers found
+            </h3>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Try another service type or location.
+                Providers appear after Admin verification.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+
+            @foreach (var provider in Model)
+            {
+                <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                    <div class="flex items-start justify-between gap-3">
+
+                        <div class="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-100 text-2xl text-emerald-700">
+                            🛠
+                        </div>
+
+                        <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                            ✓ Verified
+                        </span>
+                    </div>
+
+                    <h3 class="mt-5 text-lg font-extrabold text-slate-900">
+                        @provider.BusinessName
+                    </h3>
+
+                    <p class="mt-2 text-sm font-semibold text-emerald-700">
+                        @provider.ServiceType
+                    </p>
+
+                    <p class="mt-3 text-sm text-slate-600">
+                        Service area: @provider.ServiceArea
+                    </p>
+
+                    @if (!string.IsNullOrWhiteSpace(provider.Description))
+                    {
+                        <p class="mt-3 line-clamp-3 text-sm leading-6 text-slate-500">
+                            @provider.Description
+                        </p>
+                    }
+
+                    <div class="mt-auto space-y-4 pt-6">
+
+                        <div class="border-t border-slate-100 pt-4">
+                            <p class="text-xs text-slate-500">
+                                Starting price
+                            </p>
+
+                            <p class="mt-1 text-lg font-extrabold text-slate-900">
+                                @(provider.StartingPrice.HasValue
+                                    ? "৳" + provider.StartingPrice.Value.ToString("N0")
+                                    : "Ask for quotation")
+                            </p>
+                        </div>
+
+                        @if (User.IsInRole("Resident"))
+                        {
+                            <a asp-controller="ServiceRequest"
+                               asp-action="Create"
+                               asp-route-providerId="@provider.Id"
+                               class="block rounded-xl bg-emerald-700 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-800">
+                                Request Service
+                            </a>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>
