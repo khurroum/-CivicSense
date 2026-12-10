@@ -1,0 +1,64 @@
+
+====================================
+Restore dependencies
+====================================
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+
+Exit code: 0
+
+
+====================================
+Build entire solution
+====================================
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.99
+
+Exit code: 0
+
+
+====================================
+Run integration and unit tests
+====================================
+Test run for D:\universityproject\tests\CivicSense.Tests\bin\Debug\net10.0\CivicSense.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    11, Skipped:     0, Total:    11, Duration: 6 s - CivicSense.Tests.dll (net10.0)
+
+Exit code: 0
+
+
+====================================
+Inspect EF Core migrations
+====================================
+Build started...
+Build succeeded.
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (16ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT 1
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (19ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT OBJECT_ID(N'[__EFMigrationsHistory]');
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (10ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [MigrationId], [ProductVersion]
+      FROM [__EFMigrationsHistory]
+      ORDER BY [MigrationId];
+20261110172108_InitialCreate
+20261111140525_AddConcurrencyTokens
+20261116130650_NormalizeLookupTables
+20261117055421_AddDynamicPermissions
+20261117071205_AddAccessManagementPermission
+20261122053229_AddCustomAccessRoles
+20261125102613_AddIssueSubmissionModeration
+20261207155242_AddIssueEvidenceRevision
+20261208054530_SyncIssueEvidenceModel
+20261208072507_AddCommunityCommentReplies
+20261208074632_AddNotificationCommentLinks
+
+Exit code: 0
+

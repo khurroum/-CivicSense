@@ -1,9 +1,11 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using CivicSense.DataAccess;
+using CivicSense.Entities;
 using CivicSense.Facade.Interface;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
@@ -29,34 +31,54 @@ public sealed class NotificationController : Controller
         _db = db;
     }
 
-    private int ActorId =>
-        int.TryParse(
-            User.FindFirstValue(ClaimTypes.NameIdentifier),
-            out int id) && id > 0
-            ? id
-            : throw new UnauthorizedAccessException(
-                "Invalid login session.");
+    private int ActorId
+    {
+        get
+        {
+            string? raw = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(raw, out int id) || id <= 0)
+            {
+                throw new UnauthorizedAccessException(
+                    "Invalid authentication session.");
+            }
+
+            return id;
+        }
+    }
+
+    // ==========================================
+    // NOTIFICATION CENTER
+    // ==========================================
 
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var mine = await _notifications.GetMineAsync(ActorId);
+        var items = await _notifications.GetMineAsync(
+            ActorId);
 
         Response.Headers.CacheControl =
             "private, no-store, max-age=0";
 
-        return View(mine
+        return View(items
             .OrderByDescending(x => x.CreatedAt)
             .ToList());
     }
 
+    // ==========================================
+    // NOTIFICATION BELL DROPDOWN
+    // ==========================================
+
     [HttpGet]
     public async Task<IActionResult> Preview()
     {
-        var items = await _notifications.GetMineAsync(ActorId);
+        var items = await _notifications.GetMineAsync(
+            ActorId);
 
-        var token = _antiforgery.GetAndStoreTokens(
-            HttpContext).RequestToken;
+        string? token = _antiforgery
+            .GetAndStoreTokens(HttpContext)
+            .RequestToken;
 
         Response.Headers.CacheControl =
             "private, no-store, max-age=0";
@@ -64,7 +86,9 @@ public sealed class NotificationController : Controller
         return Json(new
         {
             unreadCount = items.Count(x => !x.IsRead),
+
             requestVerificationToken = token,
+
             items = items
                 .OrderByDescending(x => x.CreatedAt)
                 .Take(8)
@@ -72,9 +96,9 @@ public sealed class NotificationController : Controller
                 {
                     id = x.Id,
                     issueId = x.IssueId,
-                    notificationType = x.NotificationType,
                     title = x.Title,
                     message = x.Message,
+                    notificationType = x.NotificationType,
                     isRead = x.IsRead,
                     createdAt = x.CreatedAt
                 })
@@ -82,19 +106,24 @@ public sealed class NotificationController : Controller
         });
     }
 
+    // ==========================================
+    // OPEN AND MARK READ
+    // ==========================================
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Open(int id)
     {
-        if (id <= 0) return NotFound();
+        if (id <= 0)
+            return NotFound();
 
-        // Query is scoped to this user before
-        // retrieving the notification's comment ID.
-        var item = await _db.Notifications
+        int actorId = ActorId;
+
+        var notification = await _db.Notifications
             .AsNoTracking()
             .Where(x =>
                 x.Id == id &&
-                x.UserId == ActorId)
+                x.UserId == actorId)
             .Select(x => new
             {
                 x.Id,
@@ -104,14 +133,16 @@ public sealed class NotificationController : Controller
             })
             .SingleOrDefaultAsync();
 
-        if (item == null) return NotFound();
+        if (notification == null)
+            return NotFound();
 
         try
         {
             await _notifications.MarkReadAsync(
-                item.Id, ActorId);
+                notification.Id,
+                actorId);
         }
-        catch (System.Collections.Generic.KeyNotFoundException)
+        catch (KeyNotFoundException)
         {
             return NotFound();
         }
@@ -120,43 +151,176 @@ public sealed class NotificationController : Controller
             return Forbid();
         }
 
-        if (item.IssueId is not > 0)
+        if (!notification.IssueId.HasValue ||
+            notification.IssueId.Value <= 0)
+        {
             return RedirectToAction(nameof(Index));
+        }
 
-        bool discussion =
-            item.NotificationType == "CommunityComment" ||
-            item.NotificationType == "CommunityReply";
+        int issueId = notification.IssueId.Value;
 
-        if (discussion)
+        // Verify that the issue still exists.
+        var issue = await _db.Issues
+            .AsNoTracking()
+            .Where(x => x.Id == issueId)
+            .Select(x => new
+            {
+                x.Id,
+                x.ReporterId,
+                x.ModerationStatus,
+                x.IsArchived
+            })
+            .SingleOrDefaultAsync();
+
+        if (issue == null)
+        {
+            TempData["ErrorMessage"] =
+                "The issue linked to this notification " +
+                "is no longer available.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // Rejected moderation submissions must remain
+        // understandable to their original reporter.
+        if (issue.ModerationStatus ==
+                IssueModerationStatusLookup.Rejected &&
+            issue.ReporterId == actorId)
+        {
+            return RedirectToAction(
+                nameof(RejectedIssue),
+                new { id = issueId });
+        }
+
+        // Archived issues may not be available through
+        // the normal issue-details service.
+        if (issue.IsArchived)
+        {
+            TempData["ErrorMessage"] =
+                "This issue has been archived. " +
+                "Its details are not currently available.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        bool isDiscussion =
+            notification.NotificationType ==
+                "CommunityComment" ||
+            notification.NotificationType ==
+                "CommunityReply";
+
+        if (isDiscussion)
         {
             return RedirectToAction(
                 "Details",
                 "Community",
                 new
                 {
-                    id = item.IssueId.Value,
+                    id = issueId,
                     discussion = true,
-                    commentId = item.CommentId
+                    commentId = notification.CommentId
                 });
         }
 
         return RedirectToAction(
             "Details",
             "Issue",
-            new { id = item.IssueId.Value });
+            new { id = issueId });
     }
+
+    // ==========================================
+    // REJECTED ISSUE DETAILS
+    // ==========================================
+
+    [HttpGet]
+    [Authorize(Roles = "Resident")]
+    public async Task<IActionResult> RejectedIssue(int id)
+    {
+        if (id <= 0)
+            return NotFound();
+
+        int actorId = ActorId;
+
+        var issue = await _db.Issues
+            .AsNoTracking()
+            .Where(x =>
+                x.Id == id &&
+                x.ReporterId == actorId)
+            .Select(x => new
+            {
+                x.Id,
+                x.Title,
+                x.Description,
+                x.CreatedAt,
+                x.ModerationStatus,
+                x.ModerationReason,
+                x.ModeratedAt,
+                x.IsArchived
+            })
+            .SingleOrDefaultAsync();
+
+        if (issue == null)
+            return NotFound();
+
+        // The rejection page is only for submissions
+        // currently rejected by moderation.
+        if (issue.ModerationStatus !=
+            IssueModerationStatusLookup.Rejected)
+        {
+            if (issue.IsArchived)
+            {
+                TempData["ErrorMessage"] =
+                    "This issue has been archived.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            return RedirectToAction(
+                "Details",
+                "Issue",
+                new { id });
+        }
+
+        ViewBag.IssueId = issue.Id;
+        ViewBag.IssueTitle = issue.Title;
+        ViewBag.IssueDescription = issue.Description;
+        ViewBag.CreatedAt = issue.CreatedAt;
+        ViewBag.ModeratedAt = issue.ModeratedAt;
+        ViewBag.IsArchived = issue.IsArchived;
+
+        // Let the existing Edit action enforce its
+        // own eligibility and authorization rules.
+        ViewBag.CanEdit = !issue.IsArchived;
+
+        ViewBag.RejectionReason =
+            string.IsNullOrWhiteSpace(issue.ModerationReason)
+                ? "No detailed rejection reason was recorded."
+                : issue.ModerationReason;
+
+        Response.Headers.CacheControl =
+            "private, no-store, max-age=0";
+
+        return View();
+    }
+
+    // ==========================================
+    // MARK ONE NOTIFICATION READ
+    // ==========================================
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkRead(int id)
     {
-        if (id <= 0) return NotFound();
+        if (id <= 0)
+            return NotFound();
 
         try
         {
-            await _notifications.MarkReadAsync(id, ActorId);
+            await _notifications.MarkReadAsync(
+                id,
+                ActorId);
         }
-        catch (System.Collections.Generic.KeyNotFoundException)
+        catch (KeyNotFoundException)
         {
             return NotFound();
         }
@@ -165,19 +329,38 @@ public sealed class NotificationController : Controller
             return Forbid();
         }
 
+        TempData["SuccessMessage"] =
+            "Notification marked as read.";
+
         return RedirectToAction(nameof(Index));
     }
+
+    // ==========================================
+    // MARK ALL MY NOTIFICATIONS READ
+    // ==========================================
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkAllRead()
     {
-        var items = await _notifications.GetMineAsync(ActorId);
+        int actorId = ActorId;
+
+        var items = await _notifications.GetMineAsync(
+            actorId);
 
         foreach (var item in items.Where(x => !x.IsRead))
         {
-            await _notifications.MarkReadAsync(
-                item.Id, ActorId);
+            try
+            {
+                await _notifications.MarkReadAsync(
+                    item.Id,
+                    actorId);
+            }
+            catch (KeyNotFoundException)
+            {
+                // The notification may have been
+                // removed by another operation.
+            }
         }
 
         TempData["SuccessMessage"] =

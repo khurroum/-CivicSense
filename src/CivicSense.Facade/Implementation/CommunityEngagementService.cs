@@ -22,6 +22,7 @@ public sealed class CommunityEngagementService
     private readonly ApplicationDbContext _db;
     private readonly IIssueConfirmationService _confirmations;
 
+    // Preferred constructor for dependency injection.
     public CommunityEngagementService(
         ApplicationDbContext db,
         IIssueConfirmationService confirmations)
@@ -30,12 +31,27 @@ public sealed class CommunityEngagementService
         _confirmations = confirmations;
     }
 
-    private async Task RequireActiveAsync(
-        int actorId, CancellationToken ct)
+    // Compatibility constructor for existing tests and
+    // code that previously passed IIssueCommentService.
+    public CommunityEngagementService(
+        ApplicationDbContext db,
+        IIssueConfirmationService confirmations,
+        IIssueCommentService comments)
+        : this(db, confirmations)
     {
-        bool active = await _db.Users.AsNoTracking()
+        ArgumentNullException.ThrowIfNull(comments);
+    }
+
+    private async Task RequireActiveAsync(
+        int actorId,
+        CancellationToken ct)
+    {
+        bool active = await _db.Users
+            .AsNoTracking()
             .AnyAsync(x =>
-                x.Id == actorId && x.IsActive, ct);
+                x.Id == actorId &&
+                x.IsActive,
+                ct);
 
         if (!active)
             throw new UnauthorizedAccessException(
@@ -43,54 +59,63 @@ public sealed class CommunityEngagementService
     }
 
     private async Task RequireResidentAsync(
-        int actorId, CancellationToken ct)
+        int actorId,
+        CancellationToken ct)
     {
-        bool allowed = await _db.Users.AsNoTracking()
+        bool resident = await _db.Users
+            .AsNoTracking()
             .AnyAsync(x =>
                 x.Id == actorId &&
                 x.IsActive &&
-                x.Role == UserRoleLookup.Resident, ct);
+                x.Role == UserRoleLookup.Resident,
+                ct);
 
-        if (!allowed)
+        if (!resident)
             throw new UnauthorizedAccessException(
                 "Only Residents can participate.");
     }
 
     private async Task<Issue?> PublishedIssueAsync(
-        int issueId, CancellationToken ct)
+        int issueId,
+        CancellationToken ct)
     {
         if (issueId <= 0)
             return null;
 
-        var issue = await _db.Issues.AsNoTracking()
-            .SingleOrDefaultAsync(x => x.Id == issueId, ct);
+        var issue = await _db.Issues
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                x => x.Id == issueId,
+                ct);
 
-        return issue != null && IssueAccess.IsPublished(issue)
+        return issue != null &&
+               IssueAccess.IsPublished(issue)
             ? issue
             : null;
     }
 
     private async Task<Issue> RequirePublishedAsync(
-        int issueId, CancellationToken ct)
+        int issueId,
+        CancellationToken ct)
     {
         return await PublishedIssueAsync(issueId, ct)
             ?? throw new KeyNotFoundException(
-                "This community report is unavailable.");
+                "This community issue is unavailable.");
     }
 
     private static string ValidateContent(string? content)
     {
-        string result = content?.Trim() ?? "";
+        string text = content?.Trim() ?? string.Empty;
 
-        if (result.Length == 0)
+        if (text.Length == 0)
             throw new ValidationException(
                 "Please write a comment.");
 
-        if (result.Length > MaxCommentLength)
+        if (text.Length > MaxCommentLength)
             throw new ValidationException(
                 "Comments cannot exceed 2000 characters.");
 
-        return result;
+        return text;
     }
 
     private async Task NotifyAsync(
@@ -103,11 +128,16 @@ public sealed class CommunityEngagementService
         string type,
         CancellationToken ct)
     {
-        if (recipientId <= 0 || recipientId == actorId)
+        if (recipientId <= 0 ||
+            recipientId == actorId)
             return;
 
-        bool active = await _db.Users.AsNoTracking()
-            .AnyAsync(x => x.Id == recipientId && x.IsActive, ct);
+        bool active = await _db.Users
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.Id == recipientId &&
+                x.IsActive,
+                ct);
 
         if (!active)
             return;
@@ -125,13 +155,21 @@ public sealed class CommunityEngagementService
         });
     }
 
+    // =========================================
+    // GET COMMENTS
+    // =========================================
+
     public Task<CommunityEngagementDto?> GetAsync(
         int issueId,
         int actorId,
         CancellationToken cancellationToken = default)
     {
         return GetPageAsync(
-            issueId, actorId, 1, null, cancellationToken);
+            issueId,
+            actorId,
+            1,
+            null,
+            cancellationToken);
     }
 
     public async Task<CommunityEngagementDto?> GetPageAsync(
@@ -148,47 +186,61 @@ public sealed class CommunityEngagementService
         if (await PublishedIssueAsync(issueId, ct) == null)
             return null;
 
-        int confirmations = await _db.IssueConfirmations
-            .AsNoTracking()
-            .CountAsync(x =>
-                x.IssueId == issueId && x.IsConfirmed, ct);
+        int confirmationCount =
+            await _db.IssueConfirmations
+                .AsNoTracking()
+                .CountAsync(x =>
+                    x.IssueId == issueId &&
+                    x.IsConfirmed,
+                    ct);
 
-        bool mine = await _db.IssueConfirmations
-            .AsNoTracking()
-            .AnyAsync(x =>
-                x.IssueId == issueId &&
-                x.UserId == actorId &&
-                x.IsConfirmed, ct);
+        bool currentUserConfirmed =
+            await _db.IssueConfirmations
+                .AsNoTracking()
+                .AnyAsync(x =>
+                    x.IssueId == issueId &&
+                    x.UserId == actorId &&
+                    x.IsConfirmed,
+                    ct);
 
-        // Internal comments never appear in the community.
-        var query = _db.IssueComments.AsNoTracking()
+        var query = _db.IssueComments
+            .AsNoTracking()
             .Where(x =>
-                x.IssueId == issueId && !x.IsInternal);
+                x.IssueId == issueId &&
+                !x.IsInternal);
 
         int visibleCount = await query
             .CountAsync(x => !x.IsDeleted, ct);
 
-        // Include deleted roots as conversation placeholders
-        // if their replies still exist.
-        var roots = query
-            .Where(x =>
-                x.ParentCommentId == null &&
-                (!x.IsDeleted ||
-                 query.Any(reply =>
-                     reply.ParentCommentId == x.Id &&
-                     !reply.IsDeleted)));
+        // Keep deleted parent comments only when
+        // they have visible replies.
+        var roots = query.Where(x =>
+            x.ParentCommentId == null &&
+            (
+                !x.IsDeleted ||
+                query.Any(reply =>
+                    reply.ParentCommentId == x.Id &&
+                    !reply.IsDeleted)
+            ));
 
         int rootCount = await roots.CountAsync(ct);
 
-        int pages = Math.Max(
-            1, (int)Math.Ceiling(rootCount / (double)PageSize));
+        int totalPages = Math.Max(
+            1,
+            (int)Math.Ceiling(
+                rootCount / (double)PageSize));
 
-        int current = Math.Clamp(page, 1, pages);
+        int currentPage = Math.Clamp(
+            page,
+            1,
+            totalPages);
 
         if (focusCommentId is > 0)
         {
             var target = await query
-                .Where(x => x.Id == focusCommentId)
+                .Where(x =>
+                    x.Id == focusCommentId &&
+                    !x.IsDeleted)
                 .Select(x => new
                 {
                     x.Id,
@@ -198,8 +250,8 @@ public sealed class CommunityEngagementService
 
             if (target != null)
             {
-                int rootId = target.ParentCommentId
-                    ?? target.Id;
+                int rootId =
+                    target.ParentCommentId ?? target.Id;
 
                 var focusRoot = await roots
                     .Where(x => x.Id == rootId)
@@ -212,56 +264,72 @@ public sealed class CommunityEngagementService
 
                 if (focusRoot != null)
                 {
-                    int newer = await roots.CountAsync(x =>
-                        x.CreatedAt > focusRoot.CreatedAt ||
-                        (x.CreatedAt == focusRoot.CreatedAt &&
-                         x.Id > focusRoot.Id), ct);
+                    int newer = await roots.CountAsync(
+                        x =>
+                            x.CreatedAt >
+                                focusRoot.CreatedAt ||
+                            (
+                                x.CreatedAt ==
+                                    focusRoot.CreatedAt &&
+                                x.Id > focusRoot.Id
+                            ),
+                        ct);
 
-                    current = newer / PageSize + 1;
+                    currentPage =
+                        newer / PageSize + 1;
                 }
             }
         }
 
-        var selectedIds = await roots
+        var rootIds = await roots
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Skip((current - 1) * PageSize)
+            .Skip((currentPage - 1) * PageSize)
             .Take(PageSize)
             .Select(x => x.Id)
             .ToListAsync(ct);
 
         var comments = await query
             .Where(x =>
-                selectedIds.Contains(x.Id) ||
-                (x.ParentCommentId.HasValue &&
-                 selectedIds.Contains(x.ParentCommentId.Value) &&
-                 !x.IsDeleted))
+                rootIds.Contains(x.Id) ||
+                (
+                    x.ParentCommentId.HasValue &&
+                    rootIds.Contains(
+                        x.ParentCommentId.Value) &&
+                    !x.IsDeleted
+                ))
             .OrderBy(x => x.CreatedAt)
             .ThenBy(x => x.Id)
             .Select(x => new CommunityPublicCommentDto
             {
                 Id = x.Id,
                 ParentCommentId = x.ParentCommentId,
-                Content = x.IsDeleted ? "" : x.Content,
-                IsDeleted = x.IsDeleted,
-                IsMine = x.UserId == actorId,
+                Content = x.IsDeleted
+                    ? string.Empty
+                    : x.Content,
                 CreatedAt = x.CreatedAt,
-                UpdatedAt = x.UpdatedAt
+                UpdatedAt = x.UpdatedAt,
+                IsDeleted = x.IsDeleted,
+                IsMine = x.UserId == actorId
             })
             .ToListAsync(ct);
 
         return new CommunityEngagementDto
         {
             IssueId = issueId,
-            ConfirmationCount = confirmations,
-            CurrentUserConfirmed = mine,
+            ConfirmationCount = confirmationCount,
+            CurrentUserConfirmed = currentUserConfirmed,
             PublicCommentCount = visibleCount,
-            CommentPage = current,
-            CommentTotalPages = pages,
+            CommentPage = currentPage,
+            CommentTotalPages = totalPages,
             TopLevelCommentCount = rootCount,
             Comments = comments
         };
     }
+
+    // =========================================
+    // CONFIRM / WITHDRAW
+    // =========================================
 
     public async Task SetConfirmationAsync(
         int issueId,
@@ -270,14 +338,22 @@ public sealed class CommunityEngagementService
         CancellationToken cancellationToken = default)
     {
         await RequireResidentAsync(
-            actorId, cancellationToken);
+            actorId,
+            cancellationToken);
 
         await RequirePublishedAsync(
-            issueId, cancellationToken);
+            issueId,
+            cancellationToken);
 
         await _confirmations.ConfirmAsync(
-            issueId, actorId, confirmed);
+            issueId,
+            actorId,
+            confirmed);
     }
+
+    // =========================================
+    // ADD TOP-LEVEL COMMENT
+    // =========================================
 
     public async Task AddPublicCommentAsync(
         int issueId,
@@ -289,7 +365,10 @@ public sealed class CommunityEngagementService
 
         await RequireResidentAsync(actorId, ct);
 
-        var issue = await RequirePublishedAsync(issueId, ct);
+        var issue = await RequirePublishedAsync(
+            issueId,
+            ct);
+
         string text = ValidateContent(content);
 
         var comment = new IssueComment
@@ -303,12 +382,11 @@ public sealed class CommunityEngagementService
             CreatedAt = DateTime.UtcNow
         };
 
-        // Allocate the comment ID before creating its
-        // linked notification, within one transaction.
         await using var transaction =
             await _db.Database.BeginTransactionAsync(ct);
 
         _db.IssueComments.Add(comment);
+
         await _db.SaveChangesAsync(ct);
 
         await NotifyAsync(
@@ -322,8 +400,13 @@ public sealed class CommunityEngagementService
             ct);
 
         await _db.SaveChangesAsync(ct);
+
         await transaction.CommitAsync(ct);
     }
+
+    // =========================================
+    // ADD THREADED REPLY
+    // =========================================
 
     public async Task AddReplyAsync(
         int issueId,
@@ -335,6 +418,7 @@ public sealed class CommunityEngagementService
         var ct = cancellationToken;
 
         await RequireResidentAsync(actorId, ct);
+
         await RequirePublishedAsync(issueId, ct);
 
         if (parentCommentId <= 0)
@@ -343,30 +427,35 @@ public sealed class CommunityEngagementService
 
         string text = ValidateContent(content);
 
-        var parent = await _db.IssueComments.AsNoTracking()
+        var parent = await _db.IssueComments
+            .AsNoTracking()
             .SingleOrDefaultAsync(x =>
                 x.Id == parentCommentId &&
                 x.IssueId == issueId &&
-                !x.IsDeleted &&
-                !x.IsInternal, ct);
+                !x.IsInternal &&
+                !x.IsDeleted,
+                ct);
 
         if (parent == null)
             throw new ValidationException(
-                "The comment is no longer available.");
+                "The original comment is unavailable.");
 
-        int rootId = parent.ParentCommentId ?? parent.Id;
+        int rootId =
+            parent.ParentCommentId ?? parent.Id;
 
-        var root = await _db.IssueComments.AsNoTracking()
+        var root = await _db.IssueComments
+            .AsNoTracking()
             .SingleOrDefaultAsync(x =>
                 x.Id == rootId &&
                 x.IssueId == issueId &&
-                !x.IsDeleted &&
+                x.ParentCommentId == null &&
                 !x.IsInternal &&
-                x.ParentCommentId == null, ct);
+                !x.IsDeleted,
+                ct);
 
         if (root == null)
             throw new ValidationException(
-                "The discussion is unavailable.");
+                "The discussion is no longer available.");
 
         var reply = new IssueComment
         {
@@ -383,10 +472,9 @@ public sealed class CommunityEngagementService
             await _db.Database.BeginTransactionAsync(ct);
 
         _db.IssueComments.Add(reply);
+
         await _db.SaveChangesAsync(ct);
 
-        // Notify the comment being replied to, not
-        // always the root author.
         await NotifyAsync(
             parent.UserId,
             actorId,
@@ -398,8 +486,13 @@ public sealed class CommunityEngagementService
             ct);
 
         await _db.SaveChangesAsync(ct);
+
         await transaction.CommitAsync(ct);
     }
+
+    // =========================================
+    // EDIT OWN COMMENT OR REPLY
+    // =========================================
 
     public async Task EditCommentAsync(
         int issueId,
@@ -411,6 +504,7 @@ public sealed class CommunityEngagementService
         var ct = cancellationToken;
 
         await RequireResidentAsync(actorId, ct);
+
         await RequirePublishedAsync(issueId, ct);
 
         string text = ValidateContent(content);
@@ -420,7 +514,8 @@ public sealed class CommunityEngagementService
                 x.Id == commentId &&
                 x.IssueId == issueId &&
                 !x.IsInternal &&
-                !x.IsDeleted, ct);
+                !x.IsDeleted,
+                ct);
 
         if (comment == null)
             throw new KeyNotFoundException(
@@ -436,6 +531,10 @@ public sealed class CommunityEngagementService
         await _db.SaveChangesAsync(ct);
     }
 
+    // =========================================
+    // DELETE OWN COMMENT OR REPLY
+    // =========================================
+
     public async Task DeleteCommentAsync(
         int issueId,
         int actorId,
@@ -445,6 +544,7 @@ public sealed class CommunityEngagementService
         var ct = cancellationToken;
 
         await RequireResidentAsync(actorId, ct);
+
         await RequirePublishedAsync(issueId, ct);
 
         var comment = await _db.IssueComments
@@ -452,7 +552,8 @@ public sealed class CommunityEngagementService
                 x.Id == commentId &&
                 x.IssueId == issueId &&
                 !x.IsInternal &&
-                !x.IsDeleted, ct);
+                !x.IsDeleted,
+                ct);
 
         if (comment == null)
             throw new KeyNotFoundException(

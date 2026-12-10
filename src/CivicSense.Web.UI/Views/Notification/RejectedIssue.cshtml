@@ -1,0 +1,138 @@
+﻿@{
+    ViewData["Title"] = "Issue Rejected";
+
+    int issueId = (int)ViewBag.IssueId;
+
+    string title = ViewBag.IssueTitle ?? "Civic Report";
+    string description = ViewBag.IssueDescription ?? "";
+    string reason = ViewBag.RejectionReason ?? "";
+
+    bool canEdit = ViewBag.CanEdit == true;
+    bool isArchived = ViewBag.IsArchived == true;
+}
+
+<div class="mx-auto max-w-3xl space-y-6 pb-16">
+
+    <a asp-controller="Issue"
+       asp-action="Index"
+       class="inline-flex items-center gap-2 text-sm font-bold text-emerald-700">
+        ← Back to My Issues
+    </a>
+
+    <!-- REJECTION HEADER -->
+    <section class="overflow-hidden rounded-2xl border border-red-200 bg-white shadow-sm">
+
+        <div class="border-b border-red-100 bg-red-50 p-6 sm:p-8">
+
+            <div class="flex items-start gap-4">
+
+                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-red-100 text-3xl text-red-700">
+                    !
+                </div>
+
+                <div>
+                    <span class="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">
+                        Rejected
+                    </span>
+
+                    <h1 class="mt-3 text-2xl font-extrabold text-slate-900">
+                        Issue Submission Rejected
+                    </h1>
+
+                    <p class="mt-2 text-sm leading-7 text-slate-600">
+                        Your civic report was not accepted in
+                        its current form. Review the explanation
+                        below to understand what happened.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6 p-6 sm:p-8">
+
+            <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    Your Issue
+                </p>
+
+                <h2 class="mt-2 break-words text-xl font-extrabold text-slate-900">
+                    @title
+                </h2>
+
+                <p class="mt-2 text-xs text-slate-500">
+                    Issue #@issueId
+                </p>
+
+                <p class="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@description</p>
+            </div>
+
+            <!-- REJECTION REASON -->
+            <div class="rounded-xl border border-red-200 bg-red-50 p-5">
+
+                <h3 class="flex items-center gap-2 text-sm font-extrabold text-red-800">
+                    <span>!</span>
+                    Reason for Rejection
+                </h3>
+
+                <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-red-900">@reason</p>
+            </div>
+
+            @if (isArchived)
+            {
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p class="text-sm font-semibold text-amber-900">
+                        This report has been archived.
+                    </p>
+                    <p class="mt-2 text-xs leading-6 text-amber-800">
+                        Archived reports cannot currently be edited.
+                    </p>
+                </div>
+            }
+            else if (canEdit)
+            {
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+                    <h3 class="text-sm font-extrabold text-emerald-800">
+                        What can you do next?
+                    </h3>
+
+                    <p class="mt-2 text-sm leading-7 text-emerald-900">
+                        Review the rejection reason, improve your
+                        report description or supporting pictures,
+                        and use the existing issue-editing workflow
+                        to make corrections.
+                    </p>
+                </div>
+            }
+
+            <div class="flex flex-wrap gap-3">
+
+                @if (canEdit)
+                {
+                    <a asp-controller="Issue"
+                       asp-action="Edit"
+                       asp-route-id="@issueId"
+                       class="inline-flex items-center rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                        Edit My Issue
+                    </a>
+                }
+
+                <a asp-controller="Issue"
+                   asp-action="Index"
+                   class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                    View My Issues
+                </a>
+
+                <a asp-controller="Notification"
+                   asp-action="Index"
+                   class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                    Notification Center
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <p class="text-center text-xs leading-6 text-slate-500">
+        This explanation is visible only to the Resident
+        who submitted the report.
+    </p>
+</div>

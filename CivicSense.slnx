@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/scripts/">
+    <File Path="CivicSense-AuthenticatedAudit.js" />
+    <File Path="Test-CivicSenseBuild.ps1" />
+    <File Path="Test-CivicSenseEndpoints.ps1" />
     <File Path="Test-CivicSenseSecurity.ps1" />
   </Folder>
   <Folder Name="/src/" />
