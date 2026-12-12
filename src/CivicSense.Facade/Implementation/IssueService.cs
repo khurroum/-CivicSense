@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 using CivicSense.DataAccess;
 using CivicSense.DataAccess.Interface;
@@ -68,6 +68,35 @@ namespace CivicSense.Facade.Implementation
 
             await ValidateCategoryAsync(dto.CategoryId);
 
+            // CIVICSENSE_PRIVATE_TYPE_VALIDATE
+            string? requestedPrivateType = null;
+            bool privateTypeWasCustom = false;
+
+            if (dto.IssueType == IssueTypeLookup.PersonalPrivate)
+            {
+                var resolvedType =
+                    PrivateServiceTypeCatalog.Resolve(
+                        dto.RequestedServiceType,
+                        dto.CustomServiceType);
+
+                requestedPrivateType = resolvedType.Name;
+                privateTypeWasCustom = resolvedType.IsCustom;
+
+                if (!privateTypeWasCustom &&
+                    !PrivateServiceTypeCatalog.IsStandard(
+                        requestedPrivateType) &&
+                    !await _context.ServiceProviders
+                        .AsNoTracking()
+                        .AnyAsync(p =>
+                            p.IsActive &&
+                            p.ServiceType == requestedPrivateType))
+                {
+                    throw new ValidationException(
+                        "Select a valid service category " +
+                        "or use Other to specify a new type.");
+                }
+            }
+
             var now = DateTime.UtcNow;
 
             var issue = new Issue
@@ -123,6 +152,23 @@ namespace CivicSense.Facade.Implementation
                         ChangedById = user.Id,
                         Note = "Submission awaiting approval.",
                         ChangedAt = now
+                    });
+
+                await _context.SaveChangesAsync();
+            }
+
+            // CIVICSENSE_PRIVATE_TYPE_SAVE
+            if (dto.IssueType == IssueTypeLookup.PersonalPrivate)
+            {
+                _context.Set<PrivateServiceNeed>().Add(
+                    new PrivateServiceNeed
+                    {
+                        IssueId = issue.Id,
+                        RequestedServiceType =
+                            requestedPrivateType!,
+                        IsCustomType = privateTypeWasCustom,
+                        Status = PrivateServiceNeed.Pending,
+                        CreatedAt = now
                     });
 
                 await _context.SaveChangesAsync();

@@ -1,4 +1,4 @@
-﻿@model CivicSense.Facade.DTOs.IssueCreateDto
+@model CivicSense.Facade.DTOs.IssueCreateDto
 @using CivicSense.Entities
 @using System.Globalization
 
@@ -176,6 +176,11 @@
                class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900"
                aria-live="polite"></p>
         </section>
+
+                @* CIVICSENSE_PRIVATE_COMPONENT *@
+        @await Component.InvokeAsync(
+            "PrivateServiceFields",
+            new { issue = Model })
 
         <!-- 03: LOCATION -->
         <section class="@sectionClass">

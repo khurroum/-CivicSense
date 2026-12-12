@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -355,6 +355,14 @@ namespace CivicSense.Web.UI.Controllers
                 {
                     TempData["SuccessMessage"] =
                         "Issue submitted successfully.";
+                }
+
+                if (model.IssueType == IssueTypeLookup.PersonalPrivate)
+                {
+                    // CIVICSENSE_PRIVATE_REDIRECT
+                    return RedirectToAction(
+                        "MyIssues",
+                        "PrivateService");
                 }
 
                 return RedirectToAction(

@@ -3,56 +3,98 @@
 @using System.Linq
 
 @{
-    ViewData["Title"] = "Find Service Providers";
+    ViewData["Title"] = "Service Provider Directory";
 
     string search = ViewBag.Search as string ?? "";
     string type = ViewBag.ServiceType as string ?? "";
 
-    var types = ViewBag.ServiceTypes
-        as List<string> ?? new List<string>();
+    var types = ViewBag.ServiceTypes as List<string>
+        ?? new List<string>();
 }
 
 <div class="mx-auto max-w-6xl space-y-6 pb-16">
 
-    <header class="flex flex-wrap items-center justify-between gap-4">
+    <header class="flex flex-wrap items-start justify-between gap-4">
+
         <div>
             <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
                 CIVICSENSE AI / PRIVATE SERVICES
             </p>
 
             <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
-                Find a Service Provider
+                Registered Service Providers
             </h1>
 
-            <p class="mt-2 text-sm text-slate-500">
-                Browse Admin-verified providers for
-                home and personal maintenance services.
+            <p class="mt-2 max-w-2xl text-sm leading-7 text-slate-500">
+                Explore verified service categories and
+                available professionals. Provider assignment
+                is handled by CivicSense administrators.
             </p>
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <a asp-controller="ServiceRequest"
-               asp-action="Index"
-               class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700">
-                My Requests
-            </a>
 
             @if (User.IsInRole("Resident"))
             {
-                <a asp-action="Register"
+                <a asp-controller="PrivateService"
+                   asp-action="MyIssues"
                    class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                    My Private Issues
+                </a>
+
+                <a asp-action="Register"
+                   class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700">
                     Become a Provider
+                </a>
+            }
+
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Verify"
+                   class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                    Provider Applications
                 </a>
             }
         </div>
     </header>
 
+    @if (TempData["InfoMessage"] != null)
+    {
+        <div class="rounded-xl bg-blue-50 p-4 text-sm text-blue-800">
+            @TempData["InfoMessage"]
+        </div>
+    }
+
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
             @TempData["ErrorMessage"]
         </div>
     }
+
+    <section class="rounded-2xl border border-emerald-100 bg-emerald-50 p-5">
+
+        <h2 class="text-base font-extrabold text-emerald-900">
+            How Private Service Assignment Works
+        </h2>
+
+        <p class="mt-2 text-sm leading-7 text-emerald-900">
+            First, create a Personal / Private issue.
+            Then select the type of provider you need,
+            such as Plumbing, Electrical or Cleaning.
+            An Admin reviews your request and assigns
+            an eligible verified provider.
+        </p>
+
+        @if (User.IsInRole("Resident"))
+        {
+            <a asp-controller="Issue"
+               asp-action="Create"
+               class="mt-4 inline-flex rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                + Create Private Issue
+            </a>
+        }
+    </section>
 
     <form asp-action="Index"
           method="get"
@@ -60,16 +102,18 @@
 
         <input name="search"
                value="@search"
-               placeholder="Search provider, service, or area"
+               placeholder="Search services or areas"
                class="min-h-12 rounded-xl border border-slate-200 px-4 text-sm" />
 
         <select name="serviceType"
                 class="min-h-12 rounded-xl border border-slate-200 bg-white px-4 text-sm">
-            <option value="">All Services</option>
+
+            <option value="">All Service Categories</option>
 
             @foreach (var item in types)
             {
-                <option value="@item" selected="@(item == type)">
+                <option value="@item"
+                        selected="@(item == type)">
                     @item
                 </option>
             }
@@ -83,24 +127,26 @@
 
     <div class="flex items-center justify-between">
         <h2 class="text-lg font-extrabold text-slate-900">
-            Verified Professionals
+            Verified Providers
         </h2>
 
         <span class="text-sm text-slate-500">
-            @Model.Count available
+            @Model.Count found
         </span>
     </div>
 
     @if (Model.Count == 0)
     {
-        <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center">
+        <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+
             <h3 class="text-lg font-bold text-slate-900">
-                No providers found
+                No verified providers found
             </h3>
 
             <p class="mt-2 text-sm text-slate-500">
-                Try another service type or location.
-                Providers appear after Admin verification.
+                You can still submit a private service
+                requirement. An Admin will review the
+                requested service category.
             </p>
         </div>
     }
@@ -112,14 +158,13 @@
             {
                 <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
-                    <div class="flex items-start justify-between gap-3">
-
-                        <div class="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-100 text-2xl text-emerald-700">
+                    <div class="flex items-center justify-between">
+                        <div class="grid h-12 w-12 place-items-center rounded-xl bg-emerald-100 text-xl">
                             🛠
                         </div>
 
-                        <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-                            ✓ Verified
+                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                            Verified
                         </span>
                     </div>
 
@@ -127,7 +172,7 @@
                         @provider.BusinessName
                     </h3>
 
-                    <p class="mt-2 text-sm font-semibold text-emerald-700">
+                    <p class="mt-2 text-sm font-bold text-emerald-700">
                         @provider.ServiceType
                     </p>
 
@@ -137,34 +182,27 @@
 
                     @if (!string.IsNullOrWhiteSpace(provider.Description))
                     {
-                        <p class="mt-3 line-clamp-3 text-sm leading-6 text-slate-500">
+                        <p class="mt-3 text-sm leading-6 text-slate-500">
                             @provider.Description
                         </p>
                     }
 
-                    <div class="mt-auto space-y-4 pt-6">
+                    <div class="mt-auto border-t border-slate-100 pt-4">
 
-                        <div class="border-t border-slate-100 pt-4">
-                            <p class="text-xs text-slate-500">
-                                Starting price
-                            </p>
+                        <p class="text-xs text-slate-500">
+                            Indicative starting price
+                        </p>
 
-                            <p class="mt-1 text-lg font-extrabold text-slate-900">
-                                @(provider.StartingPrice.HasValue
-                                    ? "৳" + provider.StartingPrice.Value.ToString("N0")
-                                    : "Ask for quotation")
-                            </p>
-                        </div>
+                        <p class="mt-1 text-lg font-extrabold text-slate-900">
+                            @(provider.StartingPrice.HasValue
+                                ? "৳" + provider.StartingPrice.Value.ToString("N0")
+                                : "Not specified")
+                        </p>
 
-                        @if (User.IsInRole("Resident"))
-                        {
-                            <a asp-controller="ServiceRequest"
-                               asp-action="Create"
-                               asp-route-providerId="@provider.Id"
-                               class="block rounded-xl bg-emerald-700 px-5 py-3 text-center text-sm font-bold text-white hover:bg-emerald-800">
-                                Request Service
-                            </a>
-                        }
+                        <p class="mt-3 text-xs leading-6 text-slate-500">
+                            An Admin assigns the provider
+                            after reviewing a private issue.
+                        </p>
                     </div>
                 </article>
             }

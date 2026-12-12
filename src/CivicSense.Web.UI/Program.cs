@@ -1,3 +1,4 @@
+
 using CivicSense.DataAccess;
 using CivicSense.DataAccess.Implementation;
 using CivicSense.DataAccess.Interface;
@@ -14,16 +15,28 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ==========================================
+// MVC + SECURITY FILTERS
+// ==========================================
+
+builder.Services.AddScoped<PermissionMatrixFilter>();
+
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(
         new AutoValidateAntiforgeryTokenAttribute());
+
+    options.Filters.AddService<PermissionMatrixFilter>();
 });
 
 builder.Services.AddProblemDetails();
 
 builder.Services.AddExceptionHandler<
     GlobalExceptionHandler>();
+
+// ==========================================
+// DATABASE
+// ==========================================
 
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
@@ -34,32 +47,27 @@ builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseSqlServer(connectionString));
 
 builder.Services.AddDataAccessServices();
+
 builder.Services.AddScoped<
     IIssueWorkflowQueryRepository,
     IssueWorkflowQueryRepository>();
+
 builder.Services.AddScoped<
     IssueWorkflowQueryRepository>();
+
+// ==========================================
+// BUSINESS SERVICES
+// ==========================================
 
 builder.Services.AddScoped<
     ICategoryService, CategoryService>();
 
-
-// =====================================
-// STAGE 16: PUBLIC COMMUNITY FEED
-// =====================================
-
 builder.Services.AddScoped<
-    ICommunityFeedService,
-    CommunityFeedService>();
-
-// =====================================
-// STAGE 17: COMMUNITY ENGAGEMENT
-// =====================================
+    ICommunityFeedService, CommunityFeedService>();
 
 builder.Services.AddScoped<
     ICommunityEngagementService,
     CommunityEngagementService>();
-
 
 builder.Services.AddScoped<
     IIssueService, IssueService>();
@@ -106,12 +114,16 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IAccessAdminService, AccessAdminService>();
 
-// NEW: Submission moderation service.
 builder.Services.AddScoped<
     IIssueModerationService, IssueModerationService>();
 
+// ==========================================
+// AUTHENTICATION
+// ==========================================
+
 builder.Services.AddScoped<
-    IAuthorizationHandler, PermissionAuthorizationHandler>();
+    IAuthorizationHandler,
+    PermissionAuthorizationHandler>();
 
 builder.Services.AddScoped<CustomCookieEvents>();
 
@@ -121,9 +133,12 @@ builder.Services
     .AddCookie(options =>
     {
         options.Cookie.Name = "CivicSense.Auth";
+
         options.Cookie.HttpOnly = true;
+
         options.Cookie.SecurePolicy =
             CookieSecurePolicy.Always;
+
         options.Cookie.SameSite =
             SameSiteMode.Lax;
 
@@ -141,6 +156,10 @@ builder.Services
             typeof(CustomCookieEvents);
     });
 
+// ==========================================
+// AUTHORIZATION POLICIES
+// ==========================================
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(
@@ -148,6 +167,7 @@ builder.Services.AddAuthorization(options =>
         policy =>
         {
             policy.RequireAuthenticatedUser();
+
             policy.AddRequirements(
                 new PermissionRequirement(
                     PermissionCodes.ManageCategories));
@@ -159,6 +179,7 @@ builder.Services.AddAuthorization(options =>
         {
             policy.RequireAuthenticatedUser();
             policy.RequireRole("Admin");
+
             policy.AddRequirements(
                 new PermissionRequirement(
                     PermissionCodes.ManageAccess));
@@ -170,11 +191,13 @@ builder.Services.AddAuthorization(options =>
         {
             policy.RequireAuthenticatedUser();
             policy.RequireRole("Admin");
+
             policy.AddRequirements(
                 new PermissionRequirement(
                     PermissionCodes.ModerateIssues));
         });
 
+    // Default: authenticated account required.
     options.FallbackPolicy =
         new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
@@ -186,15 +209,13 @@ builder.Services.AddAntiforgery(options =>
     options.HeaderName = "X-CSRF-TOKEN";
 });
 
-
-// =====================================
-// STAGE 15: CIVICSENSE API CLIENT
-// =====================================
+// ==========================================
+// AI API CLIENT
+// ==========================================
 
 string aiApiBaseUrl =
     builder.Configuration["AiApi:BaseUrl"]
     ?? "https://localhost:7064/";
-
 
 builder.Services.AddHttpClient<AiTriageApiClient>(
     client =>
@@ -202,11 +223,13 @@ builder.Services.AddHttpClient<AiTriageApiClient>(
         client.BaseAddress =
             new Uri(aiApiBaseUrl);
 
-        // Slightly longer than the API's
-        // four-minute local inference timeout.
         client.Timeout =
             TimeSpan.FromMinutes(5);
     });
+
+// ==========================================
+// BUILD
+// ==========================================
 
 var app = builder.Build();
 
@@ -225,11 +248,30 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// ==========================================
+// PERMISSION CATALOGUE SEED
+// ==========================================
+
+// Tables must already exist through your
+// existing EF Core migrations.
+//
+// Seed missing permissions without replacing
+// user overrides or permission groups.
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider
+        .GetRequiredService<ApplicationDbContext>();
+
+    await CivicPermissionCatalog.SeedAsync(db);
+}
+
+// ==========================================
+// ROUTING
+// ==========================================
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
-
-

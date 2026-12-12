@@ -1,0 +1,130 @@
+﻿@model CivicSense.Web.UI.Models.PrivateServiceSelectionViewModel
+
+@{
+    ViewData["Title"] = "Choose Service Category";
+}
+
+<div class="mx-auto max-w-3xl space-y-6 pb-16">
+
+    <a asp-action="MyIssues"
+       class="text-sm font-bold text-emerald-700">
+        ← My Private Issues
+    </a>
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            PRIVATE ISSUE / #@Model.IssueId
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            What Type of Service Do You Need?
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            @Model.IssueTitle
+        </p>
+    </header>
+
+    <form asp-action="SelectType"
+          method="post"
+          class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="IssueId" type="hidden" />
+
+        <div asp-validation-summary="All"
+             class="text-sm text-red-600"></div>
+
+        <div>
+            <label asp-for="ServiceType"
+                   class="mb-3 block text-sm font-bold text-slate-700">
+                Service Provider Category *
+            </label>
+
+            <select asp-for="ServiceType"
+                    id="serviceTypeSelect"
+                    required
+                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+
+                <option value="">Select a category</option>
+
+                @foreach (string type in Model.AvailableTypes)
+                {
+                    <option value="@type">@type</option>
+                }
+
+                <option value="Other">
+                    Other — Specify Another Type
+                </option>
+            </select>
+
+            <span asp-validation-for="ServiceType"
+                  class="text-xs text-red-600"></span>
+        </div>
+
+        <div id="customServiceSection"
+             class="hidden">
+
+            <label asp-for="CustomServiceType"
+                   class="mb-2 block text-sm font-bold text-slate-700">
+                Specify Required Provider Type *
+            </label>
+
+            <input asp-for="CustomServiceType"
+                   id="customServiceType"
+                   maxlength="100"
+                   placeholder="e.g. Water tank repair specialist"
+                   class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
+
+            <span asp-validation-for="CustomServiceType"
+                  class="text-xs text-red-600"></span>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm leading-7 text-emerald-900">
+            You are choosing the type of service only.
+            An Admin will review matching providers
+            and assign an available verified professional.
+        </div>
+
+        <button type="submit"
+                class="w-full rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+            Submit for Admin Review
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const select =
+                document.getElementById("serviceTypeSelect");
+
+            const section =
+                document.getElementById("customServiceSection");
+
+            const custom =
+                document.getElementById("customServiceType");
+
+            function updateCustomInput() {
+                const isOther = select.value === "Other";
+
+                section.classList.toggle(
+                    "hidden", !isOther);
+
+                custom.required = isOther;
+
+                if (!isOther) {
+                    custom.value = "";
+                }
+            }
+
+            select.addEventListener(
+                "change", updateCustomInput);
+
+            updateCustomInput();
+        })();
+    </script>
+}

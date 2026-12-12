@@ -1,4 +1,32 @@
-﻿@model CivicSense.Web.UI.Models.ResidentDashboardViewModel
+@* CS PRIVATE NAV PERMISSION FLAGS *@
+@inject CivicSense.Facade.Interface.IPermissionService CSPrivateNavPermissions
+@{
+    int.TryParse(
+        User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier
+        )?.Value,
+        out int csPrivateNavId
+    );
+
+    bool csPrivateView = csPrivateNavId > 0 &&
+        await CSPrivateNavPermissions.HasPermissionAsync(
+            csPrivateNavId,
+            CivicSense.Entities.PermissionCodes.ServicesViewOwn
+        );
+
+    bool csProviderApply = csPrivateNavId > 0 &&
+        await CSPrivateNavPermissions.HasPermissionAsync(
+            csPrivateNavId,
+            CivicSense.Entities.PermissionCodes.ProvidersApply
+        );
+
+    bool csProviderDirectory = csPrivateNavId > 0 &&
+        await CSPrivateNavPermissions.HasPermissionAsync(
+            csPrivateNavId,
+            CivicSense.Entities.PermissionCodes.ProvidersView
+        );
+}
+@model CivicSense.Web.UI.Models.ResidentDashboardViewModel
 @using CivicSense.Entities
 
 @{
@@ -229,7 +257,51 @@
                 </div>
 
 
-                <!-- COMMUNITY -->
+                <!-- CS PRIVATE RESIDENT DESKTOP MENU -->
+@if (csPrivateView || csProviderApply || csProviderDirectory)
+{
+    <div class="mb-[26px]">
+        <p class="@navHeading">PRIVATE SERVICES</p>
+
+        @if (csPrivateView)
+        {
+            <a asp-controller="PrivateService"
+               asp-action="MyIssues"
+               class="@navLink">
+                <span class="@navIcon">⌂</span>
+                My Private Issues
+            </a>
+
+            <a asp-controller="ServiceRequest"
+               asp-action="Index"
+               class="@navLink">
+                <span class="@navIcon">▤</span>
+                Service Requests
+            </a>
+        }
+
+        @if (csProviderDirectory)
+        {
+            <a asp-controller="ServiceProvider"
+               asp-action="Index"
+               class="@navLink">
+                <span class="@navIcon">◇</span>
+                Provider Directory
+            </a>
+        }
+
+        @if (csProviderApply)
+        {
+            <a asp-controller="ServiceProvider"
+               asp-action="MyProfile"
+               class="@navLink">
+                <span class="@navIcon">＋</span>
+                Become a Provider
+            </a>
+        }
+    </div>
+}
+<!-- COMMUNITY -->
 
                 <div class="mb-[26px]">
 
@@ -459,7 +531,36 @@
 
                             </form>
 
-                        </nav>
+                        <!-- CS PRIVATE RESIDENT MOBILE MENU -->
+@if (csPrivateView)
+{
+    <a asp-controller="PrivateService"
+       asp-action="MyIssues">
+        My Private Issues
+    </a>
+
+    <a asp-controller="ServiceRequest"
+       asp-action="Index">
+        Service Requests
+    </a>
+}
+
+@if (csProviderDirectory)
+{
+    <a asp-controller="ServiceProvider"
+       asp-action="Index">
+        Provider Directory
+    </a>
+}
+
+@if (csProviderApply)
+{
+    <a asp-controller="ServiceProvider"
+       asp-action="MyProfile">
+        Become a Provider
+    </a>
+}
+</nav>
 
                     </details>
 

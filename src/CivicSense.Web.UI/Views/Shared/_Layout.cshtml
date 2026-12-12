@@ -1,4 +1,37 @@
-﻿
+@* CS SHARED PRIVATE NAV FLAGS *@
+@{
+    int.TryParse(
+        User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier
+        )?.Value,
+        out int csSharedPrivateId
+    );
+
+    bool csSharedPrivateView = csSharedPrivateId > 0 &&
+        await PermissionService.HasPermissionAsync(
+            csSharedPrivateId,
+            CivicSense.Entities.PermissionCodes.ServicesViewOwn
+        );
+
+    bool csSharedProviderApply = csSharedPrivateId > 0 &&
+        await PermissionService.HasPermissionAsync(
+            csSharedPrivateId,
+            CivicSense.Entities.PermissionCodes.ProvidersApply
+        );
+
+    bool csSharedProviderReview = csSharedPrivateId > 0 &&
+        await PermissionService.HasPermissionAsync(
+            csSharedPrivateId,
+            CivicSense.Entities.PermissionCodes.ProvidersReview
+        );
+
+    bool csSharedProviderDirectory = csSharedPrivateId > 0 &&
+        await PermissionService.HasPermissionAsync(
+            csSharedPrivateId,
+            CivicSense.Entities.PermissionCodes.ProvidersView
+        );
+}
+
 @using System.Security.Claims
 @using CivicSense.Entities
 
@@ -400,7 +433,68 @@
                 }
 
 
-                <!-- COMMUNITY NAVIGATION -->
+                <!-- CS PRIVATE SHARED DESKTOP MENU -->
+@if (isResident || isAdmin)
+{
+    <div class="mb-[27px]">
+        <span class="@navHeading">PRIVATE SERVICES</span>
+
+        @if (isResident && csSharedPrivateView)
+        {
+            <a asp-controller="PrivateService"
+               asp-action="MyIssues"
+               class="@navLink @navNormal">
+                <span class="@navSymbol">⌂</span>
+                My Private Issues
+            </a>
+
+            <a asp-controller="ServiceRequest"
+               asp-action="Index"
+               class="@navLink @navNormal">
+                <span class="@navSymbol">▤</span>
+                Service Requests
+            </a>
+        }
+
+        @if (isResident && csSharedProviderApply)
+        {
+            <a asp-controller="ServiceProvider"
+               asp-action="MyProfile"
+               class="@navLink @navNormal">
+                <span class="@navSymbol">＋</span>
+                Become a Provider
+            </a>
+        }
+
+        @if (csSharedProviderDirectory)
+        {
+            <a asp-controller="ServiceProvider"
+               asp-action="Index"
+               class="@navLink @navNormal">
+                <span class="@navSymbol">◇</span>
+                Provider Directory
+            </a>
+        }
+
+        @if (isAdmin && csSharedProviderReview)
+        {
+            <a asp-controller="ServiceProvider"
+               asp-action="Verify"
+               class="@navLink @navNormal">
+                <span class="@navSymbol">◇</span>
+                Provider Applications
+            </a>
+
+            <a asp-controller="PrivateService"
+               asp-action="Index"
+               class="@navLink @navNormal">
+                <span class="@navSymbol">▤</span>
+                Private Issue Review
+            </a>
+        }
+    </div>
+}
+<!-- COMMUNITY NAVIGATION -->
 
                 <div class="mb-[27px]">
 
@@ -842,7 +936,46 @@
 
                             </form>
 
-                        </nav>
+                        <!-- CS PRIVATE SHARED MOBILE MENU -->
+@if (isResident && csSharedPrivateView)
+{
+    <a asp-controller="PrivateService"
+       asp-action="MyIssues"
+       class="@mobileLink">
+        My Private Issues
+    </a>
+
+    <a asp-controller="ServiceRequest"
+       asp-action="Index"
+       class="@mobileLink">
+        Service Requests
+    </a>
+}
+
+@if (isResident && csSharedProviderApply)
+{
+    <a asp-controller="ServiceProvider"
+       asp-action="MyProfile"
+       class="@mobileLink">
+        Become a Provider
+    </a>
+}
+
+@if (isAdmin && csSharedProviderReview)
+{
+    <a asp-controller="ServiceProvider"
+       asp-action="Verify"
+       class="@mobileLink">
+        Provider Applications
+    </a>
+
+    <a asp-controller="PrivateService"
+       asp-action="Index"
+       class="@mobileLink">
+        Private Issue Review
+    </a>
+}
+</nav>
 
                     </details>
 

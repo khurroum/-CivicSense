@@ -1,4 +1,32 @@
-﻿@model CivicSense.Web.UI.Models.AdminDashboardViewModel
+@* CS ADMIN PRIVATE NAV FLAGS *@
+@inject CivicSense.Facade.Interface.IPermissionService CSAdminNavPermissions
+@{
+    int.TryParse(
+        User.FindFirst(
+            System.Security.Claims.ClaimTypes.NameIdentifier
+        )?.Value,
+        out int csAdminNavId
+    );
+
+    bool csReviewProviders = csAdminNavId > 0 &&
+        await CSAdminNavPermissions.HasPermissionAsync(
+            csAdminNavId,
+            CivicSense.Entities.PermissionCodes.ProvidersReview
+        );
+
+    bool csAssignProviders = csAdminNavId > 0 &&
+        await CSAdminNavPermissions.HasPermissionAsync(
+            csAdminNavId,
+            CivicSense.Entities.PermissionCodes.ProvidersAssign
+        );
+
+    bool csManageAccess = csAdminNavId > 0 &&
+        await CSAdminNavPermissions.HasPermissionAsync(
+            csAdminNavId,
+            CivicSense.Entities.PermissionCodes.ManageAccess
+        );
+}
+@model CivicSense.Web.UI.Models.AdminDashboardViewModel
 
 @{
     Layout = null;
@@ -235,7 +263,44 @@
                 </div>
 
 
-                <!-- OVERVIEW -->
+                <!-- CS PRIVATE ADMIN DESKTOP MENU -->
+@if (csReviewProviders || csAssignProviders || csManageAccess)
+{
+    <div class="mb-[27px]">
+        <div class="@navCaption">PRIVATE SERVICES</div>
+
+        @if (csReviewProviders)
+        {
+            <a asp-controller="ServiceProvider"
+               asp-action="Verify"
+               class="@navLink">
+                <span class="@navIcon">◇</span>
+                Provider Applications
+            </a>
+        }
+
+        @if (csReviewProviders || csAssignProviders)
+        {
+            <a asp-controller="PrivateService"
+               asp-action="Index"
+               class="@navLink">
+                <span class="@navIcon">▤</span>
+                Private Issue Review
+            </a>
+        }
+
+        @if (csManageAccess)
+        {
+            <a asp-controller="AccessAdmin"
+               asp-action="Users"
+               class="@navLink">
+                <span class="@navIcon">⚙</span>
+                Manage Users & Roles
+            </a>
+        }
+    </div>
+}
+<!-- OVERVIEW -->
 
                 <div class="mb-[27px]">
 
@@ -615,7 +680,23 @@
 
                             </form>
 
-                        </nav>
+                        <!-- CS PRIVATE ADMIN MOBILE MENU -->
+@if (csReviewProviders)
+{
+    <a asp-controller="ServiceProvider"
+       asp-action="Verify">
+        Provider Applications
+    </a>
+}
+
+@if (csReviewProviders || csAssignProviders)
+{
+    <a asp-controller="PrivateService"
+       asp-action="Index">
+        Private Issue Review
+    </a>
+}
+</nav>
 
                     </details>
 

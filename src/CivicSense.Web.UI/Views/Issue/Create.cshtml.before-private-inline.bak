@@ -1,0 +1,1197 @@
+﻿@model CivicSense.Facade.DTOs.IssueCreateDto
+@using CivicSense.Entities
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Report New Issue";
+
+    string fieldClass =
+        "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100";
+
+    string labelClass =
+        "mb-2 block text-sm font-semibold text-slate-700";
+
+    string sectionClass =
+        "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8";
+
+    string errorClass =
+        "mt-1 block text-xs font-medium text-red-600";
+
+    string latitudeValue =
+        Model.Latitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+
+    string longitudeValue =
+        Model.Longitude?.ToString(CultureInfo.InvariantCulture) ?? "";
+}
+
+<div class="mx-auto max-w-6xl space-y-6 pb-12">
+
+    <header class="space-y-3">
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="text-sm font-bold text-emerald-700">
+            ← Back to Dashboard
+        </a>
+
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            CIVICSENSE AI / RESIDENT REPORTING
+        </p>
+
+        <h1 class="text-3xl font-extrabold text-slate-900">
+            Report a New Issue
+        </h1>
+
+        <p class="text-sm text-slate-500">
+            Describe the problem, attach evidence and select its location.
+        </p>
+    </header>
+
+    <form asp-controller="Issue"
+          asp-action="Create"
+          method="post"
+          enctype="multipart/form-data"
+          id="civicIssueForm"
+          class="space-y-6">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 [&.validation-summary-valid]:hidden"
+             role="alert">
+        </div>
+
+        <!-- 01: ISSUE DETAILS -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    01
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Issue Details
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Explain what happened and why it needs attention.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label asp-for="Title" class="@labelClass">
+                        Issue Title *
+                    </label>
+                    <input asp-for="Title"
+                           class="@fieldClass"
+                           minlength="5"
+                           maxlength="200"
+                           placeholder="Example: Broken streetlight near main road" />
+                    <span asp-validation-for="Title" class="@errorClass"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Description" class="@labelClass">
+                        Description *
+                    </label>
+                    <textarea asp-for="Description"
+                              rows="6"
+                              minlength="10"
+                              maxlength="5000"
+                              class="@fieldClass"
+                              placeholder="Describe the issue in detail..."></textarea>
+                    <span asp-validation-for="Description" class="@errorClass"></span>
+                </div>
+
+                <div>
+                    <label asp-for="CategoryId" class="@labelClass">
+                        Category *
+                    </label>
+                    <select asp-for="CategoryId"
+                            asp-items="ViewBag.Categories"
+                            class="@fieldClass">
+                        <option value="">Select Category</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="@errorClass"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 02: ISSUE TYPE -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    02
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Issue Type
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Choose whether the problem is public or private.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-5 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                    <input asp-for="IssueType"
+                           id="issueTypePublic"
+                           type="radio"
+                           value="@IssueTypeLookup.PublicCivic"
+                           class="accent-emerald-700" />
+
+                    <div class="mt-3 text-2xl">🏙️</div>
+                    <h3 class="mt-2 font-bold text-slate-800">
+                        Public Civic Issue
+                    </h3>
+                    <p class="mt-2 text-xs leading-6 text-slate-500">
+                        Roads, drainage, streetlights, waste,
+                        infrastructure and community problems.
+                    </p>
+                </label>
+
+                <label class="cursor-pointer rounded-xl border-2 border-slate-200 p-5 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                    <input asp-for="IssueType"
+                           id="issueTypePrivate"
+                           type="radio"
+                           value="@IssueTypeLookup.PersonalPrivate"
+                           class="accent-emerald-700" />
+
+                    <div class="mt-3 text-2xl">🏠</div>
+                    <h3 class="mt-2 font-bold text-slate-800">
+                        Personal / Private
+                    </h3>
+                    <p class="mt-2 text-xs leading-6 text-slate-500">
+                        Problems involving private homes,
+                        apartments or personal property.
+                    </p>
+                </label>
+            </div>
+
+            <span asp-validation-for="IssueType" class="@errorClass"></span>
+
+            <p id="issueTypeMessage"
+               class="mt-4 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900"
+               aria-live="polite"></p>
+        </section>
+
+        <!-- 03: LOCATION -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    03
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Issue Location
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Search an address, use GPS or select the location manually.
+                    </p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+
+                <div>
+                    <label asp-for="Address" class="@labelClass">
+                        Address / Location Description *
+                    </label>
+                    <input asp-for="Address"
+                           class="@fieldClass"
+                           maxlength="500"
+                           placeholder="Example: Road 5, Uttara, Dhaka" />
+                    <span asp-validation-for="Address" class="@errorClass"></span>
+                </div>
+
+                <!-- NEW: ADDRESS SEARCH -->
+                <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
+                    <label for="locationSearch" class="@labelClass">
+                        Search Location on Map
+                    </label>
+
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <input type="search"
+                               id="locationSearch"
+                               class="@fieldClass"
+                               placeholder="Example: Uttara, Dhaka, Bangladesh"
+                               autocomplete="off" />
+
+                        <button type="button"
+                                id="searchLocationButton"
+                                class="shrink-0 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                            Search Location
+                        </button>
+                    </div>
+
+                    <p class="mt-2 text-xs text-slate-500">
+                        Search a place, then choose a result to move the map marker.
+                        Results are provided by Photon/OpenStreetMap.
+                    </p>
+
+                    <p id="searchStatus"
+                       class="mt-3 text-xs text-slate-600"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <div id="searchResults"
+                         class="mt-3 hidden space-y-2"
+                         aria-label="Location search results"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">
+                            Interactive Location Map
+                        </h3>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Click the map or drag the issue marker to adjust.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            id="useCurrentLocation"
+                            class="rounded-xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                        ◎ Use My Current Location
+                    </button>
+                </div>
+
+                <div id="civicIssueMap"
+                     class="relative isolate z-0 h-[390px] w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                     role="region"
+                     aria-label="Interactive issue location selector"></div>
+
+                <div class="flex flex-wrap gap-5 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-blue-600 ring-2 ring-blue-200"></span>
+                        Your GPS Location
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="h-3 w-3 rounded-full bg-emerald-600"></span>
+                        Selected Issue Location
+                    </span>
+                </div>
+
+                <p id="mapStatus"
+                   class="rounded-xl bg-slate-50 p-3 text-xs leading-6 text-slate-600"
+                   role="status"
+                   aria-live="polite">
+                    Search a location, select it on the map or use GPS.
+                </p>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label asp-for="Latitude" class="@labelClass">
+                            Latitude
+                        </label>
+                        <input asp-for="Latitude"
+                               id="Latitude"
+                               type="number"
+                               step="any"
+                               min="-90"
+                               max="90"
+                               value="@latitudeValue"
+                               class="@fieldClass"
+                               placeholder="Latitude" />
+                        <span asp-validation-for="Latitude" class="@errorClass"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Longitude" class="@labelClass">
+                            Longitude
+                        </label>
+                        <input asp-for="Longitude"
+                               id="Longitude"
+                               type="number"
+                               step="any"
+                               min="-180"
+                               max="180"
+                               value="@longitudeValue"
+                               class="@fieldClass"
+                               placeholder="Longitude" />
+                        <span asp-validation-for="Longitude" class="@errorClass"></span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button type="button"
+                            id="clearMapLocation"
+                            class="text-xs font-bold text-red-700 hover:underline">
+                        Clear Selected Issue Location
+                    </button>
+
+                    <button type="button"
+                            id="focusIssueLocation"
+                            class="text-xs font-bold text-emerald-700 hover:underline">
+                        Show Selected Issue on Map
+                    </button>
+                </div>
+
+                <p class="text-xs leading-6 text-slate-500">
+                    The written address is mandatory. Coordinates are optional.
+                    GPS requires location permission and HTTPS or localhost.
+                    Map selection will not automatically replace your written address.
+                </p>
+            </div>
+        </section>
+
+        <!-- 04: PICTURES -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    04
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Supporting Pictures
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Add photographs that help explain your report.
+                    </p>
+                </div>
+            </div>
+
+            <div id="uploadZone"
+                 class="rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 p-8 text-center">
+                <div class="text-4xl">📷</div>
+
+                <h3 class="mt-3 font-bold text-slate-800">
+                    Upload Issue Pictures
+                </h3>
+
+                <p class="mt-2 text-xs text-slate-500">
+                    JPEG, PNG and WebP · Maximum 5 pictures · 5 MB each
+                </p>
+
+                <input id="issueImages"
+                       name="evidence"
+                       type="file"
+                       accept="image/jpeg,image/png,image/webp"
+                       multiple
+                       class="sr-only" />
+
+                <button type="button"
+                        id="selectImagesButton"
+                        class="mt-5 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                    Choose Pictures
+                </button>
+            </div>
+
+            <p id="imageError"
+               class="mt-3 hidden rounded-xl bg-red-50 p-3 text-xs font-bold text-red-700"
+               role="alert"></p>
+
+            <div class="mt-5 flex justify-between text-sm">
+                <h3 class="font-bold text-slate-700">
+                    Selected Pictures
+                </h3>
+                <span id="imageCounter" class="text-slate-500">
+                    0 / 5
+                </span>
+            </div>
+
+            <div id="imagePreview"
+                 class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"></div>
+        </section>
+
+        <!-- 05: SUBMISSION -->
+        <section class="@sectionClass">
+
+            <div class="mb-6 flex items-start gap-4">
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+                    05
+                </span>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Submit Your Report
+                    </h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        Review your information before submitting.
+                    </p>
+                </div>
+            </div>
+
+            <p id="submissionNotice"
+               class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900"></p>
+
+            <div class="flex flex-wrap justify-end gap-3">
+                <a asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-600">
+                    Cancel
+                </a>
+
+                <button id="submitIssueButton"
+                        type="submit"
+                        class="rounded-xl bg-emerald-700 px-8 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">
+                    Submit Issue
+                </button>
+            </div>
+        </section>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const $ = id => document.getElementById(id);
+
+            const form = $("civicIssueForm");
+            const latInput = $("Latitude");
+            const lngInput = $("Longitude");
+            const addressInput = $("Address");
+            const mapStatus = $("mapStatus");
+            const gpsButton = $("useCurrentLocation");
+
+            // =====================================
+            // ISSUE TYPE
+            // =====================================
+
+            function updateIssueType() {
+                if ($("issueTypePrivate").checked) {
+                    $("issueTypeMessage").textContent =
+                        "Private reports remain restricted to authorized users.";
+
+                    $("submissionNotice").textContent =
+                        "Personal/Private reports do not enter the public civic approval workflow.";
+                } else {
+                    $("issueTypeMessage").textContent =
+                        "Public civic reports require Admin verification.";
+
+                    $("submissionNotice").textContent =
+                        "Your public report will initially have Pending Approval status.";
+                }
+            }
+
+            $("issueTypePublic").addEventListener("change", updateIssueType);
+            $("issueTypePrivate").addEventListener("change", updateIssueType);
+            updateIssueType();
+
+            // =====================================
+            // MAP INITIALIZATION
+            // =====================================
+
+            let map = null;
+            let issueMarker = null;
+            let gpsMarker = null;
+            let gpsAccuracyCircle = null;
+
+            const defaultPosition = [23.8103, 90.4125];
+
+            function validCoordinates(lat, lng) {
+                return Number.isFinite(lat) &&
+                    Number.isFinite(lng) &&
+                    lat >= -90 && lat <= 90 &&
+                    lng >= -180 && lng <= 180;
+            }
+
+            function selectedCoordinates() {
+                const a = latInput.value.trim();
+                const b = lngInput.value.trim();
+
+                if (!a || !b) return null;
+
+                const lat = Number(a);
+                const lng = Number(b);
+
+                return validCoordinates(lat, lng)
+                    ? { lat, lng }
+                    : null;
+            }
+
+            const savedLocation = selectedCoordinates();
+
+            if (typeof L !== "undefined") {
+                map = L.map("civicIssueMap", {
+                    zoomControl: true,
+                    scrollWheelZoom: false
+                }).setView(
+                    savedLocation
+                        ? [savedLocation.lat, savedLocation.lng]
+                        : defaultPosition,
+                    savedLocation ? 16 : 12
+                );
+
+                L.tileLayer(
+                    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    {
+                        maxZoom: 19,
+                        attribution:
+                            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    }
+                ).addTo(map);
+
+                map.on("click", event => {
+                    setIssueLocation(
+                        event.latlng.lat,
+                        event.latlng.lng
+                    );
+                });
+
+                if (savedLocation) {
+                    setIssueLocation(
+                        savedLocation.lat,
+                        savedLocation.lng,
+                        false
+                    );
+                }
+
+                window.addEventListener("resize", () => {
+                    map.invalidateSize();
+                });
+
+                setTimeout(() => map.invalidateSize(), 150);
+            } else {
+                mapStatus.textContent =
+                    "Map unavailable. Please enter the address manually.";
+            }
+
+            // =====================================
+            // ISSUE LOCATION MARKER
+            // =====================================
+
+            function setIssueLocation(lat, lng, moveMap = true) {
+                if (!validCoordinates(lat, lng)) {
+                    mapStatus.textContent = "Invalid location coordinates.";
+                    return;
+                }
+
+                latInput.value = lat.toFixed(6);
+                lngInput.value = lng.toFixed(6);
+
+                if (map) {
+                    if (!issueMarker) {
+                        // Green issue marker
+                        const greenMarker = L.divIcon({
+                            className: "",
+                            html: `
+                                        <div style="
+                                            width:24px;
+                                            height:24px;
+                                            background:#059669;
+                                            border:3px solid white;
+                                            border-radius:50% 50% 50% 0;
+                                            transform:rotate(-45deg);
+                                            box-shadow:0 2px 8px #0005;">
+                                        </div>`,
+                            iconSize: [30, 30],
+                            iconAnchor: [12, 27]
+                        });
+
+                        issueMarker = L.marker(
+                            [lat, lng],
+                            {
+                                draggable: true,
+                                icon: greenMarker,
+                                title: "Selected Issue Location"
+                            }
+                        ).addTo(map);
+
+                        issueMarker.bindPopup(
+                            "Selected Issue Location — drag to adjust"
+                        );
+
+                        issueMarker.on("dragend", () => {
+                            const point = issueMarker.getLatLng();
+
+                            setIssueLocation(
+                                point.lat,
+                                point.lng,
+                                false
+                            );
+                        });
+                    } else {
+                        issueMarker.setLatLng([lat, lng]);
+                    }
+
+                    if (moveMap) {
+                        map.setView([lat, lng], 16);
+                    }
+                }
+
+                mapStatus.textContent =
+                    "Selected issue location: " +
+                    lat.toFixed(6) + ", " +
+                    lng.toFixed(6);
+            }
+
+            function clearIssueLocation() {
+                latInput.value = "";
+                lngInput.value = "";
+
+                if (map && issueMarker) {
+                    map.removeLayer(issueMarker);
+                    issueMarker = null;
+                }
+
+                mapStatus.textContent =
+                    "Issue coordinates cleared. You can still submit with an address.";
+            }
+
+            $("clearMapLocation")
+                .addEventListener("click", clearIssueLocation);
+
+            $("focusIssueLocation")
+                .addEventListener("click", () => {
+                    if (map && issueMarker) {
+                        map.setView(issueMarker.getLatLng(), 16);
+                    } else {
+                        mapStatus.textContent =
+                            "Select an issue location first.";
+                    }
+                });
+
+            function updateManualCoordinates() {
+                const latText = latInput.value.trim();
+                const lngText = lngInput.value.trim();
+
+                if (!latText && !lngText) {
+                    clearIssueLocation();
+                    return;
+                }
+
+                if (!latText || !lngText) {
+                    mapStatus.textContent =
+                        "Enter both coordinates or leave both blank.";
+                    return;
+                }
+
+                const lat = Number(latText);
+                const lng = Number(lngText);
+
+                if (validCoordinates(lat, lng)) {
+                    setIssueLocation(lat, lng);
+                } else {
+                    mapStatus.textContent =
+                        "Latitude or longitude is outside the valid range.";
+                }
+            }
+
+            latInput.addEventListener("change", updateManualCoordinates);
+            lngInput.addEventListener("change", updateManualCoordinates);
+
+            // =====================================
+            // DEVICE GPS
+            // =====================================
+
+            gpsButton.addEventListener("click", () => {
+                if (!navigator.geolocation) {
+                    mapStatus.textContent =
+                        "This browser does not support geolocation.";
+                    return;
+                }
+
+                gpsButton.disabled = true;
+                gpsButton.textContent = "Detecting Location...";
+                mapStatus.textContent =
+                    "Requesting your current device location...";
+
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+
+                        gpsButton.disabled = false;
+                        gpsButton.textContent =
+                            "◎ Use My Current Location";
+
+                        if (!validCoordinates(lat, lng)) {
+                            mapStatus.textContent =
+                                "Invalid GPS coordinates received.";
+                            return;
+                        }
+
+                        if (map) {
+                            if (gpsMarker) map.removeLayer(gpsMarker);
+                            if (gpsAccuracyCircle) {
+                                map.removeLayer(gpsAccuracyCircle);
+                            }
+
+                            gpsMarker = L.circleMarker(
+                                [lat, lng],
+                                {
+                                    radius: 9,
+                                    color: "#ffffff",
+                                    weight: 3,
+                                    fillColor: "#2563eb",
+                                    fillOpacity: 1
+                                }
+                            ).addTo(map);
+
+                            gpsMarker.bindPopup("Your GPS Location");
+
+                            if (Number.isFinite(accuracy) &&
+                                accuracy > 0) {
+                                gpsAccuracyCircle = L.circle(
+                                    [lat, lng],
+                                    {
+                                        radius: accuracy,
+                                        color: "#2563eb",
+                                        weight: 1,
+                                        fillColor: "#60a5fa",
+                                        fillOpacity: 0.10,
+                                        interactive: false
+                                    }
+                                ).addTo(map);
+                            }
+                        }
+
+                        setIssueLocation(lat, lng);
+
+                        mapStatus.textContent =
+                            "Current location detected" +
+                            (Number.isFinite(accuracy)
+                                ? " (estimated accuracy: " +
+                                Math.round(accuracy) + " metres)"
+                                : "") +
+                            ". Drag the green marker if the issue is elsewhere.";
+                    },
+                    error => {
+                        const messages = {
+                            1: "Location permission denied.",
+                            2: "Device location unavailable.",
+                            3: "Location request timed out."
+                        };
+
+                        mapStatus.textContent =
+                            (messages[error.code] ||
+                                "Could not detect your location.") +
+                            " You may select the location manually.";
+
+                        gpsButton.disabled = false;
+                        gpsButton.textContent =
+                            "◎ Use My Current Location";
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    }
+                );
+            });
+
+            // =====================================
+            // NEW: ADDRESS SEARCH WITH PHOTON
+            // =====================================
+
+            const searchInput = $("locationSearch");
+            const searchButton = $("searchLocationButton");
+            const searchStatus = $("searchStatus");
+            const searchResults = $("searchResults");
+
+            let searchController = null;
+            let lastSearchAt = 0;
+            const searchCache = new Map();
+
+            function formatPlace(properties) {
+                const parts = [
+                    properties.name,
+                    properties.street,
+                    properties.housenumber,
+                    properties.city ||
+                    properties.district ||
+                    properties.county,
+                    properties.state,
+                    properties.country
+                ].filter(Boolean);
+
+                return [...new Set(parts)].join(", ");
+            }
+
+            function renderPlaces(features) {
+                searchResults.replaceChildren();
+
+                if (!features.length) {
+                    searchStatus.textContent =
+                        "No matching locations found. Try a more specific address.";
+                    searchResults.classList.add("hidden");
+                    return;
+                }
+
+                searchStatus.textContent =
+                    features.length + " location result(s) found. Select one.";
+
+                features.forEach(feature => {
+                    if (!feature.geometry ||
+                        !Array.isArray(feature.geometry.coordinates)) {
+                        return;
+                    }
+
+                    const [lng, lat] = feature.geometry.coordinates;
+
+                    if (!validCoordinates(lat, lng)) return;
+
+                    const placeName = formatPlace(
+                        feature.properties || {}
+                    ) || "Unnamed location";
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+
+                    button.className =
+                        "block w-full rounded-xl border border-slate-200 bg-white p-3 text-left text-sm text-slate-700 hover:border-emerald-500 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-200";
+
+                    const heading = document.createElement("span");
+                    heading.className =
+                        "block font-bold text-slate-800";
+                    heading.textContent = placeName;
+
+                    const sub = document.createElement("span");
+                    sub.className =
+                        "mt-1 block text-xs text-slate-500";
+                    sub.textContent =
+                        lat.toFixed(6) + ", " + lng.toFixed(6);
+
+                    button.append(heading, sub);
+
+                    button.addEventListener("click", () => {
+                        setIssueLocation(lat, lng, true);
+
+                        // Fill the required address only if it is empty.
+                        // Never overwrite a resident's own description.
+                        if (!addressInput.value.trim()) {
+                            addressInput.value = placeName.slice(0, 500);
+                        }
+
+                        searchResults.classList.add("hidden");
+                        searchStatus.textContent =
+                            "Selected: " + placeName;
+
+                        mapStatus.textContent =
+                            "Issue marker moved to " + placeName +
+                            ". Check the position and adjust if necessary.";
+                    });
+
+                    searchResults.appendChild(button);
+                });
+
+                searchResults.classList.remove("hidden");
+            }
+
+            async function searchLocation() {
+                const query = searchInput.value.trim();
+
+                if (query.length < 3) {
+                    searchStatus.textContent =
+                        "Enter at least 3 characters to search.";
+                    return;
+                }
+
+                if (!map) {
+                    searchStatus.textContent =
+                        "The map is unavailable. Enter your address manually.";
+                    return;
+                }
+
+                // Search only when the user explicitly presses the button.
+                // No automatic requests while typing.
+                if (searchCache.has(query.toLowerCase())) {
+                    renderPlaces(searchCache.get(query.toLowerCase()));
+                    return;
+                }
+
+                const now = Date.now();
+
+                if (now - lastSearchAt < 1200) {
+                    searchStatus.textContent =
+                        "Please wait a moment before searching again.";
+                    return;
+                }
+
+                lastSearchAt = now;
+
+                if (searchController) {
+                    searchController.abort();
+                }
+
+                searchController = new AbortController();
+
+                searchButton.disabled = true;
+                searchButton.textContent = "Searching...";
+                searchStatus.textContent = "Searching for locations...";
+                searchResults.classList.add("hidden");
+
+                try {
+                    const url = new URL(
+                        "https://photon.komoot.io/api/"
+                    );
+
+                    url.searchParams.set("q", query);
+                    url.searchParams.set("limit", "5");
+                    url.searchParams.set("lang", "en");
+
+                    const response = await fetch(url, {
+                        method: "GET",
+                        signal: searchController.signal,
+                        headers: {
+                            "Accept": "application/json"
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(
+                            "Location search service returned " +
+                            response.status
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    const features = Array.isArray(data.features)
+                        ? data.features
+                        : [];
+
+                    searchCache.set(query.toLowerCase(), features);
+                    renderPlaces(features);
+                } catch (error) {
+                    if (error.name !== "AbortError") {
+                        searchStatus.textContent =
+                            "Location search is temporarily unavailable. " +
+                            "You can still select a point on the map or enter an address.";
+                    }
+                } finally {
+                    searchButton.disabled = false;
+                    searchButton.textContent = "Search Location";
+                }
+            }
+
+            searchButton.addEventListener(
+                "click", searchLocation);
+
+            searchInput.addEventListener("keydown", event => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    searchLocation();
+                }
+            });
+
+            // =====================================
+            // IMAGE UPLOAD
+            // =====================================
+
+            const imageInput = $("issueImages");
+            const preview = $("imagePreview");
+            const imageCounter = $("imageCounter");
+            const imageError = $("imageError");
+            const uploadZone = $("uploadZone");
+
+            const maxImages = 5;
+            const maxBytes = 5 * 1024 * 1024;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            let images = [];
+
+            function showImageError(message) {
+                imageError.textContent = message;
+                imageError.classList.remove("hidden");
+            }
+
+            function clearImageError() {
+                imageError.textContent = "";
+                imageError.classList.add("hidden");
+            }
+
+            function syncImageInput() {
+                const transfer = new DataTransfer();
+
+                images.forEach(item => {
+                    transfer.items.add(item.file);
+                });
+
+                imageInput.files = transfer.files;
+            }
+
+            function renderImages() {
+                preview.replaceChildren();
+
+                images.forEach((item, index) => {
+                    const card = document.createElement("div");
+
+                    card.className =
+                        "relative overflow-hidden rounded-xl border border-slate-200 bg-white";
+
+                    const img = document.createElement("img");
+                    img.src = item.url;
+                    img.alt = "Issue evidence " + (index + 1);
+                    img.className = "h-32 w-full object-cover";
+
+                    const remove = document.createElement("button");
+                    remove.type = "button";
+                    remove.textContent = "×";
+                    remove.className =
+                        "absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-red-700 font-bold text-white";
+
+                    remove.setAttribute(
+                        "aria-label",
+                        "Remove image " + (index + 1)
+                    );
+
+                    remove.addEventListener("click", () => {
+                        URL.revokeObjectURL(item.url);
+                        images.splice(index, 1);
+                        syncImageInput();
+                        renderImages();
+                        clearImageError();
+                    });
+
+                    const name = document.createElement("p");
+                    name.textContent = item.file.name;
+                    name.title = item.file.name;
+                    name.className =
+                        "truncate p-2 text-xs text-slate-600";
+
+                    card.append(img, remove, name);
+                    preview.appendChild(card);
+                });
+
+                imageCounter.textContent =
+                    images.length + " / " + maxImages;
+            }
+
+            function addImages(fileList) {
+                clearImageError();
+
+                const incoming = Array.from(fileList);
+                const errors = [];
+
+                incoming.forEach(file => {
+                    if (images.length >= maxImages) {
+                        errors.push("Maximum 5 pictures allowed.");
+                        return;
+                    }
+
+                    if (!allowedTypes.includes(file.type)) {
+                        errors.push(
+                            file.name + " has an unsupported format."
+                        );
+                        return;
+                    }
+
+                    if (file.size <= 0 || file.size > maxBytes) {
+                        errors.push(
+                            file.name + " exceeds 5 MB or is empty."
+                        );
+                        return;
+                    }
+
+                    const duplicate = images.some(item =>
+                        item.file.name === file.name &&
+                        item.file.size === file.size &&
+                        item.file.lastModified === file.lastModified
+                    );
+
+                    if (duplicate) {
+                        errors.push(file.name + " already selected.");
+                        return;
+                    }
+
+                    images.push({
+                        file: file,
+                        url: URL.createObjectURL(file)
+                    });
+                });
+
+                syncImageInput();
+                renderImages();
+
+                if (errors.length) {
+                    showImageError([...new Set(errors)].join(" "));
+                }
+            }
+
+            $("selectImagesButton")
+                .addEventListener("click", () => {
+                    imageInput.value = "";
+                    imageInput.click();
+                });
+
+            imageInput.addEventListener("change", () => {
+                const selected = Array.from(imageInput.files);
+                addImages(selected);
+            });
+
+            uploadZone.addEventListener("dragover", event => {
+                event.preventDefault();
+                uploadZone.classList.add("border-emerald-600");
+            });
+
+            uploadZone.addEventListener("dragleave", () => {
+                uploadZone.classList.remove("border-emerald-600");
+            });
+
+            uploadZone.addEventListener("drop", event => {
+                event.preventDefault();
+                uploadZone.classList.remove("border-emerald-600");
+
+                if (event.dataTransfer?.files.length) {
+                    addImages(event.dataTransfer.files);
+                }
+            });
+
+            // =====================================
+            // SUBMISSION
+            // =====================================
+
+            const submitButton = $("submitIssueButton");
+
+            form.addEventListener("submit", event => {
+                const lat = latInput.value.trim();
+                const lng = lngInput.value.trim();
+
+                if ((lat === "") !== (lng === "")) {
+                    event.preventDefault();
+                    mapStatus.textContent =
+                        "Enter both coordinates or clear both.";
+                    latInput.focus();
+                    return;
+                }
+
+                if (lat !== "" && lng !== "" &&
+                    !validCoordinates(Number(lat), Number(lng))) {
+                    event.preventDefault();
+                    mapStatus.textContent =
+                        "Invalid map coordinates.";
+                    latInput.focus();
+                    return;
+                }
+
+                if (!form.checkValidity()) return;
+
+                if (window.jQuery &&
+                    window.jQuery.validator &&
+                    !window.jQuery(form).valid()) {
+                    return;
+                }
+
+                syncImageInput();
+
+                submitButton.disabled = true;
+                submitButton.textContent = "Submitting Issue...";
+            });
+
+            window.addEventListener("pagehide", () => {
+                images.forEach(item => {
+                    URL.revokeObjectURL(item.url);
+                });
+            });
+
+            renderImages();
+        })();
+    </script>
+}

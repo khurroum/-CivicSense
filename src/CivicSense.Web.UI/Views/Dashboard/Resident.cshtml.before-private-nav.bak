@@ -1,0 +1,1738 @@
+﻿@model CivicSense.Web.UI.Models.ResidentDashboardViewModel
+@using CivicSense.Entities
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Resident Dashboard";
+
+    string avatarLetter = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "R"
+        : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    // Reusable Tailwind utility classes.
+    string navLink = "my-[3px] flex min-h-[43px] items-center gap-3 rounded-[9px] border border-transparent px-3 py-[10px] text-[12px] font-semibold text-[#afc0d2] no-underline transition-colors hover:bg-[#22334a] hover:text-white";
+
+    string navIcon = "grid h-[22px] w-[21px] shrink-0 place-items-center text-[19px] leading-none font-medium text-[#91a7c1]";
+
+    string navCount = "ml-auto min-w-[22px] rounded-[6px] bg-[#304158] px-[6px] py-[2px] text-center text-[10px] font-extrabold text-[#d3deea]";
+
+    string navHeading = "mx-[13px] mt-0 mb-[10px] text-[9px] font-extrabold tracking-[1.5px] text-[#667d99]";
+
+    string actionButton = "inline-flex min-h-[41px] items-center justify-center gap-[11px] whitespace-nowrap rounded-[9px] border border-transparent px-[17px] py-[11px] text-[12px] font-bold no-underline transition-all duration-200 hover:-translate-y-[2px]";
+
+    string primaryButton = "bg-[#047857] text-white shadow-[0_5px_14px_rgba(4,120,87,.13)] hover:bg-[#065f46]";
+
+    string panel = "min-w-0 overflow-hidden rounded-[15px] border border-[#e5ebf2] bg-white shadow-[0_5px_26px_rgba(22,37,62,.045)]";
+
+    string panelHeading = "flex items-start justify-between gap-[15px] px-6 pt-6 pb-[18px] max-[600px]:px-[18px] max-[600px]:pt-5 max-[600px]:pb-[15px]";
+
+    string panelTitle = "mt-[5px] mb-1 text-[17px] font-extrabold tracking-[-.45px] max-[600px]:text-[16px]";
+
+    string sectionLabel = "text-[9px] font-extrabold tracking-[1.5px] text-[#098569]";
+
+    string statCard = "min-h-[158px] min-w-0 rounded-[13px] border border-[#e5ebf2] bg-white px-[17px] py-[19px] shadow-[0_5px_26px_rgba(22,37,62,.045)] min-[1500px]:p-[23px] max-[1400px]:min-h-[135px] max-[600px]:min-h-[134px] max-[600px]:px-[13px] max-[600px]:py-4";
+
+    string statIcon = "grid size-[34px] place-items-center rounded-[10px] text-[21px] leading-none";
+
+    string badgeBase = "inline-flex items-center gap-[5px] whitespace-nowrap rounded-[6px] border px-2 py-[5px] text-[9px] leading-[1.4] font-extrabold";
+
+    string emptyIcon = "mx-auto mb-[14px] grid size-[52px] place-items-center rounded-[14px] bg-[#edf7f1] text-[29px] text-[#168158]";
+
+    string quickCard = "relative flex min-h-[177px] flex-col rounded-[15px] border border-[#e5ebf2] bg-white p-[21px] text-inherit no-underline shadow-[0_5px_26px_rgba(22,37,62,.045)] transition-all duration-200 hover:-translate-y-[3px] hover:border-[#b9dbca] hover:shadow-[0_12px_25px_rgba(22,37,62,.08)] max-[600px]:min-h-[180px] max-[600px]:p-4 max-[380px]:min-h-[140px]";
+
+    string quickIcon = "mb-4 grid size-[41px] place-items-center rounded-[10px] text-[22px] leading-none font-bold max-[600px]:size-[34px]";
+
+    string guideIcon = "grid size-8 shrink-0 place-items-center rounded-[9px] text-[17px]";
+}
+
+@functions {
+    // Convert the existing ViewModel badge colors
+    // into Tailwind utilities without changing the model.
+    private static string BadgeTone(string? legacyClass) => legacyClass switch
+    {
+        "rd-badge-amber" =>
+            "bg-[#fffae9] text-[#aa6b16] border-[#f5e3b0]",
+
+        "rd-badge-green" =>
+            "bg-[#edfbf3] text-[#087e51] border-[#b9e8cd]",
+
+        "rd-badge-red" =>
+            "bg-[#fff1f1] text-[#bd4242] border-[#f4cccc]",
+
+        "rd-badge-blue" =>
+            "bg-[#eef5ff] text-[#266ac5] border-[#cee1fb]",
+
+        "rd-badge-indigo" =>
+            "bg-[#f2f0ff] text-[#6351b6] border-[#ded7fb]",
+
+        "rd-badge-cyan" =>
+            "bg-[#e9fbff] text-[#087b93] border-[#b5e8f3]",
+
+        _ =>
+            "bg-[#f0f3f7] text-[#64748b] border-[#e0e6ef]"
+    };
+}
+
+<!DOCTYPE html>
+<html lang="en"
+      class="scroll-smooth motion-reduce:scroll-auto">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <meta name="description"
+          content="Your CivicSense AI resident reporting dashboard." />
+
+    <title>Resident Dashboard — CivicSense AI</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+          rel="stylesheet" />
+
+    <!-- Tailwind only. No resident-dashboard.css -->
+    <link rel="stylesheet"
+          href="~/css/civicsense-tailwind.css"
+          asp-append-version="true" />
+</head>
+
+<body class="m-0 bg-[#f4f7fb] font-['Inter',sans-serif] text-[13px] leading-[1.6] text-[#142237] antialiased [&_*]:box-border">
+
+    <div class="flex min-h-screen">
+
+        <!-- ========================================
+         ORIGINAL DARK SIDEBAR
+    ========================================= -->
+
+        <aside class="sticky top-0 flex h-screen w-[260px] min-w-[260px] flex-col overflow-y-auto bg-[#101c2e] text-[#dce5f1] [scrollbar-width:thin] [scrollbar-color:#3b4b64_transparent] max-[1180px]:w-[235px] max-[1180px]:min-w-[235px] max-[900px]:hidden">
+
+            <!-- BRAND -->
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="flex items-center gap-3 border-b border-white/[.08] px-[23px] pt-[27px] pb-6 no-underline">
+
+                <span class="grid size-[43px] shrink-0 place-items-center rounded-xl bg-[linear-gradient(140deg,#19a67a,#08714e)] text-2xl font-extrabold text-white shadow-[0_7px_20px_rgba(0,0,0,.15)]">
+                    C
+                </span>
+
+                <span>
+                    <strong class="block whitespace-nowrap text-[17px] leading-[1.3] font-extrabold tracking-[-.6px] text-white">
+                        CivicSense
+                        <em class="not-italic text-[#6ee7b7]">AI</em>
+                    </strong>
+
+                    <small class="mt-1 block text-[8px] font-extrabold tracking-[1.25px] text-[#8194ab]">
+                        COMMUNITY WORKSPACE
+                    </small>
+                </span>
+
+            </a>
+
+
+            <!-- SIDEBAR BODY -->
+
+            <div class="flex-1 px-[13px] pt-[22px] pb-[15px]">
+
+                <div class="mx-[10px] mt-0 mb-[25px] flex items-center gap-[9px] text-[10px] font-extrabold tracking-[1px] text-[#8fa8c0]">
+
+                    <span class="size-2 rounded-full bg-[#34d399] shadow-[0_0_0_4px_rgba(52,211,153,.11)]"></span>
+
+                    RESIDENT WORKSPACE
+
+                </div>
+
+
+                <!-- MY WORKSPACE -->
+
+                <div class="mb-[26px]">
+
+                    <p class="@navHeading">
+                        MY WORKSPACE
+                    </p>
+
+                    <a asp-controller="Dashboard"
+                       asp-action="Resident"
+                       aria-current="page"
+                       class="@navLink border-[rgba(52,211,153,.12)] bg-[rgba(16,185,129,.17)] font-bold text-[#d8ffee] hover:bg-[rgba(16,185,129,.17)]">
+
+                        <span class="@navIcon text-[#6ee7b7]">
+                            ◫
+                        </span>
+
+                        Dashboard
+
+                    </a>
+
+                    <a asp-controller="Issue"
+                       asp-action="Create"
+                       class="@navLink">
+
+                        <span class="@navIcon">＋</span>
+
+                        Report New Issue
+
+                    </a>
+
+                    <a asp-controller="Issue"
+                       asp-action="Index"
+                       class="@navLink">
+
+                        <span class="@navIcon">▤</span>
+
+                        My Issues
+
+                        <span class="@navCount">
+                            @Model.TotalReports
+                        </span>
+
+                    </a>
+
+                    <a asp-controller="IssueModeration"
+                       asp-action="Mine"
+                       class="@navLink">
+
+                        <span class="@navIcon">◷</span>
+
+                        My Submission Status
+
+                        @if (Model.PendingApproval > 0)
+                        {
+                            <span class="@navCount bg-[#533e23] text-[#fcd58b]">
+                                @Model.PendingApproval
+                            </span>
+                        }
+
+                    </a>
+
+                    <span class="@navLink cursor-not-allowed opacity-55"
+                          title="Archive listing is planned">
+
+                        <span class="@navIcon">▣</span>
+
+                        My Archive
+
+                        <span class="ml-auto rounded border border-[#43516a] px-[5px] py-[2px] text-[9px] font-bold">
+                            Soon
+                        </span>
+
+                    </span>
+
+                </div>
+
+
+                <!-- COMMUNITY -->
+
+                <div class="mb-[26px]">
+
+                    <p class="@navHeading">
+                        COMMUNITY
+                    </p>
+
+                    <a asp-controller="Category"
+                       asp-action="Index"
+                       class="@navLink">
+
+                        <span class="@navIcon">◇</span>
+
+                        Browse Categories
+
+                    </a>
+
+                    
+                    <!-- COMMUNITY FEED — ACTIVE LINK -->
+
+                    <a asp-controller="Community"
+                       asp-action="Index"
+                       class="@navLink">
+
+                        <span class="@navIcon">
+                            ◎
+                        </span>
+
+                        Community Feed
+
+                    </a>
+
+
+                    <span class="@navLink cursor-not-allowed opacity-55">
+
+                        <span class="@navIcon">⌖</span>
+
+                        Community Map
+
+                        <span class="ml-auto rounded border border-[#43516a] px-[5px] py-[2px] text-[9px] font-bold">
+                            Soon
+                        </span>
+
+                    </span>
+
+                </div>
+
+
+                <!-- ACCOUNT -->
+
+                <div class="mb-[26px]">
+
+                    <p class="@navHeading">
+                        ACCOUNT
+                    </p>
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       class="@navLink">
+
+                        <span class="@navIcon">✉</span>
+
+                        Notifications
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="@navCount bg-[#184b3e] text-[#a7f3d0]">
+                                @Model.UnreadNotifications
+                            </span>
+                        }
+
+                    </a>
+
+                    <a asp-controller="Home"
+                       asp-action="Privacy"
+                       class="@navLink">
+
+                        <span class="@navIcon">♧</span>
+
+                        Privacy &amp; Safety
+
+                    </a>
+
+                </div>
+
+
+                <!-- SIDEBAR TIP -->
+
+                <div class="mx-[6px] mt-6 mb-3 rounded-xl border border-[rgba(80,180,140,.19)] bg-[linear-gradient(150deg,rgba(18,116,83,.24),rgba(15,37,59,.55))] p-4">
+
+                    <span class="mb-[11px] grid size-[29px] place-items-center rounded-lg bg-[#1d5f4d] text-[19px] text-[#9bf2c9]">
+                        ✦
+                    </span>
+
+                    <strong class="block text-xs text-[#f0fff7]">
+                        Every report matters.
+                    </strong>
+
+                    <p class="mt-[7px] mb-0 text-[10px] leading-[1.75] text-[#9db2c4]">
+
+                        Public civic reporting is free.
+                        Submissions must be verified before
+                        normal civic review begins.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- PROFILE AND LOGOUT -->
+
+            <div class="shrink-0 border-t border-white/[.08] px-[18px] pt-[17px] pb-[21px]">
+
+                <div class="flex min-w-0 items-center gap-[10px]">
+
+                    <span class="grid size-[37px] shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#2d9370,#116449)] text-sm font-extrabold text-white">
+                        @avatarLetter
+                    </span>
+
+                    <span class="min-w-0 overflow-hidden">
+
+                        <strong class="block truncate text-[11px] text-[#eef5ff]">
+                            @Model.FullName
+                        </strong>
+
+                        <small class="block text-[10px] text-[#8ca0ba]">
+                            Resident · ID @Model.UserId
+                        </small>
+
+                    </span>
+
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="mt-[15px] flex min-h-[37px] w-full cursor-pointer items-center gap-[9px] rounded-lg border border-[#3a495d] bg-transparent px-[11px] py-[9px] text-left font-[inherit] text-[11px] text-[#bccbdb] hover:bg-[#304056] hover:text-white">
+
+                        <span aria-hidden="true">↪</span>
+
+                        Sign Out
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ========================================
+         MAIN CONTENT
+    ========================================= -->
+
+        <div class="flex min-w-0 flex-1 flex-col">
+
+
+            <!-- TOPBAR -->
+
+            <header class="sticky top-0 z-40 flex min-h-[72px] items-center justify-between gap-4 border-b border-[#e5ebf2] bg-white/[.96] px-[33px] py-3 backdrop-blur-[14px] max-[900px]:px-6 max-[600px]:min-h-16 max-[600px]:px-4 max-[600px]:py-[10px]">
+
+                <div class="flex items-center">
+
+                    <!-- MOBILE NAVIGATION -->
+
+                    <details class="group relative mr-[13px] hidden max-[900px]:block">
+
+                        <summary aria-label="Open navigation"
+                                 class="grid size-[37px] cursor-pointer list-none place-items-center rounded-[9px] border border-[#e4eaf1] bg-white text-[17px] text-[#2c425b] [&::-webkit-details-marker]:hidden">
+                            ☰
+                        </summary>
+
+                        <nav aria-label="Mobile dashboard navigation"
+                             class="absolute top-[calc(100%+11px)] left-0 z-[80] flex w-[min(290px,85vw)] flex-col rounded-xl border border-[#e2e9f0] bg-white p-[10px] shadow-[0_16px_40px_rgba(20,37,60,.17)] [&_a]:block [&_a]:w-full [&_a]:rounded-lg [&_a]:px-3 [&_a]:py-[11px] [&_a]:text-[12px] [&_a]:font-semibold [&_a]:text-[#2e4359] [&_a]:no-underline [&_a:hover]:bg-[#eaf8f0] [&_button]:block [&_button]:w-full [&_button]:cursor-pointer [&_button]:rounded-lg [&_button]:border-0 [&_button]:bg-transparent [&_button]:px-3 [&_button]:py-[11px] [&_button]:text-left [&_button]:font-[inherit] [&_button]:text-[12px] [&_button]:font-semibold [&_button]:text-[#2e4359] [&_button:hover]:bg-[#eaf8f0]">
+
+                            <a asp-controller="Dashboard"
+                               asp-action="Resident">
+                                Dashboard
+                            </a>
+
+                            <a asp-controller="Issue"
+                               asp-action="Create">
+                                Report New Issue
+                            </a>
+
+                            <a asp-controller="Issue"
+                               asp-action="Index">
+                                My Issues
+                            </a>
+
+                            <a asp-controller="IssueModeration"
+                               asp-action="Mine">
+                                My Submission Status
+                            </a>
+
+                            <a asp-controller="Category"
+                               asp-action="Index">
+                                Browse Categories
+                            </a>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index">
+                                Notifications
+                            </a>
+
+                            <a asp-controller="Home"
+                               asp-action="Index">
+                                Landing Page
+                            </a>
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit">
+                                    Sign Out
+                                </button>
+
+                            </form>
+
+                        </nav>
+
+                    </details>
+
+
+                    <!-- BREADCRUMB -->
+
+                    <div class="flex items-center gap-[11px] text-xs text-[#94a0af] max-[600px]:gap-[7px] max-[600px]:text-[11px]">
+
+                        <span>My Workspace</span>
+
+                        <span>/</span>
+
+                        <strong class="font-bold text-[#2e425c]">
+                            Dashboard
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOPBAR ACTIONS -->
+
+                <div class="flex items-center gap-[18px] max-[600px]:gap-[9px]">
+
+                    <span class="inline-flex items-center gap-[7px] rounded-full bg-[#ebf7f0] px-[11px] py-[6px] text-[11px] font-bold text-[#08764d] max-[600px]:hidden">
+
+                        <span class="size-[7px] rounded-full bg-[#10b981]"></span>
+
+                        Resident
+
+                    </span>
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       aria-label="View notifications"
+                       class="relative grid size-[37px] place-items-center rounded-[10px] border border-[#e6ebf0] bg-[#fafbfd] text-[19px] text-[#52647b] no-underline hover:bg-[#edf7f1]">
+
+                        <span aria-hidden="true">✉</span>
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="absolute -top-[7px] -right-[7px] grid h-5 min-w-5 place-items-center rounded-[10px] border-2 border-white bg-[#e05252] px-1 text-[9px] font-extrabold text-white">
+
+                                @Model.UnreadNotifications
+
+                            </span>
+                        }
+
+                    </a>
+
+                    <span class="grid size-[35px] shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#2d9370,#116449)] text-sm font-extrabold text-white"
+                          title="@Model.FullName">
+
+                        @avatarLetter
+
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- MAIN DASHBOARD -->
+
+            <main id="main-content"
+                  class="mx-auto w-full max-w-[1750px] p-8 min-[1500px]:px-[45px] min-[1500px]:py-[38px] max-[1180px]:p-[25px] max-[900px]:p-6 max-[600px]:px-[15px] max-[600px]:py-[21px]">
+
+
+                <!-- MESSAGES -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div role="status"
+                         class="mb-5 rounded-[10px] border border-[#a5dfbc] bg-[#edfbf2] px-[18px] py-[13px] text-xs text-[#087049]">
+
+                        @TempData["SuccessMessage"]
+
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div role="alert"
+                         class="mb-5 rounded-[10px] border border-[#efb6b6] bg-[#fff0f0] px-[18px] py-[13px] text-xs text-[#ad3131]">
+
+                        @TempData["ErrorMessage"]
+
+                    </div>
+                }
+
+
+                <!-- PAGE HEADING -->
+
+                <div class="mb-[26px] flex items-center justify-between gap-5 max-[600px]:flex-col max-[600px]:items-stretch max-[600px]:gap-4">
+
+                    <div>
+
+                        <div class="@sectionLabel">
+                            YOUR COMMUNITY WORKSPACE
+                        </div>
+
+                        <h1 class="mt-[6px] mb-[5px] text-[27px] leading-[1.3] font-extrabold tracking-[-.9px] max-[600px]:text-2xl">
+
+                            Resident Dashboard
+
+                        </h1>
+
+                        <p class="m-0 text-xs text-[#738097]">
+
+                            Track your submissions, approval decisions,
+                            and the progress of your civic reports.
+
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="Issue"
+                       asp-action="Create"
+                       class="@actionButton @primaryButton max-[600px]:self-start">
+
+                        <span aria-hidden="true">＋</span>
+
+                        Report New Issue
+
+                    </a>
+
+                </div>
+
+
+                <!-- ====================================
+                 ORIGINAL GREEN HERO
+            ===================================== -->
+
+                <section class="relative isolate mb-6 grid grid-cols-[minmax(0,1.3fr)_minmax(280px,.7fr)] items-center gap-[30px] overflow-hidden rounded-[17px] bg-[radial-gradient(ellipse_at_89%_8%,rgba(83,214,157,.24),transparent_42%),linear-gradient(115deg,#0e453b_0%,#146e52_58%,#19815e_100%)] px-[35px] py-8 text-white shadow-[0_14px_32px_rgba(16,101,70,.13)] after:absolute after:-z-10 after:right-[-90px] after:bottom-[-190px] after:size-[430px] after:rounded-full after:border after:border-white/[.12] after:shadow-[0_0_0_47px_rgba(255,255,255,.04),0_0_0_99px_rgba(255,255,255,.025)] after:content-[''] max-[1180px]:grid-cols-1 max-[1180px]:gap-6 max-[600px]:px-[22px] max-[600px]:py-[25px]">
+
+                    <div>
+
+                        <span class="inline-block rounded-full border border-white/[.23] bg-white/[.08] px-[10px] py-[5px] text-[9px] font-extrabold tracking-[1.35px] text-[#bdf2d4]">
+
+                            CIVICSENSE COMMUNITY PORTAL
+
+                        </span>
+
+                        <h2 class="mt-[17px] mb-3 max-w-[580px] text-[clamp(24px,2.6vw,35px)] leading-[1.28] font-extrabold tracking-[-1px] max-[600px]:text-[25px]">
+
+                            Welcome back,
+                            <span class="text-[#aaf3cd]">
+                                @Model.FullName.
+                            </span>
+
+                        </h2>
+
+                        <p class="m-0 max-w-[535px] text-xs leading-[1.9] text-[#c4e9d8]">
+
+                            Your voice makes a difference.
+                            Every public civic report begins
+                            with Admin verification before
+                            moving into review and action.
+
+                        </p>
+
+                        <div class="mt-[23px] flex flex-wrap items-center gap-[21px] max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[15px]">
+
+                            <a asp-controller="Issue"
+                               asp-action="Create"
+                               class="@actionButton bg-white text-[#10654c] hover:bg-[#effbf4]">
+
+                                Submit a Report
+
+                                <span aria-hidden="true">↗</span>
+
+                            </a>
+
+                            <a asp-controller="IssueModeration"
+                               asp-action="Mine"
+                               class="text-xs font-bold text-[#e7fff1] no-underline hover:underline">
+
+                                Track Submissions
+
+                                <span aria-hidden="true">→</span>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- HERO PROGRESS CARD -->
+
+                    <div class="rounded-[13px] border border-white/20 bg-[rgba(3,43,34,.19)] p-[19px] backdrop-blur-[9px] max-w-none max-[1180px]:max-w-[460px] max-[600px]:p-[15px]">
+
+                        <span class="text-[9px] font-extrabold tracking-[1px] text-[#b9f3d3]">
+
+                            HOW YOUR ISSUE MOVES
+
+                        </span>
+
+                        <div class="flex items-center gap-[10px] border-b border-white/[.11] py-[14px]">
+
+                            <span class="grid size-[29px] shrink-0 place-items-center rounded-lg bg-white/[.16] font-['JetBrains_Mono',monospace] text-[10px]">
+                                01
+                            </span>
+
+                            <div class="flex-1">
+
+                                <strong class="block text-[11px]">
+                                    Submission Approval
+                                </strong>
+
+                                <small class="mt-[3px] block text-[10px] text-[#c5ecda]">
+                                    Pending → Approved
+                                </small>
+
+                            </div>
+
+                            <span class="text-base font-bold text-[#a6f6c5]">
+                                ✓
+                            </span>
+
+                        </div>
+
+
+                        <div class="flex items-center gap-[10px] border-b border-white/[.11] py-[14px]">
+
+                            <span class="grid size-[29px] shrink-0 place-items-center rounded-lg bg-white/[.16] font-['JetBrains_Mono',monospace] text-[10px]">
+                                02
+                            </span>
+
+                            <div class="flex-1">
+
+                                <strong class="block text-[11px]">
+                                    Operational Workflow
+                                </strong>
+
+                                <small class="mt-[3px] block text-[10px] text-[#c5ecda]">
+                                    Review → Assignment → Resolution
+                                </small>
+
+                            </div>
+
+                            <span class="text-base font-bold text-[#a6f6c5]">
+                                ↗
+                            </span>
+
+                        </div>
+
+                        <p class="mt-3 mb-0 text-[10px] leading-[1.7] text-[#c3e4d5]">
+
+                            These are different stages.
+                            Approval does not mean the issue
+                            has already been resolved.
+
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                 SIX LIVE STATISTICS
+            ===================================== -->
+
+                <section aria-label="Your issue statistics">
+
+                    <div class="mb-[25px] grid grid-cols-6 gap-[14px] max-[1400px]:grid-cols-3 max-[600px]:grid-cols-2 max-[600px]:gap-[11px] max-[380px]:grid-cols-1">
+
+
+                        <!-- TOTAL REPORTS -->
+
+                        <div class="@statCard">
+
+                            <div class="flex items-center justify-between gap-[5px]">
+
+                                <span class="@statIcon bg-[#edf1f7] text-[#56667b]">
+                                    ▤
+                                </span>
+
+                                <span class="text-right text-[8px] font-extrabold tracking-[.5px] text-[#a7b0bc] max-[600px]:text-[7px]">
+                                    ALL
+                                </span>
+
+                            </div>
+
+                            <div class="mt-4 mb-1 text-[27px] leading-[1.15] font-extrabold tracking-[-.7px] max-[600px]:text-[25px]">
+                                @Model.TotalReports
+                            </div>
+
+                            <h3 class="m-0 text-[11px] font-bold">
+                                Total Reports
+                            </h3>
+
+                            <p class="mt-[5px] mb-0 text-[9px] leading-[1.5] text-[#8591a2]">
+
+                                @Model.PublicReports public ·
+                                @Model.PrivateReports private
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- PENDING APPROVAL -->
+
+                        <div class="@statCard">
+
+                            <div class="flex items-center justify-between gap-[5px]">
+
+                                <span class="@statIcon bg-[#fff4dd] text-[#a96c15]">
+                                    ◷
+                                </span>
+
+                                <span class="text-right text-[8px] font-extrabold tracking-[.5px] text-[#a7b0bc] max-[600px]:text-[7px]">
+                                    MODERATION
+                                </span>
+
+                            </div>
+
+                            <div class="mt-4 mb-1 text-[27px] leading-[1.15] font-extrabold tracking-[-.7px] max-[600px]:text-[25px]">
+                                @Model.PendingApproval
+                            </div>
+
+                            <h3 class="m-0 text-[11px] font-bold">
+                                Pending Approval
+                            </h3>
+
+                            <p class="mt-[5px] mb-0 text-[9px] leading-[1.5] text-[#8591a2]">
+
+                                Waiting for Admin verification
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- UNDER REVIEW -->
+
+                        <div class="@statCard">
+
+                            <div class="flex items-center justify-between gap-[5px]">
+
+                                <span class="@statIcon bg-[#e9f1ff] text-[#2965c8]">
+                                    ◇
+                                </span>
+
+                                <span class="text-right text-[8px] font-extrabold tracking-[.5px] text-[#a7b0bc] max-[600px]:text-[7px]">
+                                    REVIEW
+                                </span>
+
+                            </div>
+
+                            <div class="mt-4 mb-1 text-[27px] leading-[1.15] font-extrabold tracking-[-.7px] max-[600px]:text-[25px]">
+                                @Model.UnderReview
+                            </div>
+
+                            <h3 class="m-0 text-[11px] font-bold">
+                                Under Review
+                            </h3>
+
+                            <p class="mt-[5px] mb-0 text-[9px] leading-[1.5] text-[#8591a2]">
+
+                                Approved and being assessed
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- ACTIVE WORK -->
+
+                        <div class="@statCard">
+
+                            <div class="flex items-center justify-between gap-[5px]">
+
+                                <span class="@statIcon bg-[#f0edff] text-[#6154be]">
+                                    ↗
+                                </span>
+
+                                <span class="text-right text-[8px] font-extrabold tracking-[.5px] text-[#a7b0bc] max-[600px]:text-[7px]">
+                                    FIELD WORK
+                                </span>
+
+                            </div>
+
+                            <div class="mt-4 mb-1 text-[27px] leading-[1.15] font-extrabold tracking-[-.7px] max-[600px]:text-[25px]">
+                                @Model.ActiveWork
+                            </div>
+
+                            <h3 class="m-0 text-[11px] font-bold">
+                                Active Work
+                            </h3>
+
+                            <p class="mt-[5px] mb-0 text-[9px] leading-[1.5] text-[#8591a2]">
+
+                                Assigned or in progress
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- RESOLVED -->
+
+                        <div class="@statCard">
+
+                            <div class="flex items-center justify-between gap-[5px]">
+
+                                <span class="@statIcon bg-[#e9faf1] text-[#0c8b5d]">
+                                    ✓
+                                </span>
+
+                                <span class="text-right text-[8px] font-extrabold tracking-[.5px] text-[#a7b0bc] max-[600px]:text-[7px]">
+                                    COMPLETED
+                                </span>
+
+                            </div>
+
+                            <div class="mt-4 mb-1 text-[27px] leading-[1.15] font-extrabold tracking-[-.7px] max-[600px]:text-[25px]">
+                                @Model.Resolved
+                            </div>
+
+                            <h3 class="m-0 text-[11px] font-bold">
+                                Resolved
+                            </h3>
+
+                            <p class="mt-[5px] mb-0 text-[9px] leading-[1.5] text-[#8591a2]">
+
+                                Reports marked resolved
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- REJECTED -->
+
+                        <div class="@statCard">
+
+                            <div class="flex items-center justify-between gap-[5px]">
+
+                                <span class="@statIcon bg-[#fff0f0] text-[#d45555]">
+                                    ×
+                                </span>
+
+                                <span class="text-right text-[8px] font-extrabold tracking-[.5px] text-[#a7b0bc] max-[600px]:text-[7px]">
+                                    ACTION NEEDED
+                                </span>
+
+                            </div>
+
+                            <div class="mt-4 mb-1 text-[27px] leading-[1.15] font-extrabold tracking-[-.7px] max-[600px]:text-[25px]">
+                                @Model.Rejected
+                            </div>
+
+                            <h3 class="m-0 text-[11px] font-bold">
+                                Rejected
+                            </h3>
+
+                            <p class="mt-[5px] mb-0 text-[9px] leading-[1.5] text-[#8591a2]">
+
+                                Submission or review rejection
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                 RECENT REPORTS + APPROVAL UPDATES
+            ===================================== -->
+
+                <div class="mb-[29px] grid grid-cols-[minmax(0,1.65fr)_minmax(305px,.95fr)] items-start gap-5 max-[1400px]:grid-cols-[minmax(0,1.3fr)_minmax(290px,1fr)] max-[1180px]:grid-cols-1 max-[600px]:gap-[15px]">
+
+
+                    <!-- RECENT REPORTS PANEL -->
+
+                    <section class="@panel">
+
+                        <div class="@panelHeading">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    YOUR ACTIVITY
+                                </span>
+
+                                <h2 class="@panelTitle">
+                                    Recent Reports
+                                </h2>
+
+                                <p class="m-0 text-[11px] text-[#738097]">
+
+                                    Approval and workflow status
+                                    are tracked separately.
+
+                                </p>
+
+                            </div>
+
+                            <a asp-controller="Issue"
+                               asp-action="Index"
+                               class="pt-[17px] text-[11px] font-extrabold whitespace-nowrap text-[#087857] no-underline hover:underline">
+
+                                View All
+                                <span aria-hidden="true">↗</span>
+
+                            </a>
+
+                        </div>
+
+
+                        @if (Model.RecentReports.Count == 0)
+                        {
+                            <div class="px-[25px] py-[42px] text-center">
+
+                                <div class="@emptyIcon">
+                                    ▤
+                                </div>
+
+                                <h3 class="mt-0 mb-[6px] text-sm font-bold">
+                                    No reports yet
+                                </h3>
+
+                                <p class="mx-auto mt-0 mb-[17px] max-w-[300px] text-[11px] leading-[1.8] text-[#82909e]">
+
+                                    Your submitted issues will
+                                    appear here after you report
+                                    your first civic concern.
+
+                                </p>
+
+                                <a asp-controller="Issue"
+                                   asp-action="Create"
+                                   class="@actionButton @primaryButton">
+
+                                    Create Your First Report
+
+                                </a>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="w-full overflow-x-auto">
+
+                                <table class="w-full min-w-[620px] border-collapse text-left">
+
+                                    <thead class="bg-[#f9fafc] text-[9px] font-extrabold tracking-[.8px] text-[#9ba7b5]">
+
+                                        <tr class="[&_th]:whitespace-nowrap [&_th]:border-y [&_th]:border-[#edf0f4] [&_th]:px-4 [&_th]:py-3 [&_th]:font-extrabold [&_th:first-child]:pl-6 [&_th:last-child]:pr-[22px]">
+
+                                            <th>ISSUE</th>
+
+                                            <th>TYPE</th>
+
+                                            <th>SUBMISSION</th>
+
+                                            <th>WORKFLOW</th>
+
+                                            <th class="text-right">
+                                                ACTION
+                                            </th>
+
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach (var report in Model.RecentReports)
+                                        {
+                                            <tr class="hover:bg-[#fbfdfa] [&_td]:border-b [&_td]:border-[#edf1f5] [&_td]:px-[14px] [&_td]:py-[17px] [&_td]:align-middle [&_td:first-child]:pl-6 [&_td:last-child]:pr-[22px] last:[&_td]:border-b-0">
+
+                                                <td>
+
+                                                    <div class="max-w-[225px] text-xs leading-[1.45] font-extrabold text-[#20334b]">
+                                                        @report.Title
+                                                    </div>
+
+                                                    <div class="mt-1 text-[10px] text-[#929eac]">
+
+                                                        #@report.Id ·
+                                                        @report.CategoryName
+
+                                                    </div>
+
+                                                    <div class="mt-[3px] text-[10px] text-[#929eac]">
+
+                                                        @report.CreatedAt.ToString("dd MMM yyyy")
+                                                        UTC
+
+                                                    </div>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    @if (report.IsPublic)
+                                                    {
+                                                        <span class="inline-block whitespace-nowrap rounded-[6px] bg-[#eaf4fc] px-2 py-[5px] text-[9px] font-extrabold text-[#32668b]">
+
+                                                            Public Civic
+
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="inline-block whitespace-nowrap rounded-[6px] bg-[#f2eff9] px-2 py-[5px] text-[9px] font-extrabold text-[#696080]">
+
+                                                            Private
+
+                                                        </span>
+                                                    }
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <span class="@badgeBase @BadgeTone(report.ModerationBadgeClass)">
+
+                                                        <span class="size-[6px] rounded-full bg-current"></span>
+
+                                                        @report.ModerationLabel
+
+                                                    </span>
+
+                                                </td>
+
+
+                                                <td>
+
+                                                    <span class="@badgeBase @BadgeTone(report.WorkflowBadgeClass)">
+
+                                                        <span class="size-[6px] rounded-full bg-current"></span>
+
+                                                        @report.WorkflowLabel
+
+                                                    </span>
+
+                                                </td>
+
+
+                                                <td class="text-right">
+
+                                                    <a asp-controller="Issue"
+                                                       asp-action="Details"
+                                                       asp-route-id="@report.Id"
+                                                       class="text-[11px] font-extrabold whitespace-nowrap text-[#087d59] no-underline hover:underline">
+
+                                                        View
+                                                        <span aria-hidden="true">↗</span>
+
+                                                    </a>
+
+                                                    @if (report.CanResubmit)
+                                                    {
+                                                        <a asp-controller="Issue"
+                                                           asp-action="Edit"
+                                                           asp-route-id="@report.Id"
+                                                           class="mt-[5px] block text-[9px] font-bold whitespace-nowrap text-[#b74a40] no-underline hover:underline">
+
+                                                            Correct &amp; Resubmit
+
+                                                        </a>
+                                                    }
+
+                                                </td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <!-- SUBMISSION UPDATES -->
+
+                    <section class="@panel flex flex-col">
+
+                        <div class="@panelHeading">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    MODERATION TRACKER
+                                </span>
+
+                                <h2 class="@panelTitle">
+                                    Submission Updates
+                                </h2>
+
+                                <p class="m-0 text-[11px] text-[#738097]">
+                                    Latest Admin approval decisions.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        @if (Model.ApprovalUpdates.Count == 0)
+                        {
+                            <div class="px-[22px] py-8 text-center">
+
+                                <div class="@emptyIcon">
+                                    ◷
+                                </div>
+
+                                <h3 class="mt-0 mb-[6px] text-sm font-bold">
+
+                                    No public submissions
+
+                                </h3>
+
+                                <p class="mx-auto mt-0 mb-[17px] max-w-[300px] text-[11px] leading-[1.8] text-[#82909e]">
+
+                                    Moderation updates for your
+                                    public reports will appear here.
+
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="px-[23px] max-[600px]:px-[18px]">
+
+                                @foreach (var update in Model.ApprovalUpdates)
+                                {
+                                    string moderationColor =
+                                        update.Status == IssueModerationStatusLookup.Approved
+                                            ? "bg-[#edfbf3] text-[#087e51] border-[#b9e8cd]"
+                                            : update.Status == IssueModerationStatusLookup.Rejected
+                                                ? "bg-[#fff1f1] text-[#bd4242] border-[#f4cccc]"
+                                                : "bg-[#fffae9] text-[#aa6b16] border-[#f5e3b0]";
+
+                                    <article class="border-t border-[#edf0f4] py-[18px]">
+
+                                        <div class="flex items-start justify-between gap-2 max-[600px]:flex-wrap">
+
+                                            <a asp-controller="Issue"
+                                               asp-action="Details"
+                                               asp-route-id="@update.IssueId"
+                                               class="text-xs leading-[1.5] font-extrabold text-[#263b50] no-underline hover:text-[#08815a]">
+
+                                                @update.Title
+
+                                            </a>
+
+                                            <span class="@badgeBase @moderationColor">
+
+                                                @update.StatusName
+
+                                            </span>
+
+                                        </div>
+
+                                        <p class="mt-[5px] mb-0 text-[10px] text-[#91a0ac]">
+
+                                            Issue #@update.IssueId ·
+                                            @update.SubmittedAt.ToString("dd MMM yyyy")
+                                            UTC
+
+                                        </p>
+
+
+                                        @if (update.Status == IssueModerationStatusLookup.Rejected)
+                                        {
+                                            <div class="mt-3 mb-2 rounded-[7px] border border-[#f7dcd5] border-l-[3px] border-l-[#da6a55] bg-[#fff5f3] p-3">
+
+                                                <strong class="block text-[10px] text-[#b3483e]">
+
+                                                    Reason for rejection
+
+                                                </strong>
+
+                                                <p class="mt-[5px] mb-0 whitespace-pre-wrap break-words text-[11px] leading-[1.65] text-[#8f625b]">
+
+                                                    @update.RejectionReason
+
+                                                </p>
+
+                                            </div>
+
+                                            <a asp-controller="Issue"
+                                               asp-action="Edit"
+                                               asp-route-id="@update.IssueId"
+                                               class="text-[11px] font-extrabold text-[#b34a3f] no-underline">
+
+                                                Correct &amp; Resubmit →
+
+                                            </a>
+                                        }
+                                        else if (update.Status == IssueModerationStatusLookup.Pending)
+                                        {
+                                            <p class="mt-[11px] mb-0 text-[11px] leading-[1.75] text-[#687d8b]">
+
+                                                Your report is waiting
+                                                for Admin verification.
+
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <p class="mt-[11px] mb-0 text-[11px] leading-[1.75] text-[#687d8b]">
+
+                                                Your submission is approved
+                                                for normal operational review.
+
+                                            </p>
+                                        }
+
+                                    </article>
+                                }
+
+                            </div>
+                        }
+
+
+                        <a asp-controller="IssueModeration"
+                           asp-action="Mine"
+                           class="mt-auto flex items-center justify-between gap-[10px] border-t border-[#e8edf2] px-[23px] py-4 text-[11px] font-extrabold text-[#087c59] no-underline hover:bg-[#f6fbf8] max-[600px]:px-[18px] max-[600px]:py-[15px]">
+
+                            View All Submission Statuses
+
+                            <span aria-hidden="true">→</span>
+
+                        </a>
+
+                    </section>
+
+                </div>
+
+
+                <!-- ====================================
+                 QUICK ACTIONS
+            ===================================== -->
+
+                <section class="mb-[29px]">
+
+                    <div class="mb-[17px] flex items-end justify-between gap-4 max-[600px]:flex-col max-[600px]:items-start">
+
+                        <div>
+
+                            <span class="@sectionLabel">
+                                SIMPLE NEXT STEPS
+                            </span>
+
+                            <h2 class="@panelTitle">
+                                Quick Actions
+                            </h2>
+
+                        </div>
+
+                        <p class="mt-0 mb-[3px] text-[11px] text-[#8995a4]">
+
+                            Everything you need to report,
+                            manage and follow your issues.
+
+                        </p>
+
+                    </div>
+
+
+                    <div class="grid grid-cols-4 gap-[15px] max-[1180px]:grid-cols-2 max-[600px]:gap-[11px] max-[380px]:grid-cols-1">
+
+
+                        <!-- REPORT -->
+
+                        <a asp-controller="Issue"
+                           asp-action="Create"
+                           class="@quickCard">
+
+                            <span class="@quickIcon bg-[#e9f9f0] text-[#09835c]">
+                                ＋
+                            </span>
+
+                            <strong class="mb-[7px] text-xs text-[#25374c]">
+                                Report New Issue
+                            </strong>
+
+                            <p class="m-0 max-w-[250px] text-[10px] leading-[1.7] text-[#8995a1]">
+
+                                Submit a public civic or
+                                personal/private problem.
+
+                            </p>
+
+                            <span class="absolute top-5 right-5 text-base text-[#8d9eac]">
+                                ↗
+                            </span>
+
+                        </a>
+
+
+                        <!-- MY ISSUES -->
+
+                        <a asp-controller="Issue"
+                           asp-action="Index"
+                           class="@quickCard">
+
+                            <span class="@quickIcon bg-[#edf4ff] text-[#316fd2]">
+                                ▤
+                            </span>
+
+                            <strong class="mb-[7px] text-xs text-[#25374c]">
+                                My Issues
+                            </strong>
+
+                            <p class="m-0 max-w-[250px] text-[10px] leading-[1.7] text-[#8995a1]">
+
+                                View all your active reports,
+                                their status and details.
+
+                            </p>
+
+                            <span class="absolute top-5 right-5 text-base text-[#8d9eac]">
+                                ↗
+                            </span>
+
+                        </a>
+
+
+                        <!-- SUBMISSION STATUS -->
+
+                        <a asp-controller="IssueModeration"
+                           asp-action="Mine"
+                           class="@quickCard">
+
+                            <span class="@quickIcon bg-[#fff5e4] text-[#a87220]">
+                                ◷
+                            </span>
+
+                            <strong class="mb-[7px] text-xs text-[#25374c]">
+                                Submission Status
+                            </strong>
+
+                            <p class="m-0 max-w-[250px] text-[10px] leading-[1.7] text-[#8995a1]">
+
+                                Check approval decisions,
+                                rejection reasons and resubmit.
+
+                            </p>
+
+                            <span class="absolute top-5 right-5 text-base text-[#8d9eac]">
+                                ↗
+                            </span>
+
+                        </a>
+
+
+                        <!-- NOTIFICATIONS -->
+
+                        <a asp-controller="Notification"
+                           asp-action="Index"
+                           class="@quickCard">
+
+                            <span class="@quickIcon bg-[#f3efff] text-[#7760b4]">
+                                ✉
+                            </span>
+
+                            <strong class="mb-[7px] text-xs text-[#25374c]">
+                                Notifications
+                            </strong>
+
+                            <p class="m-0 max-w-[250px] text-[10px] leading-[1.7] text-[#8995a1]">
+
+                                Read your latest progress
+                                and moderation updates.
+
+                            </p>
+
+                            <span class="absolute top-5 right-5 text-base text-[#8d9eac]">
+                                ↗
+                            </span>
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                 ACTIVITY + STATUS GUIDE
+            ===================================== -->
+
+                <div class="grid grid-cols-2 items-start gap-5 max-[900px]:grid-cols-1">
+
+
+                    <!-- RECENT ACTIVITY -->
+
+                    <section class="@panel">
+
+                        <div class="@panelHeading">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    UPDATES &amp; ALERTS
+                                </span>
+
+                                <h2 class="@panelTitle">
+                                    Recent Activity
+                                </h2>
+
+                                <p class="m-0 text-[11px] text-[#738097]">
+
+                                    Your latest personal notifications.
+
+                                </p>
+
+                            </div>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index"
+                               class="pt-[17px] text-[11px] font-extrabold whitespace-nowrap text-[#087857] no-underline hover:underline">
+
+                                View All ↗
+
+                            </a>
+
+                        </div>
+
+
+                        @if (Model.RecentNotifications.Count == 0)
+                        {
+                            <div class="px-[22px] py-8 text-center">
+
+                                <div class="@emptyIcon">
+                                    ✉
+                                </div>
+
+                                <h3 class="mt-0 mb-[6px] text-sm font-bold">
+                                    No activity yet
+                                </h3>
+
+                                <p class="mx-auto mt-0 mb-[17px] max-w-[300px] text-[11px] leading-[1.8] text-[#82909e]">
+
+                                    You'll see notifications here
+                                    when your issues are updated.
+
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="px-6 pt-[2px] pb-[23px] max-[600px]:px-[18px] max-[600px]:pt-0 max-[600px]:pb-5">
+
+                                @for (int i = 0; i < Model.RecentNotifications.Count; i++)
+                                {
+                                    var item = Model.RecentNotifications[i];
+
+                                    <div class="flex items-stretch gap-[15px] py-3">
+
+                                        <span class="relative mt-1 w-3 min-w-3 before:absolute before:top-px before:left-0 before:size-[11px] before:rounded-full before:border-[3px] before:border-[#dbe4ec] before:bg-white before:content-[''] after:absolute after:top-[13px] after:left-[5px] after:h-[calc(100%+12px)] after:w-px after:bg-[#e4eaf0] after:content-[''] @(!item.IsRead ? "before:border-[#27ae79] before:bg-[#8be4b8]" : "") @(i == Model.RecentNotifications.Count - 1 ? "after:hidden" : "")">
+                                        </span>
+
+                                        <div class="min-w-0 flex-1">
+
+                                            <div class="text-xs font-extrabold text-[#283a51]">
+
+                                                @item.Title
+
+                                                @if (!item.IsRead)
+                                                {
+                                                    <span class="ml-[6px] inline-block rounded bg-[#e9fbf1] px-[5px] py-px text-[8px] font-extrabold text-[#0a8759]">
+
+                                                        NEW
+
+                                                    </span>
+                                                }
+
+                                            </div>
+
+                                            <p class="my-1 break-words text-[11px] leading-[1.7] text-[#67788a]">
+
+                                                @item.Message
+
+                                            </p>
+
+                                            <time datetime="@item.CreatedAt.ToString("O")"
+                                                  class="block text-[10px] text-[#a0adba]">
+
+                                                @item.CreatedAt.ToString("dd MMM yyyy · HH:mm")
+                                                UTC
+
+                                            </time>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <!-- STATUS AND PRIVACY GUIDE -->
+
+                    <section class="@panel pb-[9px]">
+
+                        <div class="@panelHeading">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    IMPORTANT TO KNOW
+                                </span>
+
+                                <h2 class="@panelTitle">
+                                    Status &amp; Privacy Guide
+                                </h2>
+
+                                <p class="m-0 text-[11px] text-[#738097]">
+                                    Understand what each step means.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PENDING -->
+
+                        <div class="mx-[23px] flex items-start gap-[13px] border-t border-[#edf0f4] py-[14px] max-[600px]:mx-[18px]">
+
+                            <span class="@guideIcon bg-[#fff4df] text-[#ad761e]">
+                                ◷
+                            </span>
+
+                            <div>
+
+                                <h3 class="mt-0 mb-1 text-[11px] font-extrabold">
+                                    Pending Approval
+                                </h3>
+
+                                <p class="m-0 text-[10px] leading-[1.8] text-[#8391a0]">
+
+                                    Your public issue is being checked
+                                    by an authorized Admin. It hasn't
+                                    entered normal review yet.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- APPROVED -->
+
+                        <div class="mx-[23px] flex items-start gap-[13px] border-t border-[#edf0f4] py-[14px] max-[600px]:mx-[18px]">
+
+                            <span class="@guideIcon bg-[#e8f8ef] text-[#0b8b5b]">
+                                ✓
+                            </span>
+
+                            <div>
+
+                                <h3 class="mt-0 mb-1 text-[11px] font-extrabold">
+                                    Approved
+                                </h3>
+
+                                <p class="m-0 text-[10px] leading-[1.8] text-[#8391a0]">
+
+                                    The submission may now enter
+                                    the operational review queue.
+                                    Approval doesn't mean resolution.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- FIELD WORK -->
+
+                        <div class="mx-[23px] flex items-start gap-[13px] border-t border-[#edf0f4] py-[14px] max-[600px]:mx-[18px]">
+
+                            <span class="@guideIcon bg-[#edf4ff] text-[#3976d4]">
+                                ↗
+                            </span>
+
+                            <div>
+
+                                <h3 class="mt-0 mb-1 text-[11px] font-extrabold">
+                                    Assigned / In Progress
+                                </h3>
+
+                                <p class="m-0 text-[10px] leading-[1.8] text-[#8391a0]">
+
+                                    Staff can begin working after
+                                    Admin review and assignment.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PRIVATE REPORTS -->
+
+                        <div class="mx-[23px] flex items-start gap-[13px] border-t border-[#edf0f4] py-[14px] max-[600px]:mx-[18px]">
+
+                            <span class="@guideIcon bg-[#f0f2f5] text-[#74849a]">
+                                ♧
+                            </span>
+
+                            <div>
+
+                                <h3 class="mt-0 mb-1 text-[11px] font-extrabold">
+                                    Private Reports
+                                </h3>
+
+                                <p class="m-0 text-[10px] leading-[1.8] text-[#8391a0]">
+
+                                    Personal/private issues do not
+                                    enter the public civic approval
+                                    or community publication flow.
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+
+                <!-- FOOTER -->
+
+                <footer class="mt-7 flex flex-wrap justify-between gap-[10px] border-t border-[#e4eaf0] px-[2px] pt-[18px] pb-2 text-[10px] text-[#a0acb8]">
+
+                    <span>
+                        © @DateTime.UtcNow.Year CivicSense AI
+                    </span>
+
+                    <span>
+                        Better communities, together.
+                    </span>
+
+                </footer>
+
+            </main>
+
+        </div>
+
+    </div>
+
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+</body>
+</html>
+

@@ -1,4 +1,5 @@
 ﻿
+using System;
 using System.ComponentModel.DataAnnotations;
 using CivicSense.Entities;
 
@@ -29,6 +30,16 @@ namespace CivicSense.Facade.DTOs
 
         [Range(-180, 180)]
         public decimal? Longitude { get; set; }
+
+        // PRIVATE SERVICE CATEGORY
+        // Required only when IssueType is PersonalPrivate.
+        // Validated by IssueService.CreateAsync.
+
+        [StringLength(100)]
+        public string? RequestedServiceType { get; set; }
+
+        [StringLength(100)]
+        public string? CustomServiceType { get; set; }
     }
 
     public class IssueUpdateDto
@@ -54,7 +65,6 @@ namespace CivicSense.Facade.DTOs
         [Range(-180, 180)]
         public decimal? Longitude { get; set; }
 
-        // Original SQL Server concurrency token.
         [Required]
         [MinLength(8)]
         [MaxLength(8)]
@@ -82,22 +92,23 @@ namespace CivicSense.Facade.DTOs
 
         public byte IssueType { get; set; }
 
-        public string IssueTypeName => IssueTypeLookup.NameOf(IssueType);
+        public string IssueTypeName =>
+            IssueTypeLookup.NameOf(IssueType);
 
         public byte Status { get; set; }
 
-        public string StatusName => IssueStatusLookup.NameOf(Status);
+        public string StatusName =>
+            IssueStatusLookup.NameOf(Status);
 
-        // Populated only for the authorized report owner in issue details.
         public string? RejectionReason { get; set; }
 
         public byte Priority { get; set; }
 
-        public string PriorityName => IssuePriorityLookup.NameOf(Priority);
+        public string PriorityName =>
+            IssuePriorityLookup.NameOf(Priority);
 
         public DateTime CreatedAt { get; set; }
 
-        // Used when editing an issue.
         public byte[] RowVersion { get; set; }
             = Array.Empty<byte>();
     }

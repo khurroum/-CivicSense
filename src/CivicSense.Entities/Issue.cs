@@ -1,4 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace CivicSense.Entities
 {
@@ -31,7 +34,6 @@ namespace CivicSense.Entities
         public byte Priority { get; set; }
             = IssuePriorityLookup.Medium;
 
-        // Separate submission approval status.
         public byte ModerationStatus { get; set; }
             = IssueModerationStatusLookup.Pending;
 
@@ -80,5 +82,11 @@ namespace CivicSense.Entities
 
         public virtual ICollection<IssueModerationAudit> ModerationAudits
         { get; set; } = new List<IssueModerationAudit>();
+
+        // One private-service requirement per private issue.
+        // This navigation allows EF Core to discover the
+        // new entity without replacing ApplicationDbContext.
+        public virtual PrivateServiceNeed? PrivateServiceNeed
+        { get; set; }
     }
 }

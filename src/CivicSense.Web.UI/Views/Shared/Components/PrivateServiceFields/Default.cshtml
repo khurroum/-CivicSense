@@ -1,0 +1,187 @@
+﻿@model CivicSense.Web.UI.ViewComponents.PrivateServiceFieldsViewModel
+@using System
+@using CivicSense.Entities
+
+@{
+    bool privateSelected =
+        Model.Issue.IssueType ==
+        IssueTypeLookup.PersonalPrivate;
+
+    bool otherSelected = string.Equals(
+        Model.Issue.RequestedServiceType,
+        PrivateServiceTypeCatalog.Other,
+        StringComparison.OrdinalIgnoreCase);
+}
+
+<section id="privateServiceFields"
+         class="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm sm:p-8 @(privateSelected ? "" : "hidden")"
+         aria-label="Private service requirements">
+
+    <div class="mb-6 flex items-start gap-4">
+
+        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-bold text-emerald-800">
+            02A
+        </span>
+
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">
+                Private Service Requirements
+            </h2>
+
+            <p class="mt-1 text-sm leading-6 text-slate-500">
+                Tell CivicSense which type of professional
+                you need. Admin will choose and assign
+                a suitable registered provider.
+            </p>
+        </div>
+    </div>
+
+    <div class="space-y-5">
+
+        <div>
+            <label for="RequestedServiceType"
+                   class="mb-2 block text-sm font-semibold text-slate-700">
+                What Type of Service Provider Do You Need? *
+            </label>
+
+            <select id="RequestedServiceType"
+                    name="RequestedServiceType"
+                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-emerald-600"
+                    required="@privateSelected">
+
+                <option value="">
+                    -- Select a service category --
+                </option>
+
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category"
+                            selected="@(string.Equals(
+                                Model.Issue.RequestedServiceType,
+                                category,
+                                StringComparison.OrdinalIgnoreCase))">
+                        @category
+                    </option>
+                }
+
+                <option value="Other"
+                        selected="@otherSelected">
+                    Other — Specify Your Requirement
+                </option>
+            </select>
+
+            <p class="mt-2 text-xs leading-6 text-slate-500">
+                For example, select Plumbing if you need a
+                plumber, or Cleaning for a cleaning professional.
+            </p>
+        </div>
+
+        <div id="privateCustomTypePanel"
+             class="space-y-2 @(privateSelected && otherSelected ? "" : "hidden")">
+
+            <label for="CustomServiceType"
+                   class="block text-sm font-semibold text-slate-700">
+                Specify the Required Service Type *
+            </label>
+
+            <input id="CustomServiceType"
+                   name="CustomServiceType"
+                   type="text"
+                   value="@Model.Issue.CustomServiceType"
+                   minlength="3"
+                   maxlength="100"
+                   required="@(privateSelected && otherSelected)"
+                   placeholder="Example: Water tank repair specialist"
+                   class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-800 outline-none focus:border-emerald-600" />
+
+            <p class="text-xs leading-6 text-slate-500">
+                Admin will review the custom requirement and
+                look for a matching service provider.
+                If no provider is available, Admin can
+                reject the request with an explanation.
+            </p>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm leading-7 text-emerald-900">
+            <strong>How assignment works:</strong>
+            You select only the service category.
+            You do not select a specific plumber, electrician,
+            cleaner, or other provider. Admin handles assignment
+            after reviewing the request.
+        </div>
+
+        <div class="rounded-xl bg-slate-50 p-4 text-sm leading-7 text-slate-700">
+            <strong>Payment:</strong>
+            Creating a private issue and requesting Admin
+            assistance is free. Any later service quotation
+            is separate from issue submission.
+        </div>
+    </div>
+</section>
+
+<script>
+    (() => {
+        "use strict";
+
+        const panel = document.getElementById(
+            "privateServiceFields"
+        );
+
+        const privateRadio = document.getElementById(
+            "issueTypePrivate"
+        );
+
+        const publicRadio = document.getElementById(
+            "issueTypePublic"
+        );
+
+        const select = document.getElementById(
+            "RequestedServiceType"
+        );
+
+        const customPanel = document.getElementById(
+            "privateCustomTypePanel"
+        );
+
+        const customInput = document.getElementById(
+            "CustomServiceType"
+        );
+
+        if (!panel || !privateRadio || !publicRadio ||
+            !select || !customPanel || !customInput) {
+            return;
+        }
+
+        function refresh() {
+            const isPrivate = privateRadio.checked;
+            const isOther = select.value === "Other";
+
+            panel.classList.toggle("hidden", !isPrivate);
+
+            select.required = isPrivate;
+            select.disabled = !isPrivate;
+
+            customPanel.classList.toggle(
+                "hidden",
+                !(isPrivate && isOther)
+            );
+
+            customInput.required =
+                isPrivate && isOther;
+
+            customInput.disabled =
+                !(isPrivate && isOther);
+
+            if (!isPrivate) {
+                select.setCustomValidity("");
+                customInput.setCustomValidity("");
+            }
+        }
+
+        privateRadio.addEventListener("change", refresh);
+        publicRadio.addEventListener("change", refresh);
+        select.addEventListener("change", refresh);
+
+        refresh();
+    })();
+</script>

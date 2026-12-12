@@ -7,335 +7,269 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using CivicSense.DataAccess;
 using CivicSense.Entities;
-using CivicSense.Facade.DTOs;
 using CivicSense.Facade.Interface;
+using CivicSense.Web.UI.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace CivicSense.Web.UI.Controllers;
-
-[Authorize(Roles = "Resident")]
-public sealed class ServiceRequestController : Controller
+namespace CivicSense.Web.UI.Controllers
 {
-    private readonly ApplicationDbContext _db;
-    private readonly IServiceRequestService _requests;
-
-    public ServiceRequestController(
-        ApplicationDbContext db,
-        IServiceRequestService requests)
+    [Authorize(Roles = "Resident")]
+    public sealed class ServiceRequestController : Controller
     {
-        _db = db;
-        _requests = requests;
-    }
+        private readonly ApplicationDbContext _db;
+        private readonly IServiceRequestService _requests;
+        private readonly IPermissionService _permissions;
 
-    private int ActorId
-    {
-        get
+        public ServiceRequestController(
+            ApplicationDbContext db,
+            IServiceRequestService requests,
+            IPermissionService permissions)
         {
-            string? raw = User.FindFirstValue(
-                ClaimTypes.NameIdentifier);
+            _db = db;
+            _requests = requests;
+            _permissions = permissions;
+        }
 
-            if (!int.TryParse(raw, out int id) || id <= 0)
+        private int ActorId
+        {
+            get
             {
-                throw new UnauthorizedAccessException(
-                    "Invalid authentication session.");
+                var raw = User.FindFirstValue(
+                    ClaimTypes.NameIdentifier);
+
+                if (!int.TryParse(raw, out int id) ||
+                    id <= 0)
+                {
+                    throw new UnauthorizedAccessException(
+                        "Invalid authentication session.");
+                }
+
+                return id;
+            }
+        }
+
+        // ======================================
+        // REQUEST LIST
+        // ======================================
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            int actorId = ActorId;
+
+            if (!await _permissions.HasPermissionAsync(
+                actorId, PermissionCodes.ServicesViewOwn))
+            {
+                return Forbid();
             }
 
-            return id;
-        }
-    }
-
-    // ==========================================
-    // MY REQUESTS + PROVIDER REQUESTS
-    // ==========================================
-
-    [HttpGet]
-    public async Task<IActionResult> Index()
-    {
-        int actorId = ActorId;
-
-        int? providerId = await _db.ServiceProviders
-            .AsNoTracking()
-            .Where(x =>
-                x.UserId == actorId &&
-                x.IsVerified &&
-                x.IsActive)
-            .Select(x => (int?)x.Id)
-            .FirstOrDefaultAsync();
-
-        var requests = await _db.ServiceRequests
-            .AsNoTracking()
-            .Include(x => x.ServiceProvider)
-            .Where(x =>
-                x.UserId == actorId ||
-                (
-                    providerId.HasValue &&
-                    x.ServiceProviderId == providerId.Value
-                ))
-            .OrderByDescending(x => x.CreatedAt)
-            .ToListAsync();
-
-        ViewBag.ProviderId = providerId;
-
-        return View(requests);
-    }
-
-    // ==========================================
-    // CREATE SERVICE REQUEST - GET
-    // ==========================================
-
-    [HttpGet]
-    public async Task<IActionResult> Create(
-        int providerId,
-        int? issueId = null)
-    {
-        if (providerId <= 0)
-            return NotFound();
-
-        int actorId = ActorId;
-
-        var provider = await _db.ServiceProviders
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x =>
-                x.Id == providerId &&
-                x.IsActive &&
-                x.IsVerified);
-
-        if (provider == null)
-            return NotFound();
-
-        if (provider.UserId == actorId)
-        {
-            TempData["ErrorMessage"] =
-                "You cannot request a service from yourself.";
-
-            return RedirectToAction(
-                "Index",
-                "ServiceProvider");
-        }
-
-        var model = new ServiceRequestCreateDto
-        {
-            ServiceProviderId = providerId,
-            IssueId = null,
-            Description = string.Empty,
-            ServiceAddress = string.Empty
-        };
-
-        if (issueId.HasValue)
-        {
-            var issue = await _db.Issues
+            int? providerId = await ProviderEligibility
+                .Eligible(_db)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x =>
-                    x.Id == issueId.Value &&
-                    x.ReporterId == actorId &&
-                    x.IssueType ==
-                        IssueTypeLookup.PersonalPrivate &&
-                    !x.IsArchived);
+                .Where(p => p.UserId == actorId)
+                .Select(p => (int?)p.Id)
+                .FirstOrDefaultAsync();
 
-            if (issue == null)
-                return NotFound();
+            // Provider processing permission may be
+            // denied independently of the provider role.
+            if (providerId.HasValue &&
+                !await _permissions.HasPermissionAsync(
+                    actorId,
+                    PermissionCodes.ServicesProcess))
+            {
+                providerId = null;
+            }
 
-            model.IssueId = issue.Id;
+            var requests = await _db.ServiceRequests
+                .AsNoTracking()
+                .Include(r => r.ServiceProvider)
+                .Where(r =>
+                    r.UserId == actorId ||
+                    (providerId.HasValue &&
+                     r.ServiceProviderId ==
+                         providerId.Value))
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync();
 
-            model.Description =
-                issue.Title + Environment.NewLine +
-                issue.Description;
+            ViewBag.ProviderId = providerId;
 
-            model.ServiceAddress = issue.Address;
+            return View(requests);
         }
 
-        await PrepareCreateViewAsync(providerId);
+        // ======================================
+        // DIRECT PROVIDER BOOKING DISABLED
+        // ======================================
 
-        return View(model);
-    }
-
-    // ==========================================
-    // CREATE SERVICE REQUEST - POST
-    // ==========================================
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        ServiceRequestCreateDto model)
-    {
-        if (model.ServiceProviderId <= 0)
+        [HttpGet]
+        public IActionResult Create(
+            int providerId = 0,
+            int? issueId = null)
         {
-            ModelState.AddModelError(
-                nameof(model.ServiceProviderId),
-                "Select a valid service provider.");
-        }
-
-        if (!ModelState.IsValid)
-        {
-            await PrepareCreateViewAsync(
-                model.ServiceProviderId);
-
-            return View(model);
-        }
-
-        try
-        {
-            // The existing service validates:
-            // - Active Resident account
-            // - Verified, active provider
-            // - No self-booking
-            // - Private issue ownership
-            // - Required description and address
-
-            ServiceRequestDto result =
-                await _requests.CreateAsync(
-                    ActorId,
-                    model);
-
-            TempData["SuccessMessage"] =
-                "Your service request has been submitted. " +
-                "The provider can now review it.";
+            TempData["InfoMessage"] =
+                "Create a private issue and select " +
+                "the service category. An Admin will " +
+                "assign an eligible provider.";
 
             return RedirectToAction(
-                nameof(Details),
-                new { id = result.Id });
+                "MyIssues", "PrivateService");
         }
-        catch (ValidationException ex)
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create()
         {
-            ModelState.AddModelError(
-                string.Empty,
-                ex.Message);
-        }
-        catch (UnauthorizedAccessException)
-        {
+            // Old direct-booking submissions are blocked.
             return Forbid();
         }
 
-        await PrepareCreateViewAsync(
-            model.ServiceProviderId);
+        // ======================================
+        // REQUEST DETAILS
+        // ======================================
 
-        return View(model);
-    }
-
-    // ==========================================
-    // PREPARE CREATE FORM
-    // ==========================================
-
-    private async Task PrepareCreateViewAsync(
-        int providerId)
-    {
-        int actorId = ActorId;
-
-        ViewBag.Provider = await _db.ServiceProviders
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x =>
-                x.Id == providerId &&
-                x.IsActive &&
-                x.IsVerified);
-
-        // IMPORTANT:
-        // Return actual Issue objects, not an anonymous
-        // projection, so the Razor view can safely use
-        // IEnumerable<Issue> without dynamic binding.
-
-        ViewBag.PrivateIssues = await _db.Issues
-            .AsNoTracking()
-            .Where(x =>
-                x.ReporterId == actorId &&
-                x.IssueType ==
-                    IssueTypeLookup.PersonalPrivate &&
-                !x.IsArchived)
-            .OrderByDescending(x => x.CreatedAt)
-            .ToListAsync();
-    }
-
-    // ==========================================
-    // SERVICE REQUEST DETAILS
-    // ==========================================
-
-    [HttpGet]
-    public async Task<IActionResult> Details(int id)
-    {
-        if (id <= 0)
-            return NotFound();
-
-        int actorId = ActorId;
-
-        var request = await _db.ServiceRequests
-            .AsNoTracking()
-            .Include(x => x.ServiceProvider)
-            .Include(x => x.Issue)
-            .FirstOrDefaultAsync(x => x.Id == id);
-
-        if (request == null)
-            return NotFound();
-
-        bool isCustomer =
-            request.UserId == actorId;
-
-        bool isProvider =
-            request.ServiceProvider.UserId == actorId &&
-            request.ServiceProvider.IsVerified &&
-            request.ServiceProvider.IsActive;
-
-        // Prevent a third party from viewing the
-        // customer's address or private issue details.
-        if (!isCustomer && !isProvider)
-            return NotFound();
-
-        ViewBag.IsCustomer = isCustomer;
-        ViewBag.IsProvider = isProvider;
-
-        return View(request);
-    }
-
-    // ==========================================
-    // UPDATE REQUEST STATUS
-    // ==========================================
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> UpdateStatus(
-        int id,
-        byte newStatus)
-    {
-        if (id <= 0)
-            return NotFound();
-
-        try
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
         {
-            // Valid transitions are handled by
-            // ServiceRequestService.UpdateStatusAsync:
-            //
-            // Customer:
-            // Pending -> Cancelled
-            //
-            // Provider:
-            // Pending -> Accepted / Rejected
-            // Accepted -> InProgress
-            // InProgress -> Completed
+            if (id <= 0)
+            {
+                return NotFound();
+            }
 
-            await _requests.UpdateStatusAsync(
-                id,
-                ActorId,
-                newStatus);
+            int actorId = ActorId;
 
-            TempData["SuccessMessage"] =
-                "Service request status updated.";
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (ValidationException ex)
-        {
-            TempData["ErrorMessage"] =
-                ex.Message;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
+            var request = await _db.ServiceRequests
+                .AsNoTracking()
+                .Include(r => r.ServiceProvider)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (request == null)
+            {
+                return NotFound();
+            }
+
+            bool isCustomer =
+                request.UserId == actorId;
+
+            bool isProvider =
+                request.ServiceProvider.UserId == actorId &&
+                await ProviderEligibility.IsEligibleProviderAsync(
+                    _db, request.ServiceProviderId) &&
+                await _permissions.HasPermissionAsync(
+                    actorId,
+                    PermissionCodes.ServicesProcess);
+
+            // Hide the existence of private requests
+            // from unrelated accounts.
+            if (!isCustomer && !isProvider)
+            {
+                return NotFound();
+            }
+
+            if (!await _permissions.HasPermissionAsync(
+                actorId,
+                PermissionCodes.ServicesViewOwn))
+            {
+                return Forbid();
+            }
+
+            ViewBag.IsCustomer = isCustomer;
+            ViewBag.IsProvider = isProvider;
+
+            return View(request);
         }
 
-        return RedirectToAction(
-            nameof(Details),
-            new { id });
+        // ======================================
+        // CUSTOMER / PROVIDER STATUS ACTIONS
+        // ======================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateStatus(
+            int id,
+            byte newStatus)
+        {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            int actorId = ActorId;
+
+            var request = await _db.ServiceRequests
+                .AsNoTracking()
+                .Include(r => r.ServiceProvider)
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (request == null)
+            {
+                return NotFound();
+            }
+
+            bool customer =
+                request.UserId == actorId;
+
+            bool provider =
+                request.ServiceProvider.UserId == actorId &&
+                await ProviderEligibility.IsEligibleProviderAsync(
+                    _db, request.ServiceProviderId) &&
+                await _permissions.HasPermissionAsync(
+                    actorId,
+                    PermissionCodes.ServicesProcess);
+
+            if (!customer && !provider)
+            {
+                return NotFound();
+            }
+
+            if (!await _permissions.HasPermissionAsync(
+                actorId,
+                PermissionCodes.ServicesViewOwn))
+            {
+                return Forbid();
+            }
+
+            // Customers may only cancel pending requests.
+            if (customer && !provider &&
+                (request.Status !=
+                    ServiceRequestStatusLookup.Pending ||
+                 newStatus !=
+                    ServiceRequestStatusLookup.Cancelled))
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                // Additional ownership and state-transition
+                // validation still runs in the service.
+                await _requests.UpdateStatusAsync(
+                    id, actorId, newStatus);
+
+                TempData["SuccessMessage"] =
+                    "Service request updated successfully.";
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
+            catch (ValidationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] =
+                    "This request changed. " +
+                    "Please review its latest status.";
+            }
+
+            return RedirectToAction(
+                nameof(Details), new { id });
+        }
     }
 }

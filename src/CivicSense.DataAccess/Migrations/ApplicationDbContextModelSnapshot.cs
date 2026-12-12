@@ -1010,6 +1010,61 @@ namespace CivicSense.DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CivicSense.Entities.PrivateServiceNeed", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssignedProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCustomType")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("IssueId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("RequestedServiceType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedById")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int?>("ServiceRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IssueId")
+                        .IsUnique();
+
+                    b.ToTable("PrivateServiceNeed");
+                });
+
             modelBuilder.Entity("CivicSense.Entities.ServiceProvider", b =>
                 {
                     b.Property<int>("Id")
@@ -1627,6 +1682,17 @@ namespace CivicSense.DataAccess.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("CivicSense.Entities.PrivateServiceNeed", b =>
+                {
+                    b.HasOne("CivicSense.Entities.Issue", "Issue")
+                        .WithOne("PrivateServiceNeed")
+                        .HasForeignKey("CivicSense.Entities.PrivateServiceNeed", "IssueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Issue");
+                });
+
             modelBuilder.Entity("CivicSense.Entities.ServiceProvider", b =>
                 {
                     b.HasOne("CivicSense.Entities.User", "User")
@@ -1723,6 +1789,8 @@ namespace CivicSense.DataAccess.Migrations
                     b.Navigation("Images");
 
                     b.Navigation("ModerationAudits");
+
+                    b.Navigation("PrivateServiceNeed");
 
                     b.Navigation("ServiceRequests");
 

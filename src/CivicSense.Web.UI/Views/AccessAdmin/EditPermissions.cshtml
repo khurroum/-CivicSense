@@ -1,222 +1,331 @@
 ﻿@model CivicSense.Facade.DTOs.UserAdminPageDto
+@using System
 @using System.Linq
 
 @{
-    ViewData["Title"] = "Edit User Permissions";
+    ViewData["Title"] = "Permission Matrix";
     ViewData["ActiveAccessTab"] = "users";
 
-    string roleName = Model.Roles
-        .FirstOrDefault(x => x.Id == Model.Form.RoleGroupId)
-        ?.Name ?? "Unknown role";
+    var permissions = Model.Permissions
+        .OrderBy(x => x.Code.Split('.')[0])
+        .ThenBy(x => x.Label)
+        .ToList();
 
-    int allowedCount = Model.Permissions.Count(x => x.EffectiveAllowed);
+    var categories = permissions
+        .GroupBy(x => x.Code.Split('.')[0])
+        .OrderBy(x => x.Key)
+        .ToList();
 
-    string panel = "mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]";
-    string button = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
-    string primary = "border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]";
-    string secondary = "border-[rgba(103,133,168,.23)] bg-white/80 text-[#245c87]! hover:bg-[#e6eff8]";
-    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
-    string row = "grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-[13px] border-b border-[rgba(103,133,168,.23)] py-[17px] last:border-b-0 max-[600px]:grid-cols-[24px_minmax(0,1fr)]";
-    string check = "mt-[2px] size-[19px] shrink-0 cursor-pointer accent-[#245c87]";
+    var role = Model.Roles.FirstOrDefault(x =>
+        x.Id == Model.Form.RoleGroupId);
+
+    var selectedGroups = Model.Groups
+        .Where(x => x.IsSelected)
+        .OrderBy(x => x.Name)
+        .ToList();
+
+    int allowed = permissions.Count(x =>
+        x.EffectiveAllowed);
+
+    string card =
+        "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
+
+    string btn =
+        "inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold";
+
+    string label =
+        "flex min-w-0 cursor-pointer items-start gap-3 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-slate-50";
 }
 
-<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
+<div class="mx-auto max-w-7xl space-y-6 pb-16">
 
-    <div>
-        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
-            Individual access control
+    <!-- HEADER -->
+    <header class="flex flex-wrap items-start justify-between gap-4">
+
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                CIVICSENSE AI / ACCESS MANAGEMENT
+            </p>
+
+            <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+                Permission Matrix
+            </h1>
+
+            <p class="mt-2 max-w-2xl text-sm leading-7 text-slate-500">
+                Select permissions for this user.
+                Role and permission-group grants are selected
+                automatically. Individual denies override
+                inherited grants.
+            </p>
         </div>
-        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
-            Edit Permissions
-        </h1>
-        <p class="m-0 text-[#60728a]">
-            Configure effective privileges for this account.
-        </p>
-    </div>
 
-    <div class="flex flex-wrap items-center gap-[10px]">
-        <a asp-action="EditUser" asp-route-id="@Model.Id"
-           class="@button @secondary">
-            Account Settings
-        </a>
-        <a asp-action="Users" class="@button @secondary">
-            Back to Users
-        </a>
-    </div>
+        <div class="flex flex-wrap gap-2">
+            <a asp-action="Users"
+               class="@btn border border-slate-200 bg-white text-slate-700">
+                Manage Users
+            </a>
 
-</header>
-
-<!-- ACCOUNT SUMMARY -->
-
-<section class="@panel">
-
-    <div class="flex items-center gap-3">
-        <span class="grid size-[42px] shrink-0 place-items-center rounded-[13px] border border-[#d7e5f0] bg-[#e3eef8] font-bold text-[#245c87]">
-            @(string.IsNullOrWhiteSpace(Model.Form.FullName)
-                ? "U"
-                : Model.Form.FullName.Substring(0, 1).ToUpperInvariant())
-        </span>
-
-        <div class="min-w-0">
-            <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">
-                @Model.Form.FullName
-            </h2>
-            <small class="block break-words text-xs text-[#60728a]">
-                @Model.Form.Email
-            </small>
+            <a asp-action="EditUser"
+               asp-route-id="@Model.Id"
+               class="@btn bg-emerald-700 text-white">
+                Edit Account
+            </a>
         </div>
-    </div>
+    </header>
 
-    <div class="mt-[17px] flex flex-wrap items-center gap-[10px]">
-        <span class="@pill">Role: @roleName</span>
+    <!-- ACCOUNT SUMMARY -->
+    <section class="@card">
 
-        <span class="@pill">
-            @Model.Groups.Count(x => x.IsSelected && x.IsActive) groups
-        </span>
+        <div class="flex flex-wrap items-center gap-4">
 
-        <span class="@pill bg-[#dff2e8] text-[#21664a]">
-            @allowedCount permissions allowed
-        </span>
+            <div class="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-100 text-xl font-bold text-emerald-800">
+                @(string.IsNullOrWhiteSpace(Model.Form.FullName)
+                    ? "U"
+                    : Model.Form.FullName.Substring(0, 1).ToUpperInvariant())
+            </div>
 
-        <span class="@pill @(Model.Form.IsActive ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]")">
-            @(Model.Form.IsActive ? "Active account" : "Inactive account")
-        </span>
-    </div>
+            <div class="min-w-0 flex-1">
+                <h2 class="text-xl font-extrabold text-slate-900">
+                    @Model.Form.FullName
+                </h2>
 
-</section>
+                <p class="mt-1 break-words text-sm text-slate-500">
+                    @Model.Form.Email
+                </p>
+            </div>
 
-@if (!Model.CanEdit)
-{
-    <div class="mb-[18px] rounded-xl bg-[#e7edf6] px-[17px] py-[14px] text-[#3d5570]">
-        You cannot modify your own access permissions.
-    </div>
-}
-else if (!Model.Form.IsActive)
-{
-    <div class="mb-[18px] rounded-xl bg-[#e7edf6] px-[17px] py-[14px] text-[#3d5570]">
-        Reactivate this account before changing its individual permissions.
-    </div>
-}
-
-<!-- PERMISSION FORM -->
-
-<form asp-action="EditPermissions" asp-route-id="@Model.Id" method="post">
-    @Html.AntiForgeryToken()
-
-    <input type="hidden" name="Version" value="@Model.Form.Version" />
-
-    <fieldset disabled="@(!Model.CanEditPermissions)"
-              class="m-0 min-w-0 border-0 p-0 disabled:opacity-[.85]">
-
-        <section class="@panel">
-
-            <div class="mb-[18px] flex flex-wrap items-center justify-between gap-[10px]">
-
-                <div>
-                    <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">
-                        All Available Permissions
-                    </h2>
-
-                    <span class="text-[#60728a]">
-                        Check to grant access. Uncheck to remove access.
-                    </span>
-                </div>
-
-                <span class="@pill">
-                    @allowedCount / @Model.Permissions.Count granted
+            <div class="flex flex-wrap gap-2">
+                <span class="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700">
+                    @allowed / @permissions.Count allowed
                 </span>
 
+                <span class="rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700">
+                    @(role?.Name ?? "Unassigned")
+                </span>
+
+                <span class="rounded-full px-4 py-2 text-xs font-bold @(Model.Form.IsActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700")">
+                    @(Model.Form.IsActive ? "Active" : "Inactive")
+                </span>
             </div>
+        </div>
+    </section>
 
-            <div class="grid">
-                @foreach (var permission in Model.Permissions)
-                {
-                    <div class="@row">
+    @if (!Model.CanEditPermissions)
+    {
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            This account's permissions cannot be modified
+            in the current session. Self-edits and edits
+            to inactive accounts are restricted.
+        </div>
+    }
 
-                        <input type="checkbox"
-                               name="SelectedPermissionIds"
-                               value="@permission.Id"
-                               id="permission-@permission.Id"
-                               checked="@permission.EffectiveAllowed"
-                               disabled="@(!permission.IsActive || permission.IsReserved)"
-                               class="@check" />
+    <!-- PERMISSION MATRIX -->
+    <form asp-action="EditPermissions"
+          asp-route-id="@Model.Id"
+          method="post"
+          class="space-y-5">
 
-                        <div class="min-w-0">
+        @Html.AntiForgeryToken()
 
-                            <label for="permission-@permission.Id"
-                                   class="cursor-pointer text-sm font-semibold break-words">
-                                @permission.Label
-                            </label>
+        <input type="hidden"
+               name="Version"
+               value="@Model.Form.Version" />
 
-                            <span class="block text-xs break-words text-[#60728a]">
-                                @permission.Code
-                            </span>
+        <fieldset disabled="@(!Model.CanEditPermissions)"
+                  class="space-y-5 border-0 p-0">
 
-                            <div class="mt-[7px] text-xs text-[#60728a]">
-                                Inherited from:
-                                @(string.IsNullOrWhiteSpace(permission.InheritedFrom)
-                                    ? "None"
-                                    : permission.InheritedFrom)
-                            </div>
+            <section class="@card">
 
-                            <div class="mt-[7px] text-xs text-[#60728a]">
-                                Individual override:
-                                @permission.DirectState
-                            </div>
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
 
-                            @if (!permission.IsReserved &&
-                                 permission.IsActive &&
-                                 permission.DirectState != "Inherit")
-                            {
-                                <label class="mt-[9px] flex cursor-pointer items-center gap-[7px] text-xs text-[#60728a]">
-                                    <input type="checkbox"
-                                           name="ResetPermissionIds"
-                                           value="@permission.Id"
-                                           class="size-4 shrink-0 accent-[#245c87]" />
-                                    Reset to inherited permission
-                                </label>
-                            }
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">
+                            All Available Permissions
+                        </h2>
 
-                        </div>
-
-                        @if (permission.IsReserved)
-                        {
-                            <span class="@pill max-[600px]:col-start-2 max-[600px]:justify-self-start">
-                                Protected
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="@pill @(permission.EffectiveAllowed ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]") max-[600px]:col-start-2 max-[600px]:justify-self-start">
-                                @(permission.EffectiveAllowed ? "Allowed" : "Denied")
-                            </span>
-                        }
-
+                        <p class="mt-2 text-sm text-slate-500">
+                            Uncheck to deny an inherited permission.
+                            Check to allow it.
+                        </p>
                     </div>
-                }
+
+                    <div class="rounded-xl bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
+                        @permissions.Count permissions
+                    </div>
+                </div>
+
+                <!-- THREE-COLUMN MATRIX -->
+                <div class="grid grid-cols-1 gap-x-6 gap-y-7 md:grid-cols-2 xl:grid-cols-3">
+
+                    @foreach (var category in categories)
+                    {
+                        <section class="min-w-0">
+
+                            <h3 class="mb-3 border-b border-emerald-100 pb-2 text-xs font-extrabold uppercase tracking-widest text-emerald-800">
+                                @category.Key
+                            </h3>
+
+                            <div class="space-y-1">
+
+                                @foreach (var permission in category)
+                                {
+                                    <label class="@label">
+
+                                        <input type="checkbox"
+                                               name="SelectedPermissionIds"
+                                               value="@permission.Id"
+                                               checked="@permission.EffectiveAllowed"
+                                               disabled="@(!permission.IsActive || permission.IsReserved)"
+                                               class="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700" />
+
+                                        <span class="min-w-0">
+
+                                            <span class="block font-semibold">
+                                                @permission.Label
+                                            </span>
+
+                                            <span class="block break-all text-xs text-slate-400">
+                                                @permission.Code
+                                            </span>
+
+                                            @if (permission.IsReserved)
+                                            {
+                                                <span class="mt-1 block text-xs font-bold text-amber-700">
+                                                    Protected permission
+                                                </span>
+                                            }
+                                            else if (!string.IsNullOrWhiteSpace(permission.InheritedFrom))
+                                            {
+                                                <span class="mt-1 block text-xs text-slate-500">
+                                                    From: @permission.InheritedFrom
+                                                </span>
+                                            }
+
+                                            @if (permission.DirectState != "Inherit")
+                                            {
+                                                <span class="mt-1 block text-xs font-medium text-blue-700">
+                                                    Override: @permission.DirectState
+                                                </span>
+                                            }
+
+                                        </span>
+                                    </label>
+
+                                    @if (permission.IsActive &&
+                                         !permission.IsReserved &&
+                                         permission.DirectState != "Inherit")
+                                    {
+                                        <label class="ml-9 flex cursor-pointer items-center gap-2 pb-2 text-xs text-slate-500">
+
+                                            <input type="checkbox"
+                                                   name="ResetPermissionIds"
+                                                   value="@permission.Id"
+                                                   class="h-4 w-4 accent-emerald-700" />
+
+                                            Reset to inherited
+                                        </label>
+                                    }
+                                }
+                            </div>
+                        </section>
+                    }
+                </div>
+            </section>
+
+            @if (Model.CanEditPermissions)
+            {
+                <div class="flex flex-wrap items-center gap-3">
+
+                    <button type="submit"
+                            class="@btn bg-emerald-700 text-white hover:bg-emerald-800">
+                        Save Permission Changes
+                    </button>
+
+                    <a asp-action="Users"
+                       class="@btn border border-slate-200 bg-white text-slate-700">
+                        Cancel
+                    </a>
+                </div>
+            }
+        </fieldset>
+    </form>
+
+    <!-- PERMISSION GROUPS -->
+    <section class="@card">
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">
+                    Permission Groups
+                </h2>
+
+                <p class="mt-2 text-sm leading-7 text-slate-500">
+                    Groups combine permissions so you can grant
+                    the same set to multiple users.
+                </p>
             </div>
 
-        </section>
+            <a asp-action="Groups"
+               class="@btn border border-slate-200 bg-white text-emerald-700">
+                Manage Groups
+            </a>
+        </div>
 
-        <p class="mb-4 mt-[7px] text-xs text-[#60728a]">
-            The checklist shows saved effective access.
-            Reset to inherited removes an individual override,
-            allowing the selected role and groups to determine access again.
-        </p>
+        <div class="mt-5">
 
-        @if (Model.CanEditPermissions)
-        {
-            <div class="flex flex-wrap items-center gap-[10px]">
-                <button type="submit" class="@button @primary">
-                    Save Permissions
-                </button>
+            @if (selectedGroups.Count == 0)
+            {
+                <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                    No optional permission group is assigned.
+                    The user's selected role still applies.
+                </p>
+            }
+            else
+            {
+                <div class="flex flex-wrap gap-2">
+                    @foreach (var group in selectedGroups)
+                    {
+                        <span class="rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800">
+                            @group.Name
+                        </span>
+                    }
+                </div>
+            }
 
-                <a asp-action="Users" class="@button @secondary">
-                    Cancel
-                </a>
+            <a asp-action="EditUser"
+               asp-route-id="@Model.Id"
+               class="mt-5 inline-block text-sm font-bold text-emerald-700">
+                Change assigned groups in Edit Account
+            </a>
+        </div>
+    </section>
+
+    <!-- ROLE PERMISSIONS -->
+    <section class="@card">
+
+        <div class="flex flex-wrap items-start justify-between gap-4">
+
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">
+                    Role-Based Permissions
+                </h2>
+
+                <p class="mt-2 text-sm leading-7 text-slate-500">
+                    The selected role determines default access.
+                    Reusable groups add more permissions.
+                    Individual denies take precedence.
+                </p>
+
+                <p class="mt-3 text-sm font-semibold text-slate-800">
+                    Current role: @(role?.Name ?? "Unknown")
+                </p>
             </div>
-        }
 
-    </fieldset>
-
-</form>
+            <a asp-action="Roles"
+               class="@btn bg-emerald-700 text-white">
+                Manage Roles
+            </a>
+        </div>
+    </section>
+</div>

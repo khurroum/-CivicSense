@@ -1,0 +1,234 @@
+﻿@model CivicSense.Web.UI.Models.PrivateServiceReviewViewModel
+@using CivicSense.Entities
+
+@{
+    ViewData["Title"] = "Review Private Service";
+    var need = Model.Need;
+    var issue = need.Issue;
+    bool pending = need.Status == PrivateServiceNeed.Pending;
+}
+
+<div class="mx-auto max-w-5xl space-y-6 pb-16">
+
+    <a asp-action="Index"
+       class="text-sm font-bold text-emerald-700">
+        ← Private Service Queue
+    </a>
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            ADMIN / PRIVATE SERVICE
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            Review Issue #@issue.Id
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            @need.StatusName
+        </p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-xl font-extrabold text-slate-900">
+            @issue.Title
+        </h2>
+
+        <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@issue.Description</p>
+
+        <dl class="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Resident
+                </dt>
+                <dd class="mt-2 text-sm text-slate-900">
+                    @issue.Reporter.FullName
+                </dd>
+            </div>
+
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Requested Provider Type
+                </dt>
+                <dd class="mt-2 text-sm font-bold text-emerald-700">
+                    @need.RequestedServiceType
+                </dd>
+            </div>
+
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Service Location
+                </dt>
+                <dd class="mt-2 text-sm text-slate-900">
+                    @issue.Address
+                </dd>
+            </div>
+
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Custom Request
+                </dt>
+                <dd class="mt-2 text-sm text-slate-900">
+                    @(need.IsCustomType ? "Yes" : "No")
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div class="flex flex-wrap items-start justify-between gap-3">
+
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">
+                    Matching Verified Providers
+                </h2>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    Only providers registered under the
+                    selected service category are shown.
+                </p>
+            </div>
+
+            <span class="rounded-full bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">
+                @Model.AvailableProviderCount available
+            </span>
+        </div>
+
+        @if (Model.MatchingProviders.Count == 0)
+        {
+            <div class="mt-6 rounded-xl border border-amber-100 bg-amber-50 p-5">
+                <h3 class="font-bold text-amber-900">
+                    No matching provider found
+                </h3>
+
+                <p class="mt-2 text-sm leading-7 text-amber-800">
+                    You can register and verify a new
+                    service provider in this category,
+                    or reject the request with a clear reason.
+                </p>
+
+                <a asp-controller="ServiceProvider"
+                   asp-action="Verify"
+                   class="mt-3 inline-block text-sm font-bold text-amber-900">
+                    Review Provider Applications
+                </a>
+            </div>
+        }
+
+        <div class="mt-6 space-y-3">
+
+            @foreach (var provider in Model.MatchingProviders)
+            {
+                <article class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 p-4">
+
+                    <div>
+                        <h3 class="font-bold text-slate-900">
+                            @provider.BusinessName
+                        </h3>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            @provider.ServiceType · @provider.ServiceArea
+                        </p>
+
+                        <p class="mt-2 text-xs font-bold text-emerald-700">
+                            ✓ Verified Provider
+                        </p>
+                    </div>
+
+                    @if (pending)
+                    {
+                        <form asp-action="Assign"
+                              asp-route-id="@need.Id"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="providerId"
+                                   value="@provider.Id" />
+
+                            <button type="submit"
+                                    class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                                Assign Provider
+                            </button>
+                        </form>
+                    }
+                </article>
+            }
+        </div>
+    </section>
+
+    @if (pending)
+    {
+        <section class="rounded-2xl border border-red-100 bg-white p-6 shadow-sm">
+
+            <h2 class="text-xl font-extrabold text-slate-900">
+                Reject Service Requirement
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Provide a reason that the Resident can read.
+            </p>
+
+            <form asp-action="Reject"
+                  asp-route-id="@need.Id"
+                  method="post"
+                  class="mt-5 space-y-4">
+
+                @Html.AntiForgeryToken()
+
+                <textarea name="reason"
+                          minlength="10"
+                          maxlength="1000"
+                          required
+                          rows="4"
+                          placeholder="Explain why this service cannot be arranged..."
+                          class="w-full rounded-xl border border-slate-200 p-4 text-sm"></textarea>
+
+                <button type="submit"
+                        class="rounded-xl bg-red-700 px-6 py-3 text-sm font-bold text-white">
+                    Reject With Reason
+                </button>
+            </form>
+        </section>
+    }
+    else if (need.Status == PrivateServiceNeed.Rejected)
+    {
+        <section class="rounded-xl bg-red-50 p-5">
+            <h2 class="font-bold text-red-800">
+                Rejection Reason
+            </h2>
+
+            <p class="mt-2 whitespace-pre-wrap text-sm text-red-800">@need.RejectionReason</p>
+        </section>
+    }
+    else if (need.ServiceRequestId.HasValue)
+    {
+        <section class="rounded-xl bg-emerald-50 p-5">
+            <h2 class="font-bold text-emerald-900">
+                Provider Assignment Recorded
+            </h2>
+
+            <p class="mt-2 text-sm text-emerald-800">
+                Service request #@need.ServiceRequestId
+                was created for the selected provider.
+            </p>
+        </section>
+    }
+</div>

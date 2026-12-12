@@ -1,19 +1,14 @@
 ﻿@model CivicSense.Facade.DTOs.ServiceProviderCreateDto
 
 @{
-    ViewData["Title"] = "Become a Service Provider";
+    ViewData["Title"] = "Apply as Service Provider";
 }
 
 <div class="mx-auto max-w-3xl space-y-6 pb-16">
 
-    <a asp-action="Index"
-       class="text-sm font-bold text-emerald-700">
-        ← Back to Providers
-    </a>
-
     <header>
         <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
-            PROVIDER REGISTRATION
+            CIVICSENSE AI / RESIDENT SERVICES
         </p>
 
         <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
@@ -21,30 +16,61 @@
         </h1>
 
         <p class="mt-2 text-sm leading-7 text-slate-500">
-            Register your service business.
-            Your profile must be approved by an Admin
-            before customers can send you requests.
+            You already have a Resident account.
+            Complete this application to register your
+            service business with CivicSense.
         </p>
     </header>
 
+    <section class="grid gap-3 sm:grid-cols-3">
+
+        <div class="rounded-xl bg-slate-50 p-4">
+            <p class="text-xs font-bold text-emerald-700">
+                01 · APPLY
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+                Submit your business details.
+            </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 p-4">
+            <p class="text-xs font-bold text-emerald-700">
+                02 · REVIEW
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+                Admin reviews your application.
+            </p>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 p-4">
+            <p class="text-xs font-bold text-emerald-700">
+                03 · APPROVAL
+            </p>
+            <p class="mt-2 text-sm text-slate-700">
+                Approved providers receive assignments.
+            </p>
+        </div>
+    </section>
+
     <form asp-action="Register"
           method="post"
-          class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
 
         @Html.AntiForgeryToken()
 
-        <div asp-validation-summary="ModelOnly"
+        <div asp-validation-summary="All"
              class="text-sm text-red-600"></div>
 
         <div>
             <label asp-for="BusinessName"
                    class="mb-2 block text-sm font-bold text-slate-700">
-                Business Name
+                Business or Professional Name *
             </label>
 
             <input asp-for="BusinessName"
                    maxlength="150"
-                   placeholder="e.g. Reliable Home Repairs"
+                   required
+                   placeholder="e.g. Reliable Plumbing Services"
                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
 
             <span asp-validation-for="BusinessName"
@@ -54,26 +80,58 @@
         <div>
             <label asp-for="ServiceType"
                    class="mb-2 block text-sm font-bold text-slate-700">
-                Service Type
+                Type of Service You Provide *
             </label>
 
-            <input asp-for="ServiceType"
-                   maxlength="100"
-                   placeholder="Plumbing, Electrical, Cleaning..."
-                   class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
+            <select asp-for="ServiceType"
+                    id="providerServiceType"
+                    required
+                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+
+                <option value="">Choose Service Category</option>
+                <option value="Plumbing">Plumbing</option>
+                <option value="Electrical">Electrical</option>
+                <option value="Cleaning">Cleaning</option>
+                <option value="Appliance Repair">Appliance Repair</option>
+                <option value="Painting">Painting</option>
+                <option value="Carpentry">Carpentry</option>
+                <option value="Home Maintenance">Home Maintenance</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <div id="otherServiceTypePanel"
+                 class="mt-3 hidden">
+
+                <label for="otherServiceType"
+                       class="mb-2 block text-sm font-semibold text-slate-700">
+                    Specify Your Service Type
+                </label>
+
+                <input type="text"
+                       id="otherServiceType"
+                       maxlength="100"
+                       placeholder="e.g. Water tank maintenance"
+                       class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
+            </div>
 
             <span asp-validation-for="ServiceType"
                   class="text-xs text-red-600"></span>
+
+            <p class="mt-2 text-xs leading-6 text-slate-500">
+                Your chosen category determines which
+                private-service requests Admin may assign to you.
+            </p>
         </div>
 
         <div>
             <label asp-for="ContactNumber"
                    class="mb-2 block text-sm font-bold text-slate-700">
-                Contact Number
+                Contact Number *
             </label>
 
             <input asp-for="ContactNumber"
                    type="tel"
+                   required
                    maxlength="20"
                    placeholder="01XXXXXXXXX"
                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
@@ -85,11 +143,12 @@
         <div>
             <label asp-for="ServiceArea"
                    class="mb-2 block text-sm font-bold text-slate-700">
-                Service Area
+                Service Area *
             </label>
 
             <input asp-for="ServiceArea"
                    maxlength="200"
+                   required
                    placeholder="Uttara, Mirpur, Dhanmondi..."
                    class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
 
@@ -97,19 +156,82 @@
                   class="text-xs text-red-600"></span>
         </div>
 
-        <div class="rounded-xl bg-amber-50 p-4 text-sm leading-7 text-amber-900">
-            Registration is free. You cannot receive service
-            requests until an Admin verifies your profile.
-            Verification does not guarantee service quality.
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900">
+            <strong>Important:</strong>
+            Submitting an application does not automatically
+            make you a verified provider. Admin must review
+            the application and approve the required role.
         </div>
 
-        <button type="submit"
-                class="w-full rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800">
-            Submit Provider Application
-        </button>
+        <div class="flex flex-wrap gap-3">
+
+            <button type="submit"
+                    class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+                Submit Provider Application
+            </button>
+
+            <a asp-action="Index"
+               class="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-700">
+                Cancel
+            </a>
+        </div>
     </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        (() => {
+            const select = document.getElementById(
+                "providerServiceType"
+            );
+
+            const panel = document.getElementById(
+                "otherServiceTypePanel"
+            );
+
+            const custom = document.getElementById(
+                "otherServiceType"
+            );
+
+            const form = select.closest("form");
+
+            function update() {
+                const isOther = select.value === "Other";
+
+                panel.classList.toggle("hidden", !isOther);
+                custom.required = isOther;
+            }
+
+            select.addEventListener("change", update);
+
+            form.addEventListener("submit", event => {
+                if (select.value !== "Other") {
+                    return;
+                }
+
+                const value = custom.value.trim();
+
+                if (!value || value.length > 100) {
+                    custom.setCustomValidity(
+                        "Enter a valid service type."
+                    );
+                    custom.reportValidity();
+                    event.preventDefault();
+                    return;
+                }
+
+                custom.setCustomValidity("");
+                select.add(new Option(value, value, true, true));
+                select.value = value;
+            });
+
+            custom.addEventListener("input", () => {
+                custom.setCustomValidity("");
+            });
+
+            update();
+        })();
+    </script>
 }
