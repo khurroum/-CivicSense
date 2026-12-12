@@ -1,0 +1,252 @@
+@{
+    Layout = null;
+
+    string active =
+        ViewData["ActiveAccessTab"] as string ?? "users";
+
+    string? success =
+        TempData["SuccessMessage"] as string;
+
+    string? error =
+        TempData["ErrorMessage"] as string;
+
+    string nav =
+        "flex items-center gap-[10px] rounded-[11px] " +
+        "p-3 font-semibold text-[#405871]! no-underline! " +
+        "transition-colors hover:bg-[#e5eef8] " +
+        "hover:text-[#174b72]!";
+
+    string selected =
+        "bg-[#e5eef8] text-[#174b72]! " +
+        "shadow-[inset_3px_0_#245c87]";
+
+    string navIcon =
+        "inline-grid size-[25px] shrink-0 " +
+        "place-items-center rounded-[7px] " +
+        "bg-[rgba(36,92,135,.09)] " +
+        "text-[11px] font-bold";
+
+    string currentController =
+        ViewContext.RouteData.Values["controller"]
+            ?.ToString() ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] | CivicSense AI</title>
+
+    <link rel="stylesheet"
+          href="~/css/civicsense-tailwind.css"
+          asp-append-version="true" />
+</head>
+
+<body class="m-0 min-h-screen bg-[#f3f6fa] font-['Inter','Segoe_UI',Arial,sans-serif] text-[14px] leading-[1.55] text-[#17263c] [&_*]:box-border">
+
+    <div class="mx-auto grid min-h-screen max-w-[1700px] grid-cols-[255px_minmax(0,1fr)] gap-[22px] p-6 max-[1000px]:grid-cols-1 max-[1000px]:p-[14px]">
+
+        <!-- ADMIN SIDEBAR -->
+        <aside class="sticky top-6 flex h-[calc(100vh-48px)] flex-col overflow-y-auto rounded-[20px] border border-white/95 bg-white/[.85] px-[14px] py-5 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[1000px]:static max-[1000px]:h-auto">
+
+            <!-- BRAND -->
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="flex items-center gap-3 px-[6px] pt-2 pb-[25px] text-[#17263c]! no-underline!">
+
+                <span class="grid size-[42px] shrink-0 place-items-center rounded-[13px] bg-[#245c87] font-bold text-white">
+                    CS
+                </span>
+
+                <span>
+                    <strong class="block text-[20px] font-bold tracking-[-.6px]">
+                        CivicSense
+                    </strong>
+
+                    <small class="block text-xs text-[#60728a]">
+                        Administration
+                    </small>
+                </span>
+            </a>
+
+            <!-- ACCESS CONTROL -->
+            <div class="mx-[10px] my-3 text-[10px] font-bold tracking-[1.7px] text-[#60728a]">
+                ACCESS CONTROL
+            </div>
+
+            <nav aria-label="Access Management"
+                 class="grid gap-[5px] max-[1000px]:grid-cols-3 max-[600px]:grid-cols-1">
+
+                <a asp-controller="AccessAdmin"
+                   asp-action="Users"
+                   aria-current="@(active == "users" ? "page" : null)"
+                   class="@nav @(active == "users" ? selected : "")">
+
+                    <span class="@navIcon">01</span>
+                    Manage Users
+                </a>
+
+                <a asp-controller="AccessAdmin"
+                   asp-action="Roles"
+                   aria-current="@(active == "roles" ? "page" : null)"
+                   class="@nav @(active == "roles" ? selected : "")">
+
+                    <span class="@navIcon">02</span>
+                    Manage Roles
+                </a>
+
+                <a asp-controller="AccessAdmin"
+                   asp-action="Groups"
+                   aria-current="@(active == "groups" ? "page" : null)"
+                   class="@nav @(active == "groups" ? selected : "")">
+
+                    <span class="@navIcon">03</span>
+                    Permission Groups
+                </a>
+                <!-- CIVICSENSE_ACCESS_FEEDBACK_NAV -->
+
+                <a asp-controller="Feedback"
+                   asp-action="All"
+                   aria-current="@(active == "feedback" ? "page" : null)"
+                   class="@nav @(active == "feedback" ? selected : "")">
+
+                    <span class="@navIcon">07</span>
+
+                    Feedback &amp; Ratings
+                </a>
+
+                            <!-- CIVICSENSE_BATCH_H_PROVIDER_NAV -->
+
+                <a asp-controller="ProviderApplicationWorkflow"
+                   asp-action="Queue"
+                   aria-current="@(active == "providers" ? "page" : null)"
+                   class="@nav @(active == "providers" ? selected : "")">
+
+                    <span class="@navIcon">08</span>
+
+                    Provider Application Decisions
+                </a>
+</nav>
+
+            <!-- PRIVATE SERVICE ADMINISTRATION -->
+            <div class="mx-[10px] mb-3 mt-8 text-[10px] font-bold tracking-[1.7px] text-[#60728a]">
+                PRIVATE SERVICES
+            </div>
+
+            <nav aria-label="Private service administration"
+                 class="grid gap-[5px]">
+
+                <a asp-controller="ServiceProvider"
+                   asp-action="Verify"
+                   class="@nav @(currentController == "ServiceProvider" ? selected : "")">
+
+                    <span class="@navIcon">04</span>
+                    Provider Applications
+                </a>
+
+                <a asp-controller="PrivateService"
+                   asp-action="Index"
+                   class="@nav @(currentController == "PrivateService" ? selected : "")">
+
+                    <span class="@navIcon">05</span>
+                    Private Issue Assignment
+                </a>
+
+                <a asp-controller="IssueModeration"
+                   asp-action="Pending"
+                   class="@nav">
+
+                    <span class="@navIcon">06</span>
+                    Public Issue Moderation
+                </a>
+            </nav>
+
+            <!-- FOOTER NAVIGATION -->
+            <div class="mt-auto pt-[26px]">
+
+                <a asp-controller="AdminDashboard"
+                   asp-action="Index"
+                   class="@nav">
+
+                    <span class="@navIcon">⌂</span>
+                    Back to Admin Dashboard
+                </a>
+
+                <div class="my-3 flex items-center gap-[10px] border-t border-[rgba(103,133,168,.23)] px-[6px] pt-[18px] pb-2 max-[1000px]:hidden">
+
+                    <span class="grid size-[42px] shrink-0 place-items-center rounded-[13px] border border-[#d7e5f0] bg-[#e3eef8] font-bold text-[#245c87]">
+                        A
+                    </span>
+
+                    <span class="min-w-0 break-words">
+                        <strong class="block">
+                            @((User.Identity?.Name) ?? "Administrator")
+                        </strong>
+
+                        <small class="block text-xs text-[#60728a]">
+                            Access administrator
+                        </small>
+                    </span>
+                </div>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post"
+                      class="max-[1000px]:max-w-40">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-[10px] border border-[rgba(103,133,168,.23)] bg-white/80 px-4 py-[10px] font-semibold text-[#245c87] hover:bg-[#e6eff8]">
+                        Sign out
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- MAIN ADMIN CONTENT -->
+        <main class="min-w-0 px-0 py-[6px]">
+
+            <div class="flex flex-wrap items-center justify-between gap-3 px-[3px] pt-[10px] pb-[25px] text-xs text-[#60728a]">
+
+                <span>
+                    CivicSense / Access Management
+                </span>
+
+                <span class="inline-flex items-center gap-[7px]">
+                    <span class="size-2 rounded-full bg-[#27926a]"></span>
+                    Authorized session
+                </span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(success))
+            {
+                <div role="status"
+                     class="mb-[18px] rounded-xl bg-[#e0f2e8] px-[17px] py-[14px] text-[#226146]">
+                    @success
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(error))
+            {
+                <div role="alert"
+                     class="mb-[18px] rounded-xl bg-[#fae7e7] px-[17px] py-[14px] text-[#8f3030]">
+                    @error
+                </div>
+            }
+
+            @RenderBody()
+
+            <footer class="px-0 py-5 text-center text-xs text-[#60728a]">
+                CivicSense AI · User and Access Management
+            </footer>
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

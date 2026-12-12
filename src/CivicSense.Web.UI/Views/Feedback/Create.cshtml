@@ -1,0 +1,106 @@
+﻿@model CivicSense.Facade.DTOs.FeedbackCreateDto
+
+@{
+    ViewData["Title"] = "Submit Feedback";
+
+    int issueId = (int)ViewBag.IssueId;
+    string issueTitle =
+        ViewBag.IssueTitle as string ?? "Issue";
+}
+
+<div class="mx-auto max-w-3xl space-y-6 pb-16">
+
+    <a asp-action="Index"
+       class="text-sm font-bold text-emerald-700">
+        ← My Feedback
+    </a>
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            CIVICSENSE AI / FEEDBACK
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            Rate the Completed Work
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Issue #@issueId — @issueTitle
+        </p>
+    </header>
+
+    <form asp-controller="Feedback"
+          asp-action="Create"
+          asp-route-issueId="@issueId"
+          method="post"
+          class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All"
+             class="text-sm text-red-600"></div>
+
+        <div>
+            <label asp-for="Rating"
+                   class="mb-3 block text-sm font-bold text-slate-700">
+                Your Rating *
+            </label>
+
+            <select asp-for="Rating"
+                    required
+                    class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+
+                <option value="5">★★★★★ — Excellent</option>
+                <option value="4">★★★★☆ — Good</option>
+                <option value="3">★★★☆☆ — Average</option>
+                <option value="2">★★☆☆☆ — Poor</option>
+                <option value="1">★☆☆☆☆ — Very Poor</option>
+            </select>
+
+            <span asp-validation-for="Rating"
+                  class="text-xs text-red-600"></span>
+        </div>
+
+        <div>
+            <label asp-for="Comment"
+                   class="mb-2 block text-sm font-bold text-slate-700">
+                Describe Your Experience
+            </label>
+
+            <textarea asp-for="Comment"
+                      rows="5"
+                      maxlength="2000"
+                      placeholder="Was the problem solved? Was the work satisfactory?"
+                      class="w-full rounded-xl border border-slate-200 p-4 text-sm"></textarea>
+
+            <span asp-validation-for="Comment"
+                  class="text-xs text-red-600"></span>
+        </div>
+
+        <label class="flex items-start gap-3 rounded-xl bg-slate-50 p-4">
+            <input asp-for="IsResolutionConfirmed"
+                   type="checkbox"
+                   class="mt-1 h-4 w-4 accent-emerald-700" />
+
+            <span class="text-sm leading-6 text-slate-700">
+                I confirm that the reported problem
+                has been resolved to my satisfaction.
+            </span>
+        </label>
+
+        <p class="text-xs leading-6 text-slate-500">
+            You may still submit a low rating or leave
+            the confirmation unchecked if the work
+            was marked completed but the problem remains.
+        </p>
+
+        <button type="submit"
+                class="w-full rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+            Submit Feedback
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

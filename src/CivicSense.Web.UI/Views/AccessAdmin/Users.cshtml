@@ -1,151 +1,239 @@
 ﻿@model List<CivicSense.Facade.DTOs.AccessUserDto>
+@using System.Linq
 @using System.Security.Claims
 
 @{
     ViewData["Title"] = "Manage Users";
     ViewData["ActiveAccessTab"] = "users";
 
-    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int currentUserId);
+    int.TryParse(
+        User.FindFirstValue(ClaimTypes.NameIdentifier),
+        out int currentUserId);
 
-    string panel = "mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]";
-    string button = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
-    string primary = "border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]";
-    string secondary = "border-[rgba(103,133,168,.23)] bg-white/80 text-[#245c87]! hover:bg-[#e6eff8]";
-    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
+    string panel =
+        "rounded-2xl border border-slate-200 " +
+        "bg-white p-6 shadow-sm";
+
+    string button =
+        "inline-flex items-center justify-center " +
+        "rounded-xl px-4 py-2 text-xs font-bold";
+
+    string secondary =
+        "border border-slate-200 bg-white text-[#245c87]";
 }
 
-<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
+<div class="space-y-6 pb-12">
 
-    <div>
-        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
-            Identity management
-        </div>
-        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
-            Manage Users
-        </h1>
-        <p class="m-0 text-[#60728a]">
-            Search accounts, manage roles and configure access.
-        </p>
-    </div>
+    <header class="flex flex-wrap items-center justify-between gap-4">
 
-    <a asp-action="EditUser" asp-route-id="0" class="@button @primary">
-        + Create User
-    </a>
-
-</header>
-
-<div class="grid grid-cols-3 gap-[15px] max-[600px]:grid-cols-1">
-
-    <div class="@panel">
-        <span class="text-xs text-[#60728a]">Total registered accounts</span>
-        <strong class="mt-1 block text-[30px] font-semibold tracking-[-1px]">@ViewBag.TotalUsers</strong>
-    </div>
-
-    <div class="@panel">
-        <span class="text-xs text-[#60728a]">Active results</span>
-        <strong class="mt-1 block text-[30px] font-semibold tracking-[-1px]">
-            @Model.Count(x => x.IsActive)
-        </strong>
-    </div>
-
-    <div class="@panel">
-        <span class="text-xs text-[#60728a]">Inactive results</span>
-        <strong class="mt-1 block text-[30px] font-semibold tracking-[-1px]">
-            @Model.Count(x => !x.IsActive)
-        </strong>
-    </div>
-
-</div>
-
-<section class="@panel">
-
-    <div class="mb-[18px] flex flex-wrap items-center justify-between gap-[10px]">
         <div>
-            <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">User Directory</h2>
-            <span class="text-[#60728a]">@Model.Count matching accounts</span>
+            <p class="text-xs font-bold uppercase tracking-widest text-[#245c87]">
+                IDENTITY MANAGEMENT
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-slate-900">
+                Manage Users
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Manage user accounts, roles, access,
+                deactivation and deletion.
+            </p>
         </div>
 
-        <form asp-action="Users" method="get" class="flex flex-wrap items-center gap-[10px]">
-            <input type="search" name="q" value="@ViewBag.Query"
-                   aria-label="Search users"
-                   placeholder="Search name, email or role..."
-                   class="min-h-[43px] w-[min(320px,100%)] rounded-[10px] border border-[rgba(103,133,168,.23)] bg-white/80 px-[13px] py-[11px] focus:outline-2 focus:outline-[#8fb6d6]" />
+        <a asp-controller="AccessAdmin"
+           asp-action="EditUser"
+           asp-route-id="0"
+           class="rounded-xl bg-[#245c87] px-5 py-3 text-sm font-bold text-white">
+            + Create User
+        </a>
+    </header>
 
-            <button type="submit" class="@button @secondary">Search</button>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status"
+             class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
 
-            @if (!string.IsNullOrWhiteSpace(ViewBag.Query as string))
-            {
-                <a asp-action="Users" class="@button @secondary">Clear</a>
-            }
-        </form>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-3">
+
+        <div class="@panel">
+            <p class="text-xs text-slate-500">
+                Total Registered Accounts
+            </p>
+            <p class="mt-3 text-3xl font-bold">
+                @ViewBag.TotalUsers
+            </p>
+        </div>
+
+        <div class="@panel">
+            <p class="text-xs text-slate-500">
+                Active Results
+            </p>
+            <p class="mt-3 text-3xl font-bold text-emerald-700">
+                @Model.Count(x => x.IsActive)
+            </p>
+        </div>
+
+        <div class="@panel">
+            <p class="text-xs text-slate-500">
+                Inactive Results
+            </p>
+            <p class="mt-3 text-3xl font-bold text-red-700">
+                @Model.Count(x => !x.IsActive)
+            </p>
+        </div>
     </div>
 
-    @if (Model.Count == 0)
-    {
-        <div class="px-3 py-[30px] text-center text-[#60728a]">No matching users found.</div>
-    }
-    else
-    {
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[650px] border-collapse text-left">
+    <section class="@panel">
 
-                <thead>
-                    <tr class="bg-[rgba(227,237,247,.65)] text-[11px] tracking-[.7px] text-[#60728a] uppercase [&_th]:px-3 [&_th]:py-[14px]">
-                        <th>User</th>
-                        <th>Assigned Role</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+        <div class="flex flex-wrap items-center justify-between gap-4">
 
-                <tbody>
-                    @foreach (var account in Model)
-                    {
-                        <tr class="hover:bg-[rgba(228,237,248,.37)] [&_td]:border-b [&_td]:border-[rgba(103,133,168,.23)] [&_td]:px-3 [&_td]:py-4 [&_td]:align-middle last:[&_td]:border-b-0">
+            <h2 class="text-xl font-bold text-slate-900">
+                User Directory
+            </h2>
 
-                            <td>
-                                <div class="flex items-center gap-3">
-                                    <div class="grid size-[42px] shrink-0 place-items-center rounded-[13px] border border-[#d7e5f0] bg-[#e3eef8] font-bold text-[#245c87]">
-                                        @(string.IsNullOrWhiteSpace(account.FullName) ? "U" : account.FullName.Substring(0, 1).ToUpperInvariant())
-                                    </div>
-                                    <div class="min-w-0">
-                                        <strong>@account.FullName</strong>
-                                        @if (account.Id == currentUserId)
-                                        {
-                                            <span class="@pill ml-2">You</span>
-                                        }
-                                        <small class="block break-words text-xs text-[#60728a]">@account.Email</small>
-                                    </div>
-                                </div>
-                            </td>
+            <form asp-controller="AccessAdmin"
+                  asp-action="Users"
+                  method="get"
+                  class="flex flex-wrap gap-2">
 
-                            <td><span class="@pill">@account.RoleName</span></td>
+                <input type="search"
+                       name="q"
+                       value="@ViewBag.Query"
+                       placeholder="Search users or roles..."
+                       class="rounded-xl border border-slate-200 px-4 py-2 text-sm" />
 
-                            <td>
-                                <span class="@pill @(account.IsActive ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]")">
-                                    @(account.IsActive ? "Active" : "Inactive")
-                                </span>
-                            </td>
+                <button type="submit"
+                        class="rounded-xl bg-[#245c87] px-4 py-2 text-sm font-bold text-white">
+                    Search
+                </button>
 
-                            <td>
-                                <div class="flex flex-wrap items-center gap-[10px]">
-                                    <a asp-action="EditUser" asp-route-id="@account.Id"
-                                       class="@button @secondary min-h-[34px] px-3 py-[7px] text-xs">
-                                        Account
-                                    </a>
-
-                                    <a asp-action="EditPermissions" asp-route-id="@account.Id"
-                                       class="@button @primary min-h-[34px] px-3 py-[7px] text-xs">
-                                        @(account.Id == currentUserId ? "View Permissions" : "Edit Permissions")
-                                    </a>
-                                </div>
-                            </td>
-
-                        </tr>
-                    }
-                </tbody>
-            </table>
+                <a asp-action="Users"
+                   class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-[#245c87]">
+                    Clear
+                </a>
+            </form>
         </div>
-    }
 
-</section>
+        @if (Model.Count == 0)
+        {
+            <p class="mt-8 text-sm text-slate-500">
+                No matching accounts found.
+            </p>
+        }
+        else
+        {
+            <div class="mt-6 overflow-x-auto">
+
+                <table class="w-full min-w-[900px] text-left">
+
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <th class="p-4">User</th>
+                            <th class="p-4">Assigned Role</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var account in Model)
+                        {
+                            bool self =
+                                account.Id == currentUserId;
+
+                            <tr class="border-b border-slate-100 align-top">
+
+                                <td class="p-4">
+                                    <p class="font-bold text-slate-900">
+                                        @account.FullName
+
+                                        @if (self)
+                                        {
+                                            <span class="ml-2 rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-800">
+                                                You
+                                            </span>
+                                        }
+                                    </p>
+
+                                    <p class="mt-1 break-all text-xs text-slate-500">
+                                        @account.Email
+                                    </p>
+                                </td>
+
+                                <td class="p-4">
+                                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+                                        @account.RoleName
+                                    </span>
+                                </td>
+
+                                <td class="p-4">
+
+                                    @if (account.IsActive)
+                                    {
+                                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="p-4">
+                                    <div class="flex flex-wrap gap-2">
+
+                                        <a asp-controller="AccessAdmin"
+                                           asp-action="EditUser"
+                                           asp-route-id="@account.Id"
+                                           class="@button @secondary">
+                                            Account
+                                        </a>
+
+                                        <a asp-controller="AccessAdmin"
+                                           asp-action="EditPermissions"
+                                           asp-route-id="@account.Id"
+                                           class="@button @secondary">
+                                            Permissions
+                                        </a>
+
+                                        @if (!self)
+                                        {
+                                            <a asp-controller="AccessRoleUpgrade"
+                                               asp-action="Index"
+                                               asp-route-id="@account.Id"
+                                               class="@button bg-blue-700 text-white">
+                                                Change Role
+                                            </a>
+
+                                            <a asp-controller="AccessRoleUpgrade"
+                                               asp-action="Delete"
+                                               asp-route-id="@account.Id"
+                                               class="@button border border-red-200 text-red-700">
+                                                Delete / Deactivate
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

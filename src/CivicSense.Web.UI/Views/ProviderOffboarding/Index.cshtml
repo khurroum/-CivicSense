@@ -1,0 +1,183 @@
+﻿@model List<CivicSense.Web.UI.Controllers.ProviderOffboardingListItem>
+@using System.Linq
+
+@{
+    Layout = "~/Views/AccessAdmin/_AccessLayout.cshtml";
+
+    ViewData["Title"] = "Provider Offboarding";
+    ViewData["ActiveAccessTab"] = "offboarding";
+
+    int active = Model.Count(x =>
+        x.IsActive && x.IsVerified);
+
+    int inactive = Model.Count(x =>
+        !x.IsActive && x.IsVerified);
+
+    int unfinished = Model.Sum(x =>
+        x.PendingCount + x.ActiveWorkCount);
+}
+
+<div class="space-y-6 pb-12">
+
+    <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-[#245c87]">
+                PRIVATE SERVICES / ADMINISTRATION
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-slate-900">
+                Provider Offboarding
+            </h1>
+
+            <p class="mt-2 max-w-3xl text-sm leading-7 text-slate-500">
+                Review provider assignments, transfer untouched
+                pending requests and safely deactivate providers.
+            </p>
+        </div>
+
+        <a asp-controller="AdminDashboard"
+           asp-action="Index"
+           class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-[#245c87]">
+            Admin Dashboard
+        </a>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-3">
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs font-bold text-slate-500">
+                Active Verified Providers
+            </p>
+            <p class="mt-3 text-3xl font-bold text-emerald-700">
+                @active
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs font-bold text-slate-500">
+                Inactive Verified Providers
+            </p>
+            <p class="mt-3 text-3xl font-bold text-slate-900">
+                @inactive
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs font-bold text-slate-500">
+                Unfinished Service Requests
+            </p>
+            <p class="mt-3 text-3xl font-bold text-amber-700">
+                @unfinished
+            </p>
+        </div>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-xl font-bold text-slate-900">
+            Service Provider Directory
+        </h2>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Select a provider to review linked requests
+            and available offboarding options.
+        </p>
+
+        @if (Model.Count == 0)
+        {
+            <p class="mt-6 rounded-xl bg-slate-50 p-6 text-sm text-slate-500">
+                No service providers found.
+            </p>
+        }
+        else
+        {
+            <div class="mt-6 overflow-x-auto">
+
+                <table class="w-full min-w-[730px] text-left text-sm">
+
+                    <thead>
+                        <tr class="bg-[#e8eff7] text-xs uppercase text-slate-600">
+                            <th class="px-4 py-4">Provider</th>
+                            <th class="px-4 py-4">Service Type</th>
+                            <th class="px-4 py-4">Status</th>
+                            <th class="px-4 py-4">Open Work</th>
+                            <th class="px-4 py-4">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var provider in Model)
+                        {
+                            int openCount =
+                                provider.PendingCount +
+                                provider.ActiveWorkCount;
+
+                            <tr class="border-b border-slate-100">
+
+                                <td class="px-4 py-4 font-semibold text-slate-900">
+                                    @provider.BusinessName
+                                </td>
+
+                                <td class="px-4 py-4 text-slate-600">
+                                    @provider.ServiceType
+                                </td>
+
+                                <td class="px-4 py-4">
+                                    @if (!provider.IsVerified)
+                                    {
+                                        <span class="rounded-full bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
+                                            Unverified
+                                        </span>
+                                    }
+                                    else if (provider.IsActive)
+                                    {
+                                        <span class="rounded-full bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="rounded-full bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="px-4 py-4">
+                                    <p class="font-bold text-slate-800">
+                                        @openCount
+                                    </p>
+
+                                    <p class="text-xs text-slate-500">
+                                        @provider.PendingCount pending
+                                    </p>
+                                </td>
+
+                                <td class="px-4 py-4">
+                                    <a asp-controller="ProviderOffboarding"
+                                       asp-action="Details"
+                                       asp-route-id="@provider.Id"
+                                       class="inline-flex rounded-xl bg-[#245c87] px-4 py-3 text-xs font-bold text-white">
+                                        Manage Offboarding
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <div class="rounded-xl bg-blue-50 p-5 text-sm leading-7 text-blue-900">
+        Provider deactivation does not delete the user's account,
+        remove completed jobs, or erase payment and feedback history.
+    </div>
+</div>

@@ -1,186 +1,809 @@
 ﻿@model CivicSense.Facade.DTOs.GroupAdminPageDto
+@using System
+@using System.Linq
 @using CivicSense.Entities
+@using CivicSense.Web.UI.Security
 
 @{
     bool isNew = Model.Id == 0;
     bool isRole = Model.IsRole;
+    bool isNewRole = isRole && isNew;
 
-    string type = isRole ? "Role" : "Permission Group";
+    string kind = isRole ? "Role" : "Permission Group";
 
-    ViewData["Title"] = $"{(isNew ? "Create" : "Edit")} {type}";
-    ViewData["ActiveAccessTab"] = isRole ? "roles" : "groups";
+    ViewData["Title"] =
+        (isNew ? "Create " : "Edit ") + kind;
 
-    string panel = "mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]";
-    string title = "mb-2 text-[19px] font-semibold tracking-[-.3px]";
-    string field = "mb-[18px]";
-    string label = "mb-[7px] block text-[13px] font-semibold";
-    string input = "block min-h-[43px] w-full rounded-[10px] border border-[rgba(103,133,168,.23)] bg-white/80 px-[13px] py-[11px] text-[#17263c] focus:bg-white focus:outline-2 focus:outline-[#8fb6d6] focus:outline-offset-1";
-    string check = "mt-[2px] size-[19px] shrink-0 cursor-pointer accent-[#245c87]";
-    string row = "grid grid-cols-[24px_minmax(0,1fr)_auto] items-start gap-[13px] border-b border-[rgba(103,133,168,.23)] py-[17px] last:border-b-0 max-[600px]:grid-cols-[24px_minmax(0,1fr)]";
-    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
-    string button = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
-    string primary = "border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]";
-    string secondary = "border-[rgba(103,133,168,.23)] bg-white/80 text-[#245c87]! hover:bg-[#e6eff8]";
+    ViewData["ActiveAccessTab"] =
+        isRole ? "roles" : "groups";
+
+    string saveController = isNewRole
+        ? "AccessRoleCreation"
+        : "AccessAdmin";
+
+    string saveAction = isNewRole
+        ? "Create"
+        : "EditGroup";
+
+    byte? storedBase =
+        Model.DefaultRoleId ??
+        Model.Form.CustomRoleBaseId;
+
+    bool incorrectProviderRole =
+        isRole &&
+        !isNew &&
+        string.Equals(
+            Model.Form.Name,
+            "Service Provider",
+            StringComparison.OrdinalIgnoreCase) &&
+        storedBase == UserRoleLookup.Staff;
+
+    var permissionCategories = Model.Permissions
+        .GroupBy(x => x.Code.Split('.')[0])
+        .OrderBy(x => x.Key)
+        .ToList();
+
+    var presets = PermissionPresetCatalog.All;
+
+    string panel =
+        "rounded-2xl border border-slate-200 " +
+        "bg-white p-6 shadow-sm";
+
+    string field =
+        "w-full rounded-xl border border-slate-200 " +
+        "bg-white px-4 py-3 text-sm";
+
+    string primary =
+        "rounded-xl bg-[#245c87] px-6 py-3 " +
+        "text-sm font-bold text-white hover:bg-[#19486d]";
+
+    string secondary =
+        "rounded-xl border border-slate-200 " +
+        "bg-white px-5 py-3 text-sm font-bold text-[#245c87]";
 }
 
-<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
+<div class="mx-auto max-w-7xl space-y-6 pb-12">
 
-    <div>
-        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
-            Access configuration
+    <header class="flex flex-wrap items-center justify-between gap-4">
+
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-[#245c87]">
+                ACCESS CONFIGURATION
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-slate-900">
+                @ViewData["Title"]
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Create a named role or permission group,
+                apply a preset, and customize its permissions.
+            </p>
         </div>
 
-        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
-            @ViewData["Title"]
-        </h1>
+        <a asp-controller="AccessAdmin"
+           asp-action="@(isRole ? "Roles" : "Groups")"
+           class="@secondary">
+            Back to List
+        </a>
+    </header>
 
-        <p class="m-0 text-[#60728a]">
-            Choose the privileges assigned to this @type.ToLowerInvariant().
-        </p>
-    </div>
-
-    <a asp-action="@(isRole ? "Roles" : "Groups")" class="@button @secondary">
-        Back to list
-    </a>
-
-</header>
-
-<form asp-action="EditGroup" asp-route-id="@Model.Id" method="post">
-    @Html.AntiForgeryToken()
-
-    <input asp-for="Form.Version" type="hidden" />
-
-    <div asp-validation-summary="All"
-         class="mb-4 text-[13px] text-[#a52929] [&.validation-summary-valid]:hidden"></div>
-
-    <!-- GROUP INFORMATION -->
-
-    <section class="@panel">
-
-        <h2 class="@title">@type Information</h2>
-
-        <div class="@field">
-            <label asp-for="Form.Name" class="@label">Name</label>
-            <input asp-for="Form.Name" class="@input"
-                   required maxlength="100" minlength="2" />
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
         </div>
+    }
 
-        <div class="@field">
-            <label asp-for="Form.Tag" class="@label">Description</label>
-            <textarea asp-for="Form.Tag" rows="3" maxlength="500" class="@input"></textarea>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status"
+             class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
         </div>
+    }
 
-        @if (isRole && isNew)
+    @if (incorrectProviderRole)
+    {
+        <div role="alert"
+             class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+
+            <strong>This Service Provider role was created incorrectly.</strong>
+
+            Its existing account type does not match
+            the requirements of the provider workflow.
+
+            Change any assigned users to another
+            role, delete this role, and create it again
+            using the Service Provider preset.
+        </div>
+    }
+
+    <form asp-controller="@saveController"
+          asp-action="@saveAction"
+          asp-route-id="@Model.Id"
+          method="post"
+          id="civicAccessForm"
+          class="space-y-6">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="Form.Version" type="hidden" />
+
+        @if (isNewRole)
         {
-            <div class="@field">
-                <label asp-for="Form.CustomRoleBaseId" class="@label">
-                    Account Classification
-                </label>
-
-                <select asp-for="Form.CustomRoleBaseId" class="@input" required>
-                    <option value="1">Resident</option>
-                    <option value="2">Staff</option>
-                </select>
-
-                <div class="mt-[7px] text-xs text-[#60728a]">
-                    Classification preserves the existing account
-                    and issue-assignment business rules.
-                </div>
-            </div>
+            // The server determines the internal
+            // account type from this preset key.
+            // No hidden default classification.
+            <input type="hidden"
+                   name="presetKey"
+                   id="civicRolePresetKey"
+                   value="" />
         }
         else if (isRole)
         {
-            <input asp-for="Form.CustomRoleBaseId" type="hidden" />
-
-            <div class="@field">
-                <label class="@label">Account Classification</label>
-                <input type="text" class="@input" readonly
-                       value="@UserRoleLookup.NameOf(Model.DefaultRoleId ?? Model.Form.CustomRoleBaseId)" />
-            </div>
+            // Existing role type must be preserved.
+            <input asp-for="Form.CustomRoleBaseId"
+                   type="hidden" />
         }
 
-        @if (Model.IsProtected)
-        {
-            <input type="hidden" name="Form.IsActive" value="true" />
+        <div asp-validation-summary="All"
+             class="text-sm text-red-700"></div>
 
-            <div class="mb-[18px] rounded-xl bg-[#e7edf6] px-[17px] py-[14px] text-[#3d5570]">
-                The built-in Admin role is protected.
+        <!-- ======================================
+             ROLE OR GROUP INFORMATION
+             ====================================== -->
+
+        <section class="@panel">
+
+            <h2 class="text-xl font-bold text-slate-900">
+                @kind Information
+            </h2>
+
+            <div class="mt-5 space-y-5">
+
+                <div>
+                    <label asp-for="Form.Name"
+                           class="mb-2 block text-sm font-bold text-slate-700">
+                        @(isRole
+                            ? "Custom Role Name"
+                            : "Permission Group Name") *
+                    </label>
+
+                    <input asp-for="Form.Name"
+                           required
+                           minlength="2"
+                           maxlength="100"
+                           readonly="@Model.IsProtected"
+                           autocomplete="off"
+                           placeholder="@(isRole
+                               ? "e.g. Service Provider, Maintenance Worker"
+                               : "e.g. Field Operations Permissions")"
+                           class="@field" />
+
+                    <p class="mt-2 text-xs leading-6 text-slate-500">
+                        Type your own unique name.
+                        Permission profiles only suggest
+                        a name; they do not restrict it.
+                    </p>
+                </div>
+
+                <div>
+                    <label asp-for="Form.Tag"
+                           class="mb-2 block text-sm font-bold text-slate-700">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Form.Tag"
+                              rows="3"
+                              maxlength="500"
+                              readonly="@Model.IsProtected"
+                              placeholder="Describe the responsibilities..."
+                              class="@field"></textarea>
+                </div>
+
+                @if (Model.IsProtected)
+                {
+                    <input type="hidden"
+                           name="Form.IsActive"
+                           value="true" />
+
+                    <div class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+                        This built-in Administrator role is protected.
+                    </div>
+                }
+                else
+                {
+                    <label class="flex items-center gap-3 text-sm text-slate-700">
+
+                        <input asp-for="Form.IsActive"
+                               class="h-4 w-4 accent-[#245c87]" />
+
+                        Active @kind
+                    </label>
+                }
             </div>
-        }
-        else
-        {
-            <div class="flex items-start gap-3 py-[13px]">
-                <input asp-for="Form.IsActive" class="@check" />
-                <label asp-for="Form.IsActive" class="cursor-pointer">
-                    Active @type
-                </label>
+        </section>
+
+        <!-- ======================================
+             PREDEFINED PERMISSION PROFILES
+             ====================================== -->
+
+        <section class="@panel">
+
+            <div class="flex flex-wrap items-start justify-between gap-4">
+
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Recommended Permission Profiles
+                    </h2>
+
+                    <p class="mt-2 text-sm leading-7 text-slate-500">
+                        Choose a profile to select the
+                        permissions needed for that job.
+                        You can adjust them before saving.
+                    </p>
+                </div>
+
+                <span class="rounded-full bg-blue-50 px-4 py-2 text-xs font-bold text-blue-800">
+                    7 Profiles
+                </span>
             </div>
-        }
 
-    </section>
-
-    <!-- PERMISSIONS -->
-
-    <section class="@panel">
-
-        <h2 class="@title">Permission Checklist</h2>
-
-        <p class="text-[#60728a]">
-            Check each permission that should be granted.
-            Unchecked permissions will not be granted by this @type.ToLowerInvariant().
-        </p>
-
-        <div class="grid">
-            @foreach (var permission in Model.Permissions)
+            @if (isNewRole)
             {
-                <div class="@row">
+                <p class="mt-4 text-sm font-semibold text-amber-800">
+                    Choose one profile before creating
+                    a new role. No default profile is selected.
+                </p>
+            }
+
+            <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
+                @foreach (var preset in presets)
+                {
+                    bool locked =
+                        Model.IsProtected ||
+                        !preset.CanApply;
+
+                    <button type="button"
+                            disabled="@locked"
+                            aria-pressed="false"
+                            data-key="@preset.Key"
+                            data-name="@preset.Name"
+                            data-description="@preset.Description"
+                            data-base="@preset.BaseRole"
+                            data-codes="@string.Join("|", preset.Codes)"
+                            class="civic-preset flex min-h-28 flex-col items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-left transition-colors hover:border-[#245c87] hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50">
+
+                        <span class="text-sm font-bold text-slate-900">
+                            @preset.Name
+                        </span>
+
+                        <span class="text-xs leading-5 text-slate-500">
+                            @preset.Description
+                        </span>
+
+                        @if (!preset.CanApply)
+                        {
+                            <span class="mt-auto text-xs font-semibold text-amber-800">
+                                Protected — Full Administrator
+                            </span>
+                        }
+                    </button>
+                }
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+
+                <button type="button"
+                        id="civicClear"
+                        disabled="@Model.IsProtected"
+                        class="@secondary">
+                    Clear Permissions
+                </button>
+
+                <button type="button"
+                        id="civicRestore"
+                        disabled="@Model.IsProtected"
+                        class="@secondary">
+                    Restore Original
+                </button>
+            </div>
+
+            <div id="civicPresetMessage"
+                 role="status"
+                 aria-live="polite"
+                 class="mt-5 rounded-xl bg-blue-50 p-4 text-sm leading-7 text-blue-900">
+                No preset applied. Select a profile,
+                then review the permission checklist.
+            </div>
+        </section>
+
+        <!-- ======================================
+             PERMISSION CHECKLIST
+             ====================================== -->
+
+        <section class="@panel">
+
+            <div class="flex flex-wrap items-start justify-between gap-4">
+
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">
+                        Permission Checklist
+                    </h2>
+
+                    <p class="mt-2 text-sm text-slate-500">
+                        The selected permissions will be
+                        saved with this @kind.ToLowerInvariant().
+                    </p>
+                </div>
+
+                <span id="civicSelectedCount"
+                      class="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800">
+                    0 selected
+                </span>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-center gap-4">
+
+                <input type="search"
+                       id="civicPermissionSearch"
+                       placeholder="Search permissions..."
+                       autocomplete="off"
+                       class="@field max-w-sm" />
+
+                <label class="flex items-center gap-2 text-sm text-slate-600">
 
                     <input type="checkbox"
-                           name="Form.PermissionIds"
-                           value="@permission.Id"
-                           id="permission-@permission.Id"
-                           checked="@permission.IsSelected"
-                           disabled="@(!permission.IsActive || permission.IsReserved)"
-                           class="@check" />
+                           id="civicOnlySelected" />
 
-                    <div class="min-w-0">
-                        <label for="permission-@permission.Id"
-                               class="cursor-pointer text-sm font-semibold break-words">
-                            @permission.Label
-                        </label>
-                        <span class="block text-xs break-words text-[#60728a]">
-                            @permission.Code
-                        </span>
+                    Selected only
+                </label>
+            </div>
+
+            <div class="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+
+                @foreach (var permissionCategory in permissionCategories)
+                {
+                    <div class="civic-category min-w-0">
+
+                        <h3 class="mb-3 border-b border-slate-200 pb-2 text-xs font-extrabold uppercase tracking-widest text-[#245c87]">
+                            @permissionCategory.Key
+                        </h3>
+
+                        @foreach (var permission in permissionCategory)
+                        {
+                            bool locked =
+                                Model.IsProtected ||
+                                !permission.IsActive ||
+                                permission.IsReserved;
+
+                            <label class="civic-permission-row flex items-start gap-3 rounded-lg p-3 hover:bg-slate-50">
+
+                                <input type="checkbox"
+                                       name="Form.PermissionIds"
+                                       value="@permission.Id"
+                                       checked="@permission.IsSelected"
+                                       disabled="@locked"
+                                       data-code="@permission.Code"
+                                       class="civic-permission mt-1 h-4 w-4 shrink-0 accent-[#245c87]" />
+
+                                <span class="min-w-0">
+
+                                    <span class="block text-sm font-semibold text-slate-800">
+                                        @permission.Label
+                                    </span>
+
+                                    <span class="block break-all text-xs text-slate-400">
+                                        @permission.Code
+                                    </span>
+
+                                    @if (permission.IsReserved)
+                                    {
+                                        <span class="mt-1 block text-xs text-amber-700">
+                                            Protected
+                                        </span>
+                                    }
+
+                                    @if (!permission.IsActive)
+                                    {
+                                        <span class="mt-1 block text-xs text-red-700">
+                                            Inactive
+                                        </span>
+                                    }
+                                </span>
+                            </label>
+                        }
                     </div>
+                }
+            </div>
+        </section>
 
-                    @if (permission.IsReserved)
-                    {
-                        <span class="@pill max-[600px]:col-start-2 max-[600px]:justify-self-start">
-                            Protected
-                        </span>
-                    }
-                    else if (!permission.IsActive)
-                    {
-                        <span class="@pill bg-[#f5e5e5] text-[#943d3d] max-[600px]:col-start-2 max-[600px]:justify-self-start">
-                            Inactive
-                        </span>
-                    }
+        @if (!Model.IsProtected)
+        {
+            <div class="flex flex-wrap gap-3">
 
-                </div>
+                <button type="submit"
+                        class="@primary">
+                    Save @kind
+                </button>
+
+                <a asp-controller="AccessAdmin"
+                   asp-action="@(isRole ? "Roles" : "Groups")"
+                   class="@secondary">
+                    Cancel
+                </a>
+            </div>
+        }
+    </form>
+</div>
+
+<script>
+    (() => {
+        "use strict";
+
+        const form = document.getElementById(
+            "civicAccessForm"
+        );
+
+        if (!form) return;
+
+        const isRole = @(isRole ? "true" : "false");
+        const isNew = @(isNew ? "true" : "false");
+        const isNewRole = isRole && isNew;
+
+        const existingBase = @(
+            storedBase.HasValue
+            ? storedBase.Value.ToString()
+                    : "0"
+                    );
+
+        const presetKey = document.getElementById(
+            "civicRolePresetKey"
+        );
+
+        const nameInput = document.getElementById(
+            "Form_Name"
+        );
+
+        const descriptionInput = document.getElementById(
+            "Form_Tag"
+        );
+
+        const message = document.getElementById(
+            "civicPresetMessage"
+        );
+
+        const countLabel = document.getElementById(
+            "civicSelectedCount"
+        );
+
+        const searchInput = document.getElementById(
+            "civicPermissionSearch"
+        );
+
+        const onlySelected = document.getElementById(
+            "civicOnlySelected"
+        );
+
+        const boxes = Array.from(
+            form.querySelectorAll(".civic-permission")
+        );
+
+        const editable = boxes.filter(
+            box => !box.disabled
+        );
+
+        const cards = Array.from(
+            form.querySelectorAll(".civic-preset:not(:disabled)")
+        );
+
+        const original = new Map(
+            editable.map(box => [
+                box.value,
+                box.checked
+            ])
+        );
+
+        let previousAutomaticName = "";
+        let previousAutomaticDescription = "";
+
+        // =======================================
+        // REFRESH COUNTS AND FILTERS
+        // =======================================
+
+        function refresh() {
+            const selectedCount = editable.filter(
+                box => box.checked
+            ).length;
+
+            countLabel.textContent =
+                selectedCount + " selected";
+
+            const searchTerm = (
+                searchInput.value || ""
+            ).trim().toLowerCase();
+
+            const selectedFilter = onlySelected.checked;
+
+            form.querySelectorAll(
+                ".civic-permission-row"
+            ).forEach(row => {
+                const box = row.querySelector(
+                    ".civic-permission"
+                );
+
+                const matchesSearch =
+                    row.textContent
+                        .toLowerCase()
+                        .includes(searchTerm);
+
+                const matchesSelection =
+                    !selectedFilter ||
+                    box.checked;
+
+                row.classList.toggle(
+                    "hidden",
+                    !(matchesSearch && matchesSelection)
+                );
+            });
+
+            form.querySelectorAll(
+                ".civic-category"
+            ).forEach(category => {
+                const hasVisible = Array.from(
+                    category.querySelectorAll(
+                        ".civic-permission-row"
+                    )
+                ).some(row =>
+                    !row.classList.contains("hidden")
+                );
+
+                category.classList.toggle(
+                    "hidden",
+                    !hasVisible
+                );
+            });
+        }
+
+        // =======================================
+        // PRESET HIGHLIGHT
+        // =======================================
+
+        function highlight(selectedCard) {
+            cards.forEach(card => {
+                const active =
+                    card === selectedCard;
+
+                card.setAttribute(
+                    "aria-pressed",
+                    active ? "true" : "false"
+                );
+
+                card.classList.toggle(
+                    "ring-2",
+                    active
+                );
+
+                card.classList.toggle(
+                    "ring-blue-300",
+                    active
+                );
+
+                card.classList.toggle(
+                    "bg-blue-100",
+                    active
+                );
+            });
+        }
+
+        // =======================================
+        // APPLY A PERMISSION PRESET
+        // =======================================
+
+        cards.forEach(card => {
+            card.addEventListener("click", () => {
+
+                const base = Number(
+                    card.dataset.base || 0
+                );
+
+                // An existing role must keep its
+                // underlying account type.
+                if (
+                    isRole &&
+                    !isNew &&
+                    existingBase > 0 &&
+                    existingBase !== base
+                ) {
+                    message.textContent =
+                        "This existing role cannot use " +
+                        "a profile belonging to a different " +
+                        "account type. Create a new role " +
+                        "with the appropriate preset.";
+
+                    return;
+                }
+
+                const wanted = new Set(
+                    (card.dataset.codes || "")
+                        .split("|")
+                        .map(code =>
+                            code.trim().toLowerCase()
+                        )
+                        .filter(Boolean)
+                );
+
+                const available = new Set();
+
+                editable.forEach(box => {
+                    const code = (
+                        box.dataset.code || ""
+                    ).trim().toLowerCase();
+
+                    available.add(code);
+                    box.checked = wanted.has(code);
+                });
+
+                // The server validates the preset and
+                // derives the classification from it.
+                if (isNewRole && presetKey) {
+                    presetKey.value =
+                        card.dataset.key || "";
+                }
+
+                const suggestedName = isRole
+                    ? card.dataset.name
+                    : card.dataset.name + " Permissions";
+
+                // Never overwrite a manually typed name.
+                if (
+                    isNew &&
+                    nameInput &&
+                    (
+                        !nameInput.value.trim() ||
+                        nameInput.value ===
+                        previousAutomaticName
+                    )
+                ) {
+                    nameInput.value =
+                        suggestedName;
+
+                    previousAutomaticName =
+                        suggestedName;
+                }
+
+                if (
+                    isNew &&
+                    descriptionInput &&
+                    (
+                        !descriptionInput.value.trim() ||
+                        descriptionInput.value ===
+                        previousAutomaticDescription
+                    )
+                ) {
+                    descriptionInput.value =
+                        card.dataset.description || "";
+
+                    previousAutomaticDescription =
+                        descriptionInput.value;
+                }
+
+                highlight(card);
+                refresh();
+
+                const unavailable = Array.from(wanted)
+                    .filter(code =>
+                        !available.has(code)
+                    );
+
+                message.textContent =
+                    card.dataset.name +
+                    " preset applied. " +
+                    "You can now edit any permission " +
+                    "before saving." +
+                    (
+                        unavailable.length > 0
+                            ? " Some permissions are " +
+                            "unavailable in this catalogue."
+                            : ""
+                    );
+            });
+        });
+
+        // =======================================
+        // CLEAR EDITABLE PERMISSIONS
+        // =======================================
+
+        document.getElementById("civicClear")
+            ?.addEventListener("click", () => {
+
+                editable.forEach(box => {
+                    box.checked = false;
+                });
+
+                highlight(null);
+                refresh();
+
+                message.textContent =
+                    "All editable permissions cleared. " +
+                    "Choose the permissions you want to grant.";
+            });
+
+        // =======================================
+        // RESTORE ORIGINAL SELECTION
+        // =======================================
+
+        document.getElementById("civicRestore")
+            ?.addEventListener("click", () => {
+
+                editable.forEach(box => {
+                    box.checked =
+                        original.get(box.value) === true;
+                });
+
+                // A newly created role still needs
+                // an explicitly selected profile.
+                if (isNewRole && presetKey) {
+                    presetKey.value = "";
+                }
+
+                highlight(null);
+                refresh();
+
+                message.textContent = isNewRole
+                    ? "Original selection restored. " +
+                    "Choose a profile before saving."
+                    : "Original permissions restored.";
+            });
+
+        // =======================================
+        // MANUAL CHANGES
+        // =======================================
+
+        editable.forEach(box => {
+            box.addEventListener("change", () => {
+                highlight(null);
+                refresh();
+
+                message.textContent =
+                    "Custom permission selection. " +
+                    "Click Save to apply your changes.";
+            });
+        });
+
+        searchInput.addEventListener(
+            "input", refresh
+        );
+
+        onlySelected.addEventListener(
+            "change", refresh
+        );
+
+        // =======================================
+        // REQUIRE PROFILE FOR NEW ROLES
+        // =======================================
+
+        form.addEventListener("submit", event => {
+            if (
+                isNewRole &&
+                (!presetKey || !presetKey.value)
+            ) {
+                event.preventDefault();
+
+                message.textContent =
+                    "Select a permission profile first. " +
+                    "No default account type will be assigned.";
+
+                message.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
             }
-        </div>
+        });
 
-    </section>
-
-    <div class="flex flex-wrap items-center gap-[10px]">
-        <button type="submit" class="@button @primary">
-            Save @type
-        </button>
-
-        <a asp-action="@(isRole ? "Roles" : "Groups")"
-           class="@button @secondary">
-            Cancel
-        </a>
-    </div>
-
-</form>
+        refresh();
+    })();
+</script>

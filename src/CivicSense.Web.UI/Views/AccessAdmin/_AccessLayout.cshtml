@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 
     string active =
@@ -107,7 +107,43 @@
                     <span class="@navIcon">03</span>
                     Permission Groups
                 </a>
-            </nav>
+                <!-- CIVICSENSE_ACCESS_FEEDBACK_NAV -->
+
+                <a asp-controller="Feedback"
+                   asp-action="All"
+                   aria-current="@(active == "feedback" ? "page" : null)"
+                   class="@nav @(active == "feedback" ? selected : "")">
+
+                    <span class="@navIcon">07</span>
+
+                    Feedback &amp; Ratings
+                </a>
+
+                            <!-- CIVICSENSE_BATCH_H_PROVIDER_NAV -->
+
+                <a asp-controller="ProviderApplicationWorkflow"
+                   asp-action="Queue"
+                   aria-current="@(active == "providers" ? "page" : null)"
+                   class="@nav @(active == "providers" ? selected : "")">
+
+                    <span class="@navIcon">08</span>
+
+                    Provider Application Decisions
+                </a>
+                <!-- CIVICSENSE_BATCH_J_OFFBOARDING_NAV -->
+
+                <a asp-controller="ProviderOffboarding"
+                   asp-action="Index"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-[#405871] transition-colors hover:bg-[#e5eef8] hover:text-[#174b72]">
+
+                    <span class="inline-grid h-7 w-7 place-items-center rounded-lg bg-blue-50 text-xs font-bold text-[#245c87]">
+                        09
+                    </span>
+
+                    Provider Offboarding
+                </a>
+
+</nav>
 
             <!-- PRIVATE SERVICE ADMINISTRATION -->
             <div class="mx-[10px] mb-3 mt-8 text-[10px] font-bold tracking-[1.7px] text-[#60728a]">

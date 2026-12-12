@@ -1,0 +1,309 @@
+﻿@model List<CivicSense.Entities.ServiceProvider>
+@using System.Linq
+
+@{
+    Layout = "~/Views/AccessAdmin/_AccessLayout.cshtml";
+
+    ViewData["Title"] = "Provider Applications";
+    ViewData["ActiveAccessTab"] = "providers";
+
+    int pending = Model.Count(x =>
+        !x.IsVerified &&
+        string.IsNullOrWhiteSpace(
+            x.ApplicationRejectionReason));
+
+    int approved = Model.Count(x => x.IsVerified);
+
+    int rejected = Model.Count(x =>
+        !x.IsVerified &&
+        !string.IsNullOrWhiteSpace(
+            x.ApplicationRejectionReason));
+}
+
+<div class="space-y-6 pb-12">
+
+    <header class="flex flex-wrap items-start justify-between gap-4">
+
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-[#245c87]">
+                PRIVATE SERVICES / ADMIN REVIEW
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-slate-900">
+                Provider Applications
+            </h1>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Review applicants, assign provider roles,
+                approve or reject applications.
+            </p>
+        </div>
+
+        <a asp-controller="AdminDashboard"
+           asp-action="Index"
+           class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-[#245c87]">
+            Admin Dashboard
+        </a>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status"
+             class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="grid gap-4 sm:grid-cols-3">
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs text-slate-500">Pending Review</p>
+            <p class="mt-3 text-3xl font-bold text-amber-700">
+                @pending
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs text-slate-500">Approved</p>
+            <p class="mt-3 text-3xl font-bold text-emerald-700">
+                @approved
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs text-slate-500">Rejected</p>
+            <p class="mt-3 text-3xl font-bold text-red-700">
+                @rejected
+            </p>
+        </div>
+    </div>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6">
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+
+            <div>
+                <h2 class="text-xl font-bold text-slate-900">
+                    Application Directory
+                </h2>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    Recent applications and review history.
+                </p>
+            </div>
+
+            <form asp-controller="ProviderApplicationWorkflow"
+                  asp-action="SyncPendingNotifications"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="rounded-xl bg-[#245c87] px-5 py-3 text-sm font-bold text-white">
+                    Sync Pending Notifications
+                </button>
+            </form>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="mt-6 rounded-xl bg-slate-50 p-8 text-sm text-slate-500">
+                No provider applications found.
+            </div>
+        }
+
+        <div class="mt-6 space-y-5">
+
+            @foreach (var application in Model)
+            {
+                bool isApproved = application.IsVerified;
+
+                bool isRejected =
+                    !isApproved &&
+                    !string.IsNullOrWhiteSpace(
+                        application.ApplicationRejectionReason);
+
+                bool canDecide =
+                    !isApproved && !isRejected;
+
+                <article class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+
+                        <div>
+                            <p class="text-xs font-bold uppercase text-[#245c87]">
+                                APPLICATION #@application.Id
+                            </p>
+
+                            <h3 class="mt-2 text-lg font-bold text-slate-900">
+                                @application.BusinessName
+                            </h3>
+
+                            <p class="mt-2 text-sm text-slate-600">
+                                Applicant: @application.User.FullName
+                            </p>
+
+                            <p class="mt-1 break-all text-xs text-slate-500">
+                                @application.User.Email
+                            </p>
+
+                            <p class="mt-2 text-xs text-slate-500">
+                                Submitted @application.CreatedAt.ToString("dd MMM yyyy")
+                            </p>
+                        </div>
+
+                        @if (isApproved)
+                        {
+                            <span class="rounded-full bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-800">
+                                Approved
+                            </span>
+                        }
+                        else if (isRejected)
+                        {
+                            <span class="rounded-full bg-red-100 px-4 py-2 text-xs font-bold text-red-800">
+                                Rejected
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="rounded-full bg-amber-100 px-4 py-2 text-xs font-bold text-amber-800">
+                                Pending Review
+                            </span>
+                        }
+                    </div>
+
+                    <dl class="mt-5 grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-3">
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500">
+                                Service Type
+                            </dt>
+
+                            <dd class="mt-2 text-sm font-bold text-slate-800">
+                                @application.ServiceType
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500">
+                                Service Area
+                            </dt>
+
+                            <dd class="mt-2 text-sm text-slate-800">
+                                @application.ServiceArea
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500">
+                                Account
+                            </dt>
+
+                            <dd class="mt-2 text-sm text-slate-800">
+                                @(application.User.IsActive
+                                    ? "Active"
+                                    : "Inactive")
+                            </dd>
+                        </div>
+                    </dl>
+
+                    @if (isRejected)
+                    {
+                        <div class="mt-5 rounded-xl border border-red-100 bg-white p-4">
+
+                            <h4 class="text-sm font-bold text-red-800">
+                                Rejection Reason
+                            </h4>
+
+                            <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">@application.ApplicationRejectionReason</p>
+                        </div>
+                    }
+
+                    <div class="mt-5 flex flex-wrap gap-3">
+
+                        @if (!isApproved)
+                        {
+                            <a asp-controller="ProviderApplicationWorkflow"
+                               asp-action="TakeAction"
+                               asp-route-id="@application.Id"
+                               class="rounded-xl border border-[#245c87] px-5 py-3 text-sm font-bold text-[#245c87]">
+                                Take Action — Assign Role
+                            </a>
+                        }
+
+                        @if (canDecide)
+                        {
+                            <form asp-controller="ProviderApplicationWorkflow"
+                                  asp-action="Approve"
+                                  asp-route-id="@application.Id"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                                    Verify & Approve
+                                </button>
+                            </form>
+                        }
+
+                        @if (isRejected)
+                        {
+                            <form asp-controller="ProviderApplicationWorkflow"
+                                  asp-action="Reopen"
+                                  asp-route-id="@application.Id"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">
+                                    Reopen Application
+                                </button>
+                            </form>
+                        }
+                    </div>
+
+                    @if (canDecide)
+                    {
+                        <form asp-controller="ProviderApplicationWorkflow"
+                              asp-action="Reject"
+                              asp-route-id="@application.Id"
+                              method="post"
+                              class="mt-5 rounded-xl border border-red-100 bg-white p-4">
+
+                            @Html.AntiForgeryToken()
+
+                            <label for="reason-@application.Id"
+                                   class="block text-sm font-bold text-red-800">
+                                Reject Application — Explanation Required
+                            </label>
+
+                            <textarea id="reason-@application.Id"
+                                      name="reason"
+                                      rows="3"
+                                      minlength="10"
+                                      maxlength="1000"
+                                      required
+                                      placeholder="Explain why the application cannot be approved and what should be corrected."
+                                      class="mt-3 w-full rounded-xl border border-slate-200 p-3 text-sm"></textarea>
+
+                            <button type="submit"
+                                    class="mt-3 rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-700">
+                                Reject Application
+                            </button>
+                        </form>
+                    }
+                </article>
+            }
+        </div>
+    </section>
+</div>

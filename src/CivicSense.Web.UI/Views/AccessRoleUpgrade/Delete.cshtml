@@ -1,0 +1,153 @@
+﻿@model CivicSense.Web.UI.Controllers.AccountDeletionPage
+
+@{
+    Layout = "~/Views/AccessAdmin/_AccessLayout.cshtml";
+
+    ViewData["Title"] = "Delete Account";
+    ViewData["ActiveAccessTab"] = "users";
+
+    string button =
+        "inline-flex rounded-xl px-5 py-3 text-sm font-bold";
+}
+
+<div class="mx-auto max-w-3xl space-y-6 pb-12">
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-red-700">
+            ACCOUNT ADMINISTRATION
+        </p>
+
+        <h1 class="mt-2 text-3xl font-bold text-slate-900">
+            Delete or Deactivate Account
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Review the account carefully before
+            performing a destructive action.
+        </p>
+    </header>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-xl font-bold text-slate-900">
+            @Model.FullName
+        </h2>
+
+        <p class="mt-2 break-all text-sm text-slate-600">
+            @Model.Email
+        </p>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Current status:
+            @(Model.IsActive ? "Active" : "Inactive")
+        </p>
+
+        @if (Model.HasOpenWork)
+        {
+            <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+
+                <strong>Unfinished work detected.</strong>
+
+                This account currently has work or
+                service requests that need to be
+                completed or reassigned.
+
+                Destructive actions are disabled
+                until those assignments are handled.
+            </div>
+        }
+        else if (Model.HasHistory)
+        {
+            <div class="mt-5 rounded-xl bg-blue-50 p-5 text-sm leading-7 text-blue-900">
+
+                <strong>Historical records detected.</strong>
+
+                This user is linked to civic issues,
+                service requests, evidence, comments
+                or audit records.
+
+                You can deactivate the account, but
+                permanent deletion is unavailable
+                because the records must remain intact.
+            </div>
+        }
+        else
+        {
+            <div class="mt-5 rounded-xl bg-emerald-50 p-5 text-sm leading-7 text-emerald-900">
+
+                No dependent civic records were found.
+
+                After confirmation, this unused account
+                can be permanently deleted.
+            </div>
+        }
+    </section>
+
+    <form asp-controller="AccessRoleUpgrade"
+          asp-action="Delete"
+          asp-route-id="@Model.UserId"
+          method="post"
+          class="space-y-5 rounded-2xl border border-red-100 bg-white p-6 shadow-sm">
+
+        @Html.AntiForgeryToken()
+
+        <h2 class="text-lg font-bold text-slate-900">
+            Confirm Account Action
+        </h2>
+
+        <div>
+            <label for="confirmationEmail"
+                   class="mb-2 block text-sm font-bold text-slate-700">
+                Type the account's email to confirm
+            </label>
+
+            <input type="email"
+                   id="confirmationEmail"
+                   name="confirmationEmail"
+                   autocomplete="off"
+                   required
+                   placeholder="@Model.Email"
+                   class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+
+            <button type="submit"
+                    name="operation"
+                    value="deactivate"
+                    disabled="@Model.HasOpenWork"
+                    class="@button border border-amber-300 bg-amber-50 text-amber-900 disabled:opacity-40">
+                Deactivate Account
+            </button>
+
+            <button type="submit"
+                    name="operation"
+                    value="permanent"
+                    disabled="@(!Model.CanDeletePermanently)"
+                    class="@button bg-red-700 text-white disabled:opacity-40">
+                Permanently Delete
+            </button>
+        </div>
+
+        <p class="text-xs leading-6 text-slate-500">
+            Deactivation preserves the account and
+            its history but prevents further sign-ins.
+            Permanent deletion removes eligible unused
+            accounts and cannot be undone.
+        </p>
+    </form>
+
+    <a asp-controller="AccessAdmin"
+       asp-action="Users"
+       class="@button border border-slate-200 text-[#245c87]">
+        Cancel and Return
+    </a>
+</div>

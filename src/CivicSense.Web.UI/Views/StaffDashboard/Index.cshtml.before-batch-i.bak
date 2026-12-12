@@ -1,0 +1,1679 @@
+﻿@model CivicSense.Web.UI.Models.StaffDashboardViewModel
+@using CivicSense.Entities
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Staff Dashboard";
+
+    string avatarLetter =
+        string.IsNullOrWhiteSpace(Model.FullName)
+            ? "S"
+            : Model.FullName.Trim()[0]
+                .ToString().ToUpperInvariant();
+
+    // Reusable Tailwind utilities matching
+    // the original staff-dashboard.css.
+
+    string navLink =
+        "my-[3px] flex min-h-11 items-center gap-3 rounded-[9px] border border-transparent px-3 py-[10px] text-xs font-semibold text-[#b6c7db] no-underline transition-colors duration-200 hover:bg-[#23334c] hover:text-white";
+
+    string navIcon =
+        "grid size-[21px] shrink-0 place-items-center text-[19px] leading-none text-[#93abc5]";
+
+    string navHeading =
+        "mx-[13px] mt-0 mb-[11px] text-[9px] font-extrabold tracking-[1.5px] text-[#7187a2]";
+
+    string navCount =
+        "ml-auto min-w-[23px] rounded-md bg-[#30445f] px-[7px] py-[2px] text-center text-[10px] font-extrabold text-[#dbeafe]";
+
+    string button =
+        "inline-flex min-h-[39px] cursor-pointer items-center justify-center gap-[9px] rounded-[9px] border border-transparent px-[15px] py-[10px] text-[11px] font-extrabold whitespace-nowrap no-underline transition-all duration-200 hover:-translate-y-[2px]";
+
+    string primaryButton =
+        "bg-[#0369a1] text-white hover:bg-[#075985]";
+
+    string greenButton =
+        "bg-[#047857] text-white hover:bg-[#065f46]";
+
+    string panel =
+        "min-w-0 overflow-hidden rounded-[14px] border border-[#e3eaf2] bg-white shadow-[0_5px_24px_rgba(20,36,60,.045)]";
+
+    string panelHeader =
+        "flex items-start justify-between gap-3 px-[23px] pt-[22px] pb-[18px] max-[620px]:px-[17px] max-[620px]:pt-[19px] max-[620px]:pb-[15px] [&_h2]:mt-[6px] [&_h2]:mb-1 [&_h2]:text-[17px] [&_h2]:leading-[1.35] [&_h2]:font-extrabold max-[620px]:[&_h2]:text-[15px] [&_p]:m-0 [&_p]:text-[11px] [&_p]:text-[#728198]";
+
+    string sectionLabel =
+        "text-[9px] font-extrabold tracking-[1.5px] text-[#0369a1]";
+
+    string panelLink =
+        "pt-[15px] text-[11px] font-extrabold whitespace-nowrap text-[#0369a1] no-underline hover:underline";
+
+    string statCard =
+        "min-w-0 min-h-[158px] rounded-[14px] border border-[#e3eaf2] bg-white p-[18px] shadow-[0_5px_24px_rgba(20,36,60,.045)] max-[620px]:min-h-[139px] max-[620px]:px-[13px] max-[620px]:py-[15px] max-[380px]:min-h-[125px] [&_h3]:m-0 [&_h3]:text-[11px] [&_h3]:font-extrabold [&_p]:mt-[5px] [&_p]:mb-0 [&_p]:text-[10px] [&_p]:text-[#8795a7]";
+
+    string statHead =
+        "flex items-center justify-between gap-[5px]";
+
+    string statIcon =
+        "grid size-[35px] place-items-center rounded-[10px] text-xl";
+
+    string statTag =
+        "text-right text-[8px] font-extrabold tracking-[.4px] text-[#a3afbc] max-[620px]:text-[7px]";
+
+    string statValue =
+        "mt-[15px] mb-1 text-[29px] leading-[1.2] font-extrabold tabular-nums max-[620px]:text-[25px]";
+
+    string primaryGrid =
+        "mb-6 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start gap-5 max-[1160px]:grid-cols-1 max-[620px]:mb-4 max-[620px]:gap-[15px]";
+
+    string bottomGrid =
+        "mb-6 grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] items-start gap-5 max-[900px]:grid-cols-1 max-[620px]:mb-4 max-[620px]:gap-[15px]";
+
+    string badge =
+        "inline-flex items-center rounded-md border border-transparent px-[9px] py-[5px] text-[10px] font-extrabold whitespace-nowrap";
+
+    string badgeRed =
+        "border-[#fecaca] bg-[#fef2f2] text-[#b91c1c]";
+
+    string badgeAmber =
+        "border-[#fde68a] bg-[#fffbeb] text-[#92400e]";
+
+    string badgeBlue =
+        "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]";
+
+    string badgeIndigo =
+        "border-[#c7d2fe] bg-[#eef2ff] text-[#4338ca]";
+
+    string badgeCyan =
+        "border-[#a5f3fc] bg-[#ecfeff] text-[#0e7490]";
+
+    string badgeGray =
+        "border-[#cbd5e1] bg-[#f1f5f9] text-[#475569]";
+
+    string emptyState =
+        "px-[23px] py-[45px] text-center max-[620px]:px-[17px] [&_h3]:mt-0 [&_h3]:mb-[6px] [&_h3]:text-[13px] [&_p]:mx-auto [&_p]:my-0 [&_p]:max-w-[310px] [&_p]:text-[11px] [&_p]:leading-[1.8] [&_p]:text-[#8594a6]";
+
+    string emptyIcon =
+        "mx-auto mb-[14px] grid size-[51px] place-items-center rounded-[14px] bg-[#eaf6ff] text-[25px] text-[#0369a1]";
+
+    string inlineLink =
+        "text-[11px] font-extrabold whitespace-nowrap text-[#0369a1] no-underline hover:underline";
+
+    string mobileLink =
+        "block w-full rounded-lg border-0 bg-transparent px-3 py-[11px] text-left text-xs font-semibold text-[#2b475e] no-underline hover:bg-[#eaf6ff]";
+
+    string smallAction =
+        "cursor-pointer rounded-[7px] border-0 bg-[#0369a1] px-[10px] py-[7px] text-[10px] font-extrabold whitespace-nowrap text-white hover:bg-[#075985]";
+}
+
+<!DOCTYPE html>
+<html lang="en"
+      class="scroll-smooth scroll-pt-[90px] motion-reduce:scroll-auto">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>Staff Dashboard — CivicSense AI</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+
+    <!-- Tailwind CSS v4 -->
+    <link rel="stylesheet"
+          href="~/css/civicsense-tailwind.css"
+          asp-append-version="true" />
+</head>
+
+<body class="m-0 bg-[#f3f6fa] font-['Inter',Arial,sans-serif] text-[13px] leading-[1.65] text-[#17263d] antialiased [&_*]:box-border">
+
+    <div class="flex min-h-screen">
+
+        <!-- ========================================
+         STAFF SIDEBAR
+    ========================================= -->
+
+        <aside class="sticky top-0 flex h-screen w-[260px] min-w-[260px] flex-col overflow-y-auto bg-[#101c2e] text-[#d3e0ef] [scrollbar-width:thin] [scrollbar-color:#41536c_transparent] max-[1160px]:w-[238px] max-[1160px]:min-w-[238px] max-[900px]:hidden">
+
+            <!-- BRAND -->
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="flex min-h-[83px] items-center gap-3 border-b border-white/[.08] px-[22px] py-[21px] no-underline">
+
+                <span class="grid size-[42px] shrink-0 place-items-center rounded-xl bg-[linear-gradient(140deg,#0ea5e9,#0369a1)] text-[25px] font-extrabold text-white">
+                    C
+                </span>
+
+                <span>
+                    <strong class="block text-[17px] leading-[1.3] font-extrabold tracking-[-.6px] text-white">
+                        CivicSense
+                        <em class="not-italic text-[#7dd3fc]">AI</em>
+                    </strong>
+
+                    <small class="mt-[5px] block text-[9px] font-extrabold tracking-[1.15px] text-[#90a6bd]">
+                        FIELD OPERATIONS
+                    </small>
+                </span>
+
+            </a>
+
+
+            <!-- SIDEBAR NAVIGATION -->
+
+            <div class="flex-1 px-[13px] py-[23px]">
+
+                <div class="mx-3 mt-0 mb-[25px] flex items-center gap-[9px] text-[10px] font-extrabold tracking-[1px] text-[#9cb0c8]">
+
+                    <span class="size-2 rounded-full bg-[#38bdf8] shadow-[0_0_0_4px_rgba(56,189,248,.11)]"></span>
+
+                    STAFF WORKSPACE
+
+                </div>
+
+
+                <!-- FIELD OPERATIONS -->
+
+                <div class="mb-[27px]">
+
+                    <p class="@navHeading">
+                        FIELD OPERATIONS
+                    </p>
+
+                    <a asp-controller="StaffDashboard"
+                       asp-action="Index"
+                       aria-current="page"
+                       class="@navLink border-[rgba(56,189,248,.15)] bg-[rgba(14,165,233,.17)] text-[#e4f7ff]">
+
+                        <span class="@navIcon text-[#7dd3fc]">
+                            ▦
+                        </span>
+
+                        Dashboard
+
+                    </a>
+
+
+                    <a asp-controller="IssueWorkflow"
+                       asp-action="MyAssignments"
+                       class="@navLink">
+
+                        <span class="@navIcon">
+                            ▤
+                        </span>
+
+                        My Assignments
+
+                        <span class="@navCount">
+                            @Model.ActiveCount
+                        </span>
+
+                    </a>
+
+
+                    <a href="#staff-activity"
+                       class="@navLink">
+
+                        <span class="@navIcon">◷</span>
+
+                        Work Activity
+
+                    </a>
+
+
+                    <a href="#resolved-work"
+                       class="@navLink">
+
+                        <span class="@navIcon">✓</span>
+
+                        Resolved Work
+
+                    </a>
+
+                </div>
+
+
+                <!-- ACCOUNT & UPDATES -->
+
+                <div class="mb-[27px]">
+
+                    <p class="@navHeading">
+                        ACCOUNT &amp; UPDATES
+                    </p>
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       class="@navLink">
+
+                        <span class="@navIcon">✉</span>
+
+                        Notifications
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="@navCount bg-[#165575] text-[#bae6fd]">
+                                @Model.UnreadNotifications
+                            </span>
+                        }
+
+                    </a>
+
+
+                    <a asp-controller="Category"
+                       asp-action="Index"
+                       class="@navLink">
+
+                        <span class="@navIcon">◇</span>
+
+                        Browse Categories
+
+                    </a>
+
+
+                    <a asp-controller="Home"
+                       asp-action="Privacy"
+                       class="@navLink">
+
+                        <span class="@navIcon">♧</span>
+
+                        Privacy &amp; Safety
+
+                    </a>
+
+
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="@navLink">
+
+                        <span class="@navIcon">⌂</span>
+
+                        Landing Page
+
+                    </a>
+
+                </div>
+
+
+                <!-- SIDEBAR GUIDANCE -->
+
+                <div class="mx-[5px] mt-[29px] rounded-xl border border-[rgba(125,211,252,.19)] bg-[linear-gradient(140deg,#1c3652,#14283c)] p-[17px]">
+
+                    <span class="mb-3 grid size-[30px] place-items-center rounded-[9px] bg-[#1b6285] text-[19px] text-[#b9efff]">
+                        ✦
+                    </span>
+
+                    <strong class="block text-xs text-[#f0f9ff]">
+                        Field Operations Rule
+                    </strong>
+
+                    <p class="mt-2 mb-3 text-[10px] leading-[1.8] text-[#acc4d6]">
+                        Start work only on issues assigned
+                        to you. Resolve an issue only after
+                        its status becomes In Progress.
+                    </p>
+
+                    <span class="text-[8px] font-extrabold tracking-[.5px] text-[#89d6fa]">
+                        ASSIGNED → IN PROGRESS → RESOLVED
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- STAFF PROFILE AND LOGOUT -->
+
+            <div class="border-t border-white/[.08] px-[18px] pt-[17px] pb-5">
+
+                <div class="flex min-w-0 items-center gap-[11px]">
+
+                    <span class="grid size-[38px] shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#0ea5e9,#0369a1)] font-extrabold text-white">
+                        @avatarLetter
+                    </span>
+
+                    <span class="min-w-0">
+
+                        <strong class="block truncate text-[11px] text-white">
+                            @Model.FullName
+                        </strong>
+
+                        <small class="block text-[10px] text-[#95abc2]">
+                            Staff · ID @Model.UserId
+                        </small>
+
+                    </span>
+
+                </div>
+
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="mt-[15px] flex w-full cursor-pointer items-center gap-[10px] rounded-lg border border-[#40516a] bg-transparent px-3 py-[9px] text-left font-[inherit] text-[11px] text-[#c6d7ea] hover:bg-[#293d58] hover:text-white">
+
+                        <span aria-hidden="true">↪</span>
+                        Sign Out
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ========================================
+         MAIN APPLICATION
+    ========================================= -->
+
+        <div class="flex min-w-0 flex-1 flex-col">
+
+
+            <!-- TOP BAR -->
+
+            <header class="sticky top-0 z-40 flex min-h-[72px] items-center justify-between gap-[14px] border-b border-[#e3eaf2] bg-white/[.96] px-[33px] py-3 backdrop-blur-[14px] max-[900px]:px-[22px] max-[620px]:min-h-[63px] max-[620px]:px-[15px] max-[620px]:py-[10px]">
+
+                <div class="flex items-center">
+
+                    <!-- MOBILE MENU -->
+
+                    <details class="relative mr-[13px] hidden max-[900px]:block">
+
+                        <summary aria-label="Open Staff navigation"
+                                 class="grid size-[38px] cursor-pointer list-none place-items-center rounded-[9px] border border-[#e3eaf2] bg-white text-lg text-[#274761] [&::-webkit-details-marker]:hidden">
+                            ☰
+                        </summary>
+
+                        <nav aria-label="Mobile Staff navigation"
+                             class="absolute top-[calc(100%+10px)] left-0 z-[80] flex w-[min(300px,85vw)] flex-col rounded-xl border border-[#e1eaf2] bg-white p-[10px] shadow-[0_18px_45px_rgba(15,30,50,.17)]">
+
+                            <a asp-controller="StaffDashboard"
+                               asp-action="Index"
+                               class="@mobileLink">
+                                Dashboard
+                            </a>
+
+                            <a asp-controller="IssueWorkflow"
+                               asp-action="MyAssignments"
+                               class="@mobileLink">
+                                My Assignments
+                            </a>
+
+                            <a href="#staff-activity"
+                               class="@mobileLink">
+                                Work Activity
+                            </a>
+
+                            <a href="#resolved-work"
+                               class="@mobileLink">
+                                Resolved Work
+                            </a>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index"
+                               class="@mobileLink">
+                                Notifications
+                            </a>
+
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="@mobileLink">
+                                Landing Page
+                            </a>
+
+                            <form asp-controller="Account"
+                                  asp-action="Logout"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="@mobileLink cursor-pointer font-[inherit]">
+                                    Sign Out
+                                </button>
+
+                            </form>
+
+                        </nav>
+
+                    </details>
+
+
+                    <!-- BREADCRUMB -->
+
+                    <div class="flex items-center gap-[11px] text-xs text-[#91a0b2] max-[620px]:gap-[7px] max-[620px]:text-[11px]">
+
+                        <span>Field Operations</span>
+
+                        <span>/</span>
+
+                        <strong class="text-[#2c435d]">
+                            Dashboard
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TOPBAR ACTIONS -->
+
+                <div class="flex items-center gap-4 max-[620px]:gap-[10px]">
+
+                    <span class="inline-flex items-center gap-2 rounded-full bg-[#e9f6ff] px-3 py-[6px] text-[11px] font-extrabold text-[#0369a1] max-[620px]:hidden">
+
+                        <span class="size-[7px] rounded-full bg-[#0ea5e9]"></span>
+
+                        Staff
+
+                    </span>
+
+
+                    <a asp-controller="Notification"
+                       asp-action="Index"
+                       aria-label="Open notifications"
+                       class="relative grid size-[38px] place-items-center rounded-[10px] border border-[#e3eaf2] bg-[#f9fbfe] text-[19px] text-[#47627e] no-underline hover:bg-[#eaf6ff]">
+
+                        ✉
+
+                        @if (Model.UnreadNotifications > 0)
+                        {
+                            <span class="absolute -top-[7px] -right-[7px] grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-[#dc444e] px-1 text-[9px] font-extrabold text-white">
+
+                                @Model.UnreadNotifications
+
+                            </span>
+                        }
+
+                    </a>
+
+
+                    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#0ea5e9,#0369a1)] font-extrabold text-white"
+                          title="@Model.FullName">
+
+                        @avatarLetter
+
+                    </span>
+
+                </div>
+
+            </header>
+
+
+            <!-- ========================================
+             DASHBOARD CONTENT
+        ========================================= -->
+
+            <main id="main-content"
+                  class="mx-auto w-full max-w-[1750px] p-8 min-[1500px]:px-11 min-[1500px]:py-[38px] max-[1160px]:p-[25px] max-[620px]:px-[15px] max-[620px]:py-[21px]">
+
+
+                <!-- SUCCESS MESSAGE -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div role="status"
+                         class="mb-5 rounded-[10px] border border-[#afe3c6] bg-[#eafaf1] px-[17px] py-[13px] text-xs text-[#0a744c]">
+
+                        ✓ @TempData["SuccessMessage"]
+
+                    </div>
+                }
+
+
+                <!-- ERROR MESSAGE -->
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div role="alert"
+                         class="mb-5 rounded-[10px] border border-[#f0c3c3] bg-[#fff1f1] px-[17px] py-[13px] text-xs text-[#ae3737]">
+
+                        @TempData["ErrorMessage"]
+
+                    </div>
+                }
+
+
+                <!-- ====================================
+                 PAGE HEADER
+            ===================================== -->
+
+                <div class="mb-[25px] flex items-center justify-between gap-5 max-[620px]:flex-col max-[620px]:items-start">
+
+                    <div>
+
+                        <span class="@sectionLabel">
+                            CIVICSENSE FIELD OPERATIONS
+                        </span>
+
+                        <h1 class="mt-[7px] mb-[5px] text-[28px] leading-[1.3] font-extrabold tracking-[-.8px] max-[620px]:text-[25px]">
+
+                            Staff Dashboard
+
+                        </h1>
+
+                        <p class="m-0 text-xs text-[#728198]">
+
+                            Manage your assigned public civic issues
+                            and track your work.
+
+                        </p>
+
+                    </div>
+
+
+                    <a asp-controller="IssueWorkflow"
+                       asp-action="MyAssignments"
+                       class="@button @primaryButton">
+
+                        Open My Assignments
+                        <span aria-hidden="true">↗</span>
+
+                    </a>
+
+                </div>
+
+
+                <!-- ====================================
+                 ORIGINAL BLUE WELCOME HERO
+            ===================================== -->
+
+                <section class="mb-6 grid grid-cols-[minmax(0,1.3fr)_minmax(260px,.7fr)] items-center gap-[30px] overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_90%_10%,rgba(125,211,252,.2),transparent_45%),linear-gradient(115deg,#143657,#075985)] px-[34px] py-[30px] text-white max-[1160px]:grid-cols-1 max-[620px]:px-[22px] max-[620px]:py-[25px]">
+
+                    <div>
+
+                        <span class="inline-block rounded-full border border-white/[.22] bg-white/[.08] px-[10px] py-[5px] text-[9px] font-extrabold tracking-[1px] text-[#c1ebff]">
+
+                            YOUR FIELD WORKSPACE
+
+                        </span>
+
+
+                        <h2 class="mt-[17px] mb-3 text-[clamp(24px,2.6vw,34px)] leading-[1.3] font-extrabold tracking-[-.8px] max-[620px]:text-[25px]">
+
+                            Welcome back,
+                            <span class="text-[#a5e5ff]">
+                                @Model.FullName.
+                            </span>
+
+                        </h2>
+
+
+                        <p class="mt-0 max-w-[560px] text-xs leading-[1.9] text-[#d4ecfa]">
+
+                            Focus on the civic issues assigned
+                            to you. Start pending tasks,
+                            update work progress, and record
+                            completed resolutions.
+
+                        </p>
+
+
+                        <div class="mt-[23px] flex flex-wrap items-center gap-5 max-[620px]:flex-col max-[620px]:items-start max-[620px]:gap-[14px]">
+
+                            <a href="#current-assignments"
+                               class="@button bg-white text-[#03658c] hover:bg-[#f0fbff]">
+
+                                View Active Work ↗
+
+                            </a>
+
+                            <a href="#staff-activity"
+                               class="text-[11px] font-extrabold text-[#f0faff] no-underline hover:underline">
+
+                                Recent Activity →
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- STAFF WORKFLOW -->
+
+                    <div class="max-[1160px]:max-w-[510px] rounded-[13px] border border-white/[.18] bg-[rgba(5,31,62,.24)] p-[18px]">
+
+                        <span class="text-[9px] font-extrabold tracking-[1.3px] text-[#b7e6fe]">
+                            YOUR WORKFLOW
+                        </span>
+
+
+                        <div class="flex items-center gap-3 border-b border-white/[.12] py-3">
+
+                            <span class="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-white/[.13] text-[10px] font-extrabold">
+                                01
+                            </span>
+
+                            <div>
+
+                                <strong class="block text-[11px]">
+                                    Assigned
+                                </strong>
+
+                                <small class="block text-[10px] text-[#c7e9fb]">
+                                    Review your assigned issue
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="flex items-center gap-3 border-b border-white/[.12] py-3">
+
+                            <span class="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-white/[.13] text-[10px] font-extrabold">
+                                02
+                            </span>
+
+                            <div>
+
+                                <strong class="block text-[11px]">
+                                    In Progress
+                                </strong>
+
+                                <small class="block text-[10px] text-[#c7e9fb]">
+                                    Start and perform the work
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="flex items-center gap-3 pt-3 pb-0">
+
+                            <span class="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-white/[.13] text-[10px] font-extrabold">
+                                03
+                            </span>
+
+                            <div>
+
+                                <strong class="block text-[11px]">
+                                    Resolved
+                                </strong>
+
+                                <small class="block text-[10px] text-[#c7e9fb]">
+                                    Record work completion
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                 FIVE LIVE STATISTICS
+            ===================================== -->
+
+                <section aria-label="My assignment statistics"
+                         class="mb-6 grid grid-cols-5 gap-[14px] max-[1350px]:grid-cols-3 max-[620px]:grid-cols-2 max-[620px]:gap-[11px] max-[380px]:grid-cols-1">
+
+
+                    <!-- ACTIVE ASSIGNMENTS -->
+
+                    <div class="@statCard">
+
+                        <div class="@statHead">
+
+                            <span class="@statIcon bg-[#edf4ff] text-[#2563eb]">
+                                ▤
+                            </span>
+
+                            <span class="@statTag">
+                                MY WORK
+                            </span>
+
+                        </div>
+
+                        <div class="@statValue">
+                            @Model.ActiveCount
+                        </div>
+
+                        <h3>Active Assignments</h3>
+
+                        <p>Assigned or in-progress work</p>
+
+                    </div>
+
+
+                    <!-- NEW ASSIGNMENTS -->
+
+                    <div class="@statCard">
+
+                        <div class="@statHead">
+
+                            <span class="@statIcon bg-[#fff5e2] text-[#a66b16]">
+                                ◷
+                            </span>
+
+                            <span class="@statTag">
+                                AWAITING START
+                            </span>
+
+                        </div>
+
+                        <div class="@statValue">
+                            @Model.AwaitingStartCount
+                        </div>
+
+                        <h3>Newly Assigned</h3>
+
+                        <p>Work not started yet</p>
+
+                    </div>
+
+
+                    <!-- IN PROGRESS -->
+
+                    <div class="@statCard">
+
+                        <div class="@statHead">
+
+                            <span class="@statIcon bg-[#e8faff] text-[#0e7490]">
+                                ↗
+                            </span>
+
+                            <span class="@statTag">
+                                FIELD WORK
+                            </span>
+
+                        </div>
+
+                        <div class="@statValue">
+                            @Model.InProgressCount
+                        </div>
+
+                        <h3>In Progress</h3>
+
+                        <p>Work currently underway</p>
+
+                    </div>
+
+
+                    <!-- RESOLVED -->
+
+                    <div class="@statCard">
+
+                        <div class="@statHead">
+
+                            <span class="@statIcon bg-[#e8f9ef] text-[#059669]">
+                                ✓
+                            </span>
+
+                            <span class="@statTag">
+                                COMPLETED
+                            </span>
+
+                        </div>
+
+                        <div class="@statValue">
+                            @Model.ResolvedCount
+                        </div>
+
+                        <h3>Resolved</h3>
+
+                        <p>Resolved linked assignments</p>
+
+                    </div>
+
+
+                    <!-- PRIORITY -->
+
+                    <div class="@statCard">
+
+                        <div class="@statHead">
+
+                            <span class="@statIcon bg-[#fff0f0] text-[#c4444c]">
+                                !
+                            </span>
+
+                            <span class="@statTag">
+                                HIGH PRIORITY
+                            </span>
+
+                        </div>
+
+                        <div class="@statValue">
+                            @Model.UrgentCount
+                        </div>
+
+                        <h3>Priority Tasks</h3>
+
+                        <p>High and Critical active issues</p>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ====================================
+                 PRIORITY TASKS + ACTIVITY
+            ===================================== -->
+
+                <div class="@primaryGrid">
+
+                    <!-- PRIORITY ASSIGNMENTS -->
+
+                    <section class="@panel">
+
+                        <div class="@panelHeader">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    IMPORTANT ASSIGNMENTS
+                                </span>
+
+                                <h2>Priority Assigned Issues</h2>
+
+                                <p>
+                                    High and Critical priority
+                                    cases assigned to you.
+                                </p>
+
+                            </div>
+
+                            <a asp-controller="IssueWorkflow"
+                               asp-action="MyAssignments"
+                               class="@panelLink">
+
+                                All Assignments ↗
+
+                            </a>
+
+                        </div>
+
+
+                        @if (Model.PriorityAssignments.Count == 0)
+                        {
+                            <div class="@emptyState">
+
+                                <span class="@emptyIcon">
+                                    ✓
+                                </span>
+
+                                <h3>No urgent assigned issues</h3>
+
+                                <p>
+                                    You currently have no High
+                                    or Critical priority work.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="px-[23px] pt-0 pb-[23px] max-[620px]:px-[17px]">
+
+                                @foreach (var task in Model.PriorityAssignments)
+                                {
+                                    string priorityClass =
+                                        task.Priority == IssuePriorityLookup.Critical
+                                            ? badgeRed
+                                            : badgeAmber;
+
+                                    <article class="mt-[11px] rounded-[10px] border border-[#e5ecf3] bg-[#fafcff] p-4">
+
+                                        <div class="flex items-start justify-between gap-[10px]">
+
+                                            <div>
+
+                                                <span class="text-[9px] font-extrabold tracking-[1px] text-[#7f94a9]">
+
+                                                    ISSUE #@task.IssueId
+
+                                                </span>
+
+                                                <h3 class="mt-1 mb-0 text-[13px] leading-[1.5] font-bold">
+                                                    @task.Title
+                                                </h3>
+
+                                            </div>
+
+                                            <span class="@badge @priorityClass">
+                                                @task.PriorityName
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- CATEGORY AND LOCATION -->
+
+                                        <div class="mt-[10px] flex flex-wrap gap-x-4 gap-y-[6px] text-[10px] text-[#7e8da1] [overflow-wrap:anywhere]">
+
+                                            <span>
+                                                ◇ @task.CategoryName
+                                            </span>
+
+                                            <span>
+                                                ⌖ @task.Address
+                                            </span>
+
+                                        </div>
+
+
+                                        <!-- TASK ACTIONS -->
+
+                                        <div class="mt-4 flex flex-wrap items-center justify-between gap-[11px] border-t border-[#e6edf3] pt-[13px] max-[620px]:flex-col max-[620px]:items-start">
+
+                                            <div class="flex flex-wrap items-center gap-2">
+
+                                                @if (task.Status == IssueStatusLookup.Assigned)
+                                                {
+                                                    <span class="@badge @badgeIndigo">
+                                                        Assigned
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="@badge @badgeCyan">
+                                                        In Progress
+                                                    </span>
+                                                }
+
+                                                @if (task.ExpectedCompletionAt.HasValue)
+                                                {
+                                                    <small class="text-[10px] text-[#8a9aab]">
+
+                                                        Target:
+                                                        @task.ExpectedCompletionAt.Value.ToString("dd MMM yyyy")
+
+                                                    </small>
+                                                }
+
+                                            </div>
+
+
+                                            <div class="flex flex-wrap items-center gap-2">
+
+                                                <a asp-controller="Issue"
+                                                   asp-action="Details"
+                                                   asp-route-id="@task.IssueId"
+                                                   class="@button border-[#e1e8f1] bg-[#f4f7fb] text-[#48607a] hover:bg-[#e9f1f8]">
+
+                                                    Details
+
+                                                </a>
+
+
+                                                @if (task.Status == IssueStatusLookup.Assigned)
+                                                {
+                                                    <form asp-controller="StaffDashboard"
+                                                          asp-action="StartWork"
+                                                          asp-route-id="@task.IssueId"
+                                                          method="post">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <button type="submit"
+                                                                class="@button @primaryButton">
+
+                                                            Start Work
+
+                                                        </button>
+
+                                                    </form>
+                                                }
+                                                else if (task.Status == IssueStatusLookup.InProgress)
+                                                {
+                                                    <form asp-controller="StaffDashboard"
+                                                          asp-action="Resolve"
+                                                          asp-route-id="@task.IssueId"
+                                                          method="post"
+                                                          onsubmit="return confirm('Mark this issue as resolved?');">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <button type="submit"
+                                                                class="@button @greenButton">
+
+                                                            Mark Resolved
+
+                                                        </button>
+
+                                                    </form>
+                                                }
+
+                                            </div>
+
+                                        </div>
+
+                                    </article>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <!-- ====================================
+                     RECENT WORK HISTORY
+                ===================================== -->
+
+                    <section class="@panel"
+                             id="staff-activity">
+
+                        <div class="@panelHeader">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    WORKFLOW EVENTS
+                                </span>
+
+                                <h2>Recent Activity</h2>
+
+                                <p>
+                                    Recent status changes for
+                                    your assigned cases.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        @if (Model.RecentActivity.Count == 0)
+                        {
+                            <div class="@emptyState">
+
+                                <span class="@emptyIcon">
+                                    ◷
+                                </span>
+
+                                <h3>No activity recorded</h3>
+
+                                <p>
+                                    Assignment and work events
+                                    will appear here.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="px-[23px] pt-0 pb-5 max-[620px]:px-[17px]">
+
+                                @foreach (var item in Model.RecentActivity)
+                                {
+                                    string markerClass =
+                                        item.NewStatus == IssueStatusLookup.Resolved
+                                            ? "before:border-[#10b981]"
+                                            : item.NewStatus == IssueStatusLookup.InProgress
+                                                ? "before:border-[#06b6d4]"
+                                                : "before:border-[#6366f1]";
+
+                                    <div class="flex gap-[14px] py-[13px] last:[&>span]:after:hidden">
+
+                                        <!-- TIMELINE MARKER -->
+
+                                        <span class="relative mt-[5px] w-3 min-w-3 before:absolute before:top-0 before:left-0 before:z-[1] before:size-3 before:rounded-full before:border-[3px] before:bg-white before:content-[''] after:absolute after:top-[13px] after:left-[5px] after:h-[calc(100%+15px)] after:w-px after:bg-[#e3eaf1] after:content-[''] @markerClass">
+                                        </span>
+
+
+                                        <div class="min-w-0 flex-1">
+
+                                            <strong class="block text-[11px] text-[#31465e]">
+
+                                                @IssueStatusLookup.NameOf(item.NewStatus)
+
+                                            </strong>
+
+
+                                            <a asp-controller="IssueWorkflow"
+                                               asp-action="History"
+                                               asp-route-id="@item.IssueId"
+                                               class="mt-1 block text-[11px] font-extrabold text-[#0369a1] no-underline hover:underline">
+
+                                                Issue #@item.IssueId —
+                                                @item.IssueTitle
+
+                                            </a>
+
+
+                                            <p class="my-[5px] text-[10px] leading-[1.7] text-[#8190a2]">
+
+                                                Updated by @item.ChangedByName
+
+                                            </p>
+
+
+                                            @if (!string.IsNullOrWhiteSpace(item.Note))
+                                            {
+                                                <p class="my-[5px] break-words text-[10px] leading-[1.7] text-[#5b7087]">
+
+                                                    @item.Note
+
+                                                </p>
+                                            }
+
+
+                                            <time datetime="@item.ChangedAt.ToString("O")"
+                                                  class="text-[9px] text-[#a0acb8]">
+
+                                                @item.ChangedAt.ToString("dd MMM yyyy · HH:mm")
+                                                UTC
+
+                                            </time>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+                </div>
+
+
+                <!-- ====================================
+                 CURRENT ASSIGNMENT TABLE
+            ===================================== -->
+
+                <section class="@panel mb-6"
+                         id="current-assignments">
+
+                    <div class="@panelHeader">
+
+                        <div>
+
+                            <span class="@sectionLabel">
+                                MY ASSIGNMENT QUEUE
+                            </span>
+
+                            <h2>Current Assigned Issues</h2>
+
+                            <p>
+                                Only active, approved Public Civic
+                                issues assigned to your account.
+                            </p>
+
+                        </div>
+
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="MyAssignments"
+                           class="@panelLink">
+
+                            Open Full List ↗
+
+                        </a>
+
+                    </div>
+
+
+                    @if (Model.CurrentAssignments.Count == 0)
+                    {
+                        <div class="@emptyState">
+
+                            <span class="@emptyIcon">
+                                ▤
+                            </span>
+
+                            <h3>You're all caught up</h3>
+
+                            <p>
+                                You don't have any active
+                                civic assignments right now.
+                            </p>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="overflow-x-auto">
+
+                            <table class="w-full min-w-[750px] border-collapse max-[620px]:min-w-[680px]">
+
+                                <thead>
+
+                                    <tr class="[&_th]:border-y [&_th]:border-[#eaf0f6] [&_th]:bg-[#f9fbfd] [&_th]:px-4 [&_th]:py-3 [&_th]:text-left [&_th]:text-[9px] [&_th]:font-extrabold [&_th]:tracking-[.8px] [&_th]:whitespace-nowrap [&_th]:text-[#95a3b3] [&_th:first-child]:pl-[23px]">
+
+                                        <th>ISSUE</th>
+
+                                        <th>PRIORITY</th>
+
+                                        <th>STATUS</th>
+
+                                        <th>TARGET DATE</th>
+
+                                        <th>ACTIONS</th>
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody>
+
+                                    @foreach (var assignment in Model.CurrentAssignments)
+                                    {
+                                        string priorityClass =
+                                            assignment.Priority switch
+                                            {
+                                                IssuePriorityLookup.Critical =>
+                                                    badgeRed,
+
+                                                IssuePriorityLookup.High =>
+                                                    badgeAmber,
+
+                                                IssuePriorityLookup.Medium =>
+                                                    badgeBlue,
+
+                                                _ => badgeGray
+                                            };
+
+                                        string statusClass =
+                                            assignment.Status == IssueStatusLookup.InProgress
+                                                ? badgeCyan
+                                                : badgeIndigo;
+
+                                        <tr class="hover:bg-[#fbfdff] [&_td]:border-b [&_td]:border-[#edf1f6] [&_td]:px-4 [&_td]:py-[18px] [&_td]:align-middle [&_td:first-child]:pl-[23px] last:[&_td]:border-b-0">
+
+                                            <!-- ISSUE -->
+
+                                            <td>
+
+                                                <div class="max-w-[260px] text-xs leading-[1.5] font-extrabold text-[#263a52]">
+
+                                                    @assignment.Title
+
+                                                </div>
+
+                                                <div class="mt-1 text-[10px] text-[#8c9aab]">
+
+                                                    #@assignment.IssueId
+                                                    · @assignment.CategoryName
+
+                                                </div>
+
+                                                <div class="mt-1 max-w-[270px] text-[10px] text-[#8c9aab] [overflow-wrap:anywhere]">
+
+                                                    @assignment.Address
+
+                                                </div>
+
+                                            </td>
+
+
+                                            <!-- PRIORITY -->
+
+                                            <td>
+
+                                                <span class="@badge @priorityClass">
+
+                                                    @assignment.PriorityName
+
+                                                </span>
+
+                                            </td>
+
+
+                                            <!-- STATUS -->
+
+                                            <td>
+
+                                                <span class="@badge @statusClass">
+
+                                                    @assignment.StatusName
+
+                                                </span>
+
+                                            </td>
+
+
+                                            <!-- TARGET DATE -->
+
+                                            <td class="text-[11px] whitespace-nowrap text-[#6f7f92]">
+
+                                                @if (assignment.ExpectedCompletionAt.HasValue)
+                                                {
+                                                    @assignment.ExpectedCompletionAt.Value.ToString("dd MMM yyyy")
+                                                }
+                                                else
+                                                {
+                                                    <span>Not set</span>
+                                                }
+
+                                            </td>
+
+
+                                            <!-- ACTIONS -->
+
+                                            <td>
+
+                                                <div class="flex flex-wrap items-center gap-x-3 gap-y-[9px]">
+
+                                                    <a asp-controller="Issue"
+                                                       asp-action="Details"
+                                                       asp-route-id="@assignment.IssueId"
+                                                       class="@inlineLink">
+
+                                                        Details
+
+                                                    </a>
+
+
+                                                    <a asp-controller="IssueWorkflow"
+                                                       asp-action="History"
+                                                       asp-route-id="@assignment.IssueId"
+                                                       class="@inlineLink">
+
+                                                        History
+
+                                                    </a>
+
+
+                                                    @if (assignment.Status == IssueStatusLookup.Assigned)
+                                                    {
+                                                        <form asp-controller="StaffDashboard"
+                                                              asp-action="StartWork"
+                                                              asp-route-id="@assignment.IssueId"
+                                                              method="post">
+
+                                                            @Html.AntiForgeryToken()
+
+                                                            <button type="submit"
+                                                                    class="@smallAction">
+
+                                                                Start Work
+
+                                                            </button>
+
+                                                        </form>
+                                                    }
+                                                    else if (assignment.Status == IssueStatusLookup.InProgress)
+                                                    {
+                                                        <form asp-controller="StaffDashboard"
+                                                              asp-action="Resolve"
+                                                              asp-route-id="@assignment.IssueId"
+                                                              method="post"
+                                                              onsubmit="return confirm('Confirm this issue has been resolved?');">
+
+                                                            @Html.AntiForgeryToken()
+
+                                                            <button type="submit"
+                                                                    class="@smallAction bg-[#047857] hover:bg-[#065f46]">
+
+                                                                Mark Resolved
+
+                                                            </button>
+
+                                                        </form>
+                                                    }
+
+                                                </div>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+
+                </section>
+
+
+                <!-- ====================================
+                 RESOLVED + NOTIFICATIONS
+            ===================================== -->
+
+                <div class="@bottomGrid">
+
+
+                    <!-- RESOLVED ISSUES -->
+
+                    <section class="@panel"
+                             id="resolved-work">
+
+                        <div class="@panelHeader">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    COMPLETED WORK
+                                </span>
+
+                                <h2>Resolved Issues</h2>
+
+                                <p>
+                                    Resolved cases still linked
+                                    to your active assignment records.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        @if (Model.RecentlyResolved.Count == 0)
+                        {
+                            <div class="@emptyState py-[30px]">
+
+                                <span class="@emptyIcon">
+                                    ✓
+                                </span>
+
+                                <h3>No resolved cases yet</h3>
+
+                                <p>
+                                    Resolved linked assignments
+                                    will appear here.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="px-[23px] pt-0 pb-[19px] max-[620px]:px-[17px]">
+
+                                @foreach (var item in Model.RecentlyResolved)
+                                {
+                                    <div class="flex items-start gap-[13px] border-t border-[#edf1f6] py-[15px]">
+
+                                        <span class="grid size-[35px] shrink-0 place-items-center rounded-[10px] bg-[#e8f8ef] text-[17px] text-[#0a8a5b]">
+
+                                            ✓
+
+                                        </span>
+
+
+                                        <div class="min-w-0 flex-1">
+
+                                            <strong class="block text-xs text-[#2a3e55]">
+
+                                                @item.Title
+
+                                            </strong>
+
+                                            <small class="mt-[5px] block text-[10px] text-[#8d9cab]">
+
+                                                #@item.IssueId
+                                                · @item.CategoryName
+
+                                            </small>
+
+                                        </div>
+
+
+                                        <a asp-controller="IssueWorkflow"
+                                           asp-action="History"
+                                           asp-route-id="@item.IssueId"
+                                           class="@inlineLink">
+
+                                            History ↗
+
+                                        </a>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+
+                    <!-- NOTIFICATIONS -->
+
+                    <section class="@panel">
+
+                        <div class="@panelHeader">
+
+                            <div>
+
+                                <span class="@sectionLabel">
+                                    PERSONAL UPDATES
+                                </span>
+
+                                <h2>Notifications</h2>
+
+                                <p>
+                                    Assignment and workflow
+                                    messages for your account.
+                                </p>
+
+                            </div>
+
+                            <a asp-controller="Notification"
+                               asp-action="Index"
+                               class="@panelLink">
+
+                                View All ↗
+
+                            </a>
+
+                        </div>
+
+
+                        @if (Model.RecentNotifications.Count == 0)
+                        {
+                            <div class="@emptyState py-[30px]">
+
+                                <span class="@emptyIcon">
+                                    ✉
+                                </span>
+
+                                <h3>No notifications</h3>
+
+                                <p>
+                                    Your personal notifications
+                                    will appear here.
+                                </p>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="px-[23px] pt-0 pb-[19px] max-[620px]:px-[17px]">
+
+                                @foreach (var notification in Model.RecentNotifications)
+                                {
+                                    <div class="flex items-start gap-[13px] border-t border-[#edf1f6] py-[15px]">
+
+                                        <span class="grid size-[35px] shrink-0 place-items-center rounded-[10px] bg-[#eaf5ff] text-[17px] text-[#237bb3]">
+
+                                            ✉
+
+                                        </span>
+
+
+                                        <div class="min-w-0 flex-1">
+
+                                            <div class="flex flex-wrap items-center gap-2">
+
+                                                <strong class="text-xs">
+                                                    @notification.Title
+                                                </strong>
+
+                                                @if (!notification.IsRead)
+                                                {
+                                                    <span class="rounded-[5px] bg-[#e8f7ff] px-[6px] py-[2px] text-[8px] font-extrabold text-[#0369a1]">
+
+                                                        NEW
+
+                                                    </span>
+                                                }
+
+                                            </div>
+
+
+                                            <p class="my-[5px] break-words text-[11px] leading-[1.65] text-[#73849a]">
+
+                                                @notification.Message
+
+                                            </p>
+
+
+                                            <time datetime="@notification.CreatedAt.ToString("O")"
+                                                  class="text-[10px] text-[#9eaab7]">
+
+                                                @notification.CreatedAt.ToString("dd MMM yyyy · HH:mm")
+                                                UTC
+
+                                            </time>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+                        }
+
+                    </section>
+
+                </div>
+
+
+                <!-- ====================================
+                 FOOTER
+            ===================================== -->
+
+                <footer class="mt-[27px] flex flex-wrap justify-between gap-[10px] border-t border-[#e3eaf2] px-[2px] pt-[19px] pb-2 text-[10px] text-[#9ba8b6]">
+
+                    <span>
+                        © @DateTime.UtcNow.Year CivicSense AI
+                    </span>
+
+                    <span>
+                        Staff Field Operations Workspace
+                    </span>
+
+                </footer>
+
+            </main>
+
+        </div>
+
+    </div>
+
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+</body>
+</html>

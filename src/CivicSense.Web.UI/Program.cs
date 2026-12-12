@@ -231,6 +231,21 @@ builder.Services.AddHttpClient<AiTriageApiClient>(
 // BUILD
 // ==========================================
 
+
+// CIVICSENSE_BATCH_H_DI
+builder.Services.AddScoped<
+    CivicSense.Web.UI.Security.AdminWorkflowNotifier>();
+
+builder.Services.AddScoped<
+    CivicSense.Web.UI.Security.AdminWorkflowNotificationFilter>();
+
+builder.Services.Configure<
+    Microsoft.AspNetCore.Mvc.MvcOptions>(options =>
+{
+    options.Filters.AddService<
+        CivicSense.Web.UI.Security.AdminWorkflowNotificationFilter>();
+});
+
 var app = builder.Build();
 
 app.UseExceptionHandler();

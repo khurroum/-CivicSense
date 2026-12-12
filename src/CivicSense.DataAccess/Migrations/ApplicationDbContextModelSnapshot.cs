@@ -1065,6 +1065,48 @@ namespace CivicSense.DataAccess.Migrations
                     b.ToTable("PrivateServiceNeed");
                 });
 
+            modelBuilder.Entity("CivicSense.Entities.ProviderOffboardingAudit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("NewProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PerformedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PreviousProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("ServiceRequestId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceRequestId");
+
+                    b.HasIndex("PreviousProviderId", "CreatedAt");
+
+                    b.ToTable("ProviderOffboardingAudits", (string)null);
+                });
+
             modelBuilder.Entity("CivicSense.Entities.ServiceProvider", b =>
                 {
                     b.Property<int>("Id")
@@ -1072,6 +1114,16 @@ namespace CivicSense.DataAccess.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApplicationRejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ApplicationReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ApplicationReviewedById")
+                        .HasColumnType("int");
 
                     b.Property<string>("BusinessName")
                         .IsRequired()
@@ -1122,6 +1174,50 @@ namespace CivicSense.DataAccess.Migrations
                         {
                             t.HasCheckConstraint("CK_ServiceProviders_StartingPrice", "[StartingPrice] IS NULL OR [StartingPrice] >= 0");
                         });
+                });
+
+            modelBuilder.Entity("CivicSense.Entities.ServiceQuotation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("ProposedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("ServiceRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceRequestId")
+                        .IsUnique();
+
+                    b.ToTable("ServiceQuotation");
                 });
 
             modelBuilder.Entity("CivicSense.Entities.ServiceRequest", b =>
@@ -1704,6 +1800,17 @@ namespace CivicSense.DataAccess.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("CivicSense.Entities.ServiceQuotation", b =>
+                {
+                    b.HasOne("CivicSense.Entities.ServiceRequest", "ServiceRequest")
+                        .WithOne("Quotation")
+                        .HasForeignKey("CivicSense.Entities.ServiceQuotation", "ServiceRequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ServiceRequest");
+                });
+
             modelBuilder.Entity("CivicSense.Entities.ServiceRequest", b =>
                 {
                     b.HasOne("CivicSense.Entities.Issue", "Issue")
@@ -1805,6 +1912,8 @@ namespace CivicSense.DataAccess.Migrations
             modelBuilder.Entity("CivicSense.Entities.ServiceRequest", b =>
                 {
                     b.Navigation("Payments");
+
+                    b.Navigation("Quotation");
                 });
 
             modelBuilder.Entity("CivicSense.Entities.User", b =>

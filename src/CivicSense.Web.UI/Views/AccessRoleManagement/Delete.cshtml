@@ -1,0 +1,136 @@
+﻿@model CivicSense.Web.UI.Controllers.CustomRoleDeletePage
+
+@{
+    Layout = "~/Views/AccessAdmin/_AccessLayout.cshtml";
+
+    ViewData["Title"] = "Delete Custom Role";
+    ViewData["ActiveAccessTab"] = "roles";
+}
+
+<div class="mx-auto max-w-3xl space-y-6 pb-12">
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-red-700">
+            ACCESS MANAGEMENT / ROLE DELETION
+        </p>
+
+        <h1 class="mt-2 text-3xl font-bold text-slate-900">
+            Delete Custom Role
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            This operation removes the custom role and
+            its permission mappings permanently.
+        </p>
+    </header>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-xl font-bold text-slate-900">
+            @Model.Name
+        </h2>
+
+        <p class="mt-2 text-sm text-slate-500">
+            @(string.IsNullOrWhiteSpace(Model.Description)
+                ? "No description provided."
+                : Model.Description)
+        </p>
+
+        <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+
+            <div class="rounded-xl bg-slate-50 p-4">
+                <dt class="text-xs font-semibold text-slate-500">
+                    Users Assigned
+                </dt>
+                <dd class="mt-2 text-2xl font-bold text-slate-900">
+                    @Model.AssignedUsers
+                </dd>
+            </div>
+
+            <div class="rounded-xl bg-slate-50 p-4">
+                <dt class="text-xs font-semibold text-slate-500">
+                    Other User References
+                </dt>
+                <dd class="mt-2 text-2xl font-bold text-slate-900">
+                    @Model.PermissionReferences
+                </dd>
+            </div>
+        </dl>
+
+        @if (!Model.CanDelete)
+        {
+            <div class="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+
+                <strong>This role cannot be deleted yet.</strong>
+
+                It is still referenced by user accounts
+                or permission assignments.
+
+                Change those users to a different role
+                and remove the references first.
+            </div>
+
+            <a asp-controller="AccessAdmin"
+               asp-action="Users"
+               class="mt-5 inline-flex rounded-xl bg-[#245c87] px-5 py-3 text-sm font-bold text-white">
+                Manage Users
+            </a>
+        }
+        else
+        {
+            <div class="mt-6 rounded-xl border border-red-200 bg-red-50 p-5 text-sm leading-7 text-red-900">
+
+                <strong>Permanent action.</strong>
+
+                No users are currently assigned to
+                this role. Deleting it also removes
+                the permission mappings belonging
+                to this custom role.
+            </div>
+
+            <form asp-controller="AccessRoleManagement"
+                  asp-action="Delete"
+                  asp-route-id="@Model.Id"
+                  method="post"
+                  class="mt-6 space-y-5">
+
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label for="confirmationName"
+                           class="mb-2 block text-sm font-bold text-slate-700">
+                        Type the exact role name to confirm
+                    </label>
+
+                    <input id="confirmationName"
+                           name="confirmationName"
+                           type="text"
+                           required
+                           autocomplete="off"
+                           placeholder="@Model.Name"
+                           class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
+                </div>
+
+                <button type="submit"
+                        class="rounded-xl bg-red-700 px-6 py-3 text-sm font-bold text-white hover:bg-red-800">
+                    Permanently Delete Role
+                </button>
+            </form>
+        }
+    </section>
+
+    <a asp-controller="AccessAdmin"
+       asp-action="Roles"
+       class="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#245c87]">
+        Cancel — Back to Manage Roles
+    </a>
+</div>
+

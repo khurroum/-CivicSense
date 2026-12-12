@@ -487,6 +487,19 @@
                     </span>
 
 
+                    <!-- CIVICSENSE_ADMIN_FEEDBACK_NAV -->
+
+                    <a asp-controller="Feedback"
+                       asp-action="All"
+                       class="@navLink">
+
+                        <span class="@navIcon">★</span>
+
+                        Feedback &amp; Ratings
+
+                    </a>
+
+
                     <a asp-controller="Notification"
                        asp-action="Index"
                        class="@navLink">
@@ -1940,7 +1953,35 @@
                             }
 
 
-                            <!-- NOTIFICATIONS -->
+                                                        <!-- CIVICSENSE_ADMIN_FEEDBACK_SHORTCUT -->
+
+                            <a asp-controller="Feedback"
+                               asp-action="All"
+                               class="@shortcut">
+
+                                <span class="@shortcutIcon bg-[#fff7e6] text-[#a66b17]">
+                                    ★
+                                </span>
+
+                                <span class="min-w-0 flex-1">
+
+                                    <strong class="@shortcutTitle">
+                                        Review Feedback
+                                    </strong>
+
+                                    <small class="@shortcutDescription">
+                                        Resident ratings and resolution confirmations
+                                    </small>
+
+                                </span>
+
+                                <span class="text-[17px] text-[#8196b2]">
+                                    ↗
+                                </span>
+                            </a>
+
+
+<!-- NOTIFICATIONS -->
 
                             <a asp-controller="Notification"
                                asp-action="Index"

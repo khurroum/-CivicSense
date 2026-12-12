@@ -1,0 +1,394 @@
+﻿@model CivicSense.Web.UI.Controllers.ProviderOffboardingPage
+@using System
+@using CivicSense.Entities
+
+@{
+    Layout = "~/Views/AccessAdmin/_AccessLayout.cshtml";
+
+    ViewData["Title"] = "Manage Provider Offboarding";
+    ViewData["ActiveAccessTab"] = "offboarding";
+
+    var provider = Model.Provider;
+
+    bool readyForDeactivation =
+        provider.IsVerified &&
+        provider.IsActive &&
+        !Model.HasOpenWork &&
+        !Model.HasOrphanedAssignment;
+}
+
+<div class="mx-auto max-w-6xl space-y-6 pb-12">
+
+    <header>
+        <a asp-controller="ProviderOffboarding"
+           asp-action="Index"
+           class="text-sm font-bold text-[#245c87]">
+            ← Back to Provider Directory
+        </a>
+
+        <h1 class="mt-5 text-3xl font-bold text-slate-900">
+            @provider.BusinessName
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Provider #@provider.Id
+            · @provider.ServiceType
+            · @provider.ServiceArea
+        </p>
+
+        <p class="mt-2 text-xs text-slate-500">
+            Account: @provider.User.FullName
+            (@provider.User.Email)
+        </p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status"
+             class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="grid gap-4 sm:grid-cols-3">
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs text-slate-500">Provider Status</p>
+
+            <p class="mt-2 text-xl font-bold text-slate-900">
+                @(provider.IsActive ? "Active" : "Inactive")
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs text-slate-500">Verification</p>
+
+            <p class="mt-2 text-xl font-bold text-slate-900">
+                @(provider.IsVerified ? "Verified" : "Unverified")
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5">
+            <p class="text-xs text-slate-500">Unfinished Requests</p>
+
+            <p class="mt-2 text-xl font-bold text-amber-700">
+                @Model.Requests.Count
+            </p>
+        </div>
+    </section>
+
+    <!-- UNFINISHED SERVICE REQUESTS -->
+
+    <section class="space-y-5">
+
+        <div>
+            <h2 class="text-xl font-bold text-slate-900">
+                Unfinished Service Requests
+            </h2>
+
+            <p class="mt-2 text-sm leading-6 text-slate-500">
+                Pending requests can be transferred or
+                returned to Admin review only when no
+                quotation or payment record exists.
+            </p>
+        </div>
+
+        @if (Model.Requests.Count == 0)
+        {
+            <div class="rounded-2xl border border-emerald-100 bg-white p-6 text-sm text-emerald-800">
+                This provider has no unfinished service requests.
+            </div>
+        }
+
+        @foreach (var request in Model.Requests)
+        {
+            string version =
+                Convert.ToBase64String(request.RowVersion);
+
+            <article class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                <header class="flex flex-wrap items-start justify-between gap-4">
+
+                    <div>
+                        <p class="text-xs font-bold text-[#245c87]">
+                            SERVICE REQUEST #@request.Id
+                        </p>
+
+                        <h3 class="mt-2 text-lg font-bold text-slate-900">
+                            @request.RequestedType
+                        </h3>
+
+                        <p class="mt-2 text-xs text-slate-500">
+                            @(request.IssueId.HasValue
+                                ? "Private Issue #" + request.IssueId
+                                : "Legacy service request")
+                        </p>
+                    </div>
+
+                    <span class="rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-800">
+                        @ServiceRequestStatusLookup.NameOf(request.Status)
+                    </span>
+                </header>
+
+                <p class="whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@request.Description</p>
+
+                @if (!request.CanTransfer)
+                {
+                    <div class="rounded-xl border border-amber-100 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+                        <strong>Automatic reassignment blocked.</strong>
+                        @request.BlockReason
+                    </div>
+                }
+                else if (Model.CanAssign)
+                {
+                    <div class="grid gap-5 border-t border-slate-100 pt-5 lg:grid-cols-2">
+
+                        <!-- REASSIGN TO MATCHING PROVIDER -->
+                        <form asp-controller="ProviderOffboarding"
+                              asp-action="Reassign"
+                              asp-route-id="@provider.Id"
+                              method="post"
+                              class="space-y-4 rounded-xl border border-blue-100 bg-blue-50 p-5">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="requestId"
+                                   value="@request.Id" />
+
+                            <input type="hidden"
+                                   name="rowVersion"
+                                   value="@version" />
+
+                            <h4 class="font-bold text-[#245c87]">
+                                Reassign to Another Provider
+                            </h4>
+
+                            @if (request.Candidates.Count > 0)
+                            {
+                                <label class="block text-sm font-semibold text-slate-700"
+                                       for="replacement-@request.Id">
+                                    Eligible Replacement
+                                </label>
+
+                                <select id="replacement-@request.Id"
+                                        name="targetProviderId"
+                                        required
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+
+                                    <option value="">
+                                        Select a provider
+                                    </option>
+
+                                    @foreach (var candidate in request.Candidates)
+                                    {
+                                        <option value="@candidate.Id">
+                                            @candidate.BusinessName —
+                                            @candidate.ServiceArea
+                                        </option>
+                                    }
+                                </select>
+
+                                <label for="transferReason-@request.Id"
+                                       class="block text-sm font-semibold text-slate-700">
+                                    Reason for Reassignment
+                                </label>
+
+                                <textarea id="transferReason-@request.Id"
+                                          name="reason"
+                                          required
+                                          minlength="10"
+                                          maxlength="1000"
+                                          rows="3"
+                                          placeholder="Explain why Admin is changing the provider..."
+                                          class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"></textarea>
+
+                                <button type="submit"
+                                        class="rounded-xl bg-[#245c87] px-5 py-3 text-sm font-bold text-white">
+                                    Confirm Reassignment
+                                </button>
+                            }
+                            else
+                            {
+                                <p class="text-sm leading-7 text-amber-900">
+                                    No eligible replacement currently matches
+                                    this service category.
+                                </p>
+                            }
+                        </form>
+
+                        <!-- RETURN TO REVIEW -->
+                        <form asp-controller="ProviderOffboarding"
+                              asp-action="ReturnToQueue"
+                              asp-route-id="@provider.Id"
+                              method="post"
+                              class="space-y-4 rounded-xl border border-amber-100 bg-amber-50 p-5">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="requestId"
+                                   value="@request.Id" />
+
+                            <input type="hidden"
+                                   name="rowVersion"
+                                   value="@version" />
+
+                            <h4 class="font-bold text-amber-900">
+                                Return to Admin Review
+                            </h4>
+
+                            <p class="text-sm leading-6 text-amber-900">
+                                Cancel the untouched pending assignment
+                                while keeping the original private issue
+                                available for a new assignment.
+                            </p>
+
+                            <label for="queueReason-@request.Id"
+                                   class="block text-sm font-semibold text-slate-700">
+                                Reason
+                            </label>
+
+                            <textarea id="queueReason-@request.Id"
+                                      name="reason"
+                                      required
+                                      minlength="10"
+                                      maxlength="1000"
+                                      rows="3"
+                                      placeholder="Explain why no current assignment is suitable..."
+                                      class="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm"></textarea>
+
+                            <button type="submit"
+                                    class="rounded-xl border border-amber-300 bg-white px-5 py-3 text-sm font-bold text-amber-900">
+                                Return to Assignment Queue
+                            </button>
+                        </form>
+                    </div>
+                }
+            </article>
+        }
+    </section>
+
+    <!-- PROVIDER DEACTIVATION -->
+
+    <section class="rounded-2xl border border-red-100 bg-white p-6 shadow-sm">
+
+        <h2 class="text-xl font-bold text-red-800">
+            Deactivate Provider
+        </h2>
+
+        <p class="mt-2 text-sm leading-7 text-slate-600">
+            Deactivation prevents new service assignments.
+            It does not delete the provider account, past
+            quotations, payments, or completed work records.
+        </p>
+
+        @if (Model.HasOrphanedAssignment)
+        {
+            <div class="mt-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+                An inconsistent private-service assignment
+                was detected. Resolve it before deactivation.
+            </div>
+        }
+
+        @if (!readyForDeactivation)
+        {
+            <div class="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+                Deactivation is unavailable until unfinished
+                assignments are resolved and the provider is
+                an active verified profile.
+            </div>
+        }
+
+        @if (Model.CanDeactivate && readyForDeactivation)
+        {
+            <form asp-controller="ProviderOffboarding"
+                  asp-action="Deactivate"
+                  asp-route-id="@provider.Id"
+                  method="post"
+                  class="mt-5 space-y-4">
+
+                @Html.AntiForgeryToken()
+
+                <label for="deactivationReason"
+                       class="block text-sm font-semibold text-slate-700">
+                    Reason for Deactivation
+                </label>
+
+                <textarea id="deactivationReason"
+                          name="reason"
+                          required
+                          minlength="10"
+                          maxlength="1000"
+                          rows="4"
+                          placeholder="Describe why this provider should no longer receive assignments..."
+                          class="w-full rounded-xl border border-slate-200 p-4 text-sm"></textarea>
+
+                <button type="submit"
+                        class="rounded-xl bg-red-700 px-6 py-3 text-sm font-bold text-white">
+                    Deactivate Provider
+                </button>
+            </form>
+        }
+    </section>
+
+    <!-- AUDIT HISTORY -->
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-xl font-bold text-slate-900">
+            Offboarding History
+        </h2>
+
+        @if (Model.Audit.Count == 0)
+        {
+            <p class="mt-4 text-sm text-slate-500">
+                No offboarding actions recorded yet.
+            </p>
+        }
+        else
+        {
+            <div class="mt-5 space-y-3">
+
+                @foreach (var entry in Model.Audit)
+                {
+                    <div class="rounded-xl border border-slate-100 bg-slate-50 p-4">
+
+                        <div class="flex flex-wrap justify-between gap-2">
+
+                            <strong class="text-sm text-slate-900">
+                                @entry.Action
+                            </strong>
+
+                            <span class="text-xs text-slate-500">
+                                @entry.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC
+                            </span>
+                        </div>
+
+                        <p class="mt-2 text-xs text-slate-500">
+                            Admin User #@entry.PerformedByUserId
+                            @if (entry.ServiceRequestId.HasValue)
+                            {
+                                <text> · Request #@entry.ServiceRequestId</text>
+                            }
+                            @if (entry.NewProviderId.HasValue)
+                            {
+                                <text> · New Provider #@entry.NewProviderId</text>
+                            }
+                        </p>
+
+                        <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">@entry.Reason</p>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>

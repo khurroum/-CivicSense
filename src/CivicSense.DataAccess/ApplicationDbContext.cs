@@ -1,4 +1,4 @@
-﻿
+
 using CivicSense.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -501,7 +501,34 @@ namespace CivicSense.DataAccess
             LookupModelConfiguration.Configure(modelBuilder);
 
             // NEW: Dynamic permission tables.
-            PermissionModelConfiguration.Configure(modelBuilder);
+                        // CIVICSENSE_BATCH_J_AUDIT
+            modelBuilder.Entity<CivicSense.Entities.ProviderOffboardingAudit>(entity =>
+            {
+                entity.ToTable("ProviderOffboardingAudits");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Action)
+                    .IsRequired()
+                    .HasMaxLength(40);
+
+                entity.Property(x => x.Reason)
+                    .IsRequired()
+                    .HasMaxLength(1000);
+
+                entity.Property(x => x.CreatedAt)
+                    .HasColumnType("datetime2");
+
+                entity.HasIndex(x => new
+                {
+                    x.PreviousProviderId,
+                    x.CreatedAt
+                });
+
+                entity.HasIndex(x => x.ServiceRequestId);
+            });
+
+PermissionModelConfiguration.Configure(modelBuilder);
         }
     }
 }

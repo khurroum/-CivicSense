@@ -1,0 +1,131 @@
+﻿@model List<CivicSense.Entities.Feedback>
+@using CivicSense.Entities
+
+@{
+    ViewData["Title"] = "My Feedback";
+
+    var eligible =
+        ViewBag.EligibleIssues as List<Issue>
+        ?? new List<Issue>();
+}
+
+<div class="mx-auto max-w-5xl space-y-6 pb-16">
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            CIVICSENSE AI / RESIDENT
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            My Feedback
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Rate resolved civic issues and completed
+            private services.
+        </p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="space-y-4">
+
+        <h2 class="text-lg font-extrabold text-slate-900">
+            Awaiting Your Feedback (@eligible.Count)
+        </h2>
+
+        @if (eligible.Count == 0)
+        {
+            <div class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+                No completed issues are awaiting feedback.
+            </div>
+        }
+
+        @foreach (var issue in eligible)
+        {
+            <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+                <div>
+                    <p class="text-xs font-bold text-emerald-700">
+                        ISSUE #@issue.Id
+                    </p>
+
+                    <h3 class="mt-2 font-bold text-slate-900">
+                        @issue.Title
+                    </h3>
+
+                    <p class="mt-2 text-xs text-slate-500">
+                        @IssueTypeLookup.NameOf(issue.IssueType)
+                    </p>
+                </div>
+
+                <a asp-action="Create"
+                   asp-route-issueId="@issue.Id"
+                   class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                    Rate Work
+                </a>
+            </article>
+        }
+    </section>
+
+    <section class="space-y-4 pt-4">
+
+        <h2 class="text-lg font-extrabold text-slate-900">
+            Submitted Feedback (@Model.Count)
+        </h2>
+
+        @if (Model.Count == 0)
+        {
+            <div class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+                No feedback submitted yet.
+            </div>
+        }
+
+        @foreach (var item in Model)
+        {
+            <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+                <div class="flex flex-wrap items-center justify-between gap-4">
+
+                    <div>
+                        <p class="text-xs text-slate-500">
+                            Issue #@item.IssueId
+                        </p>
+
+                        <h3 class="mt-2 font-bold text-slate-900">
+                            @item.Issue.Title
+                        </h3>
+                    </div>
+
+                    <span class="text-xl font-extrabold text-amber-600">
+                        @item.Rating / 5 ★
+                    </span>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(item.Comment))
+                {
+                    <p class="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@item.Comment</p>
+                }
+
+                <p class="mt-4 text-xs text-slate-500">
+                    @(item.IsResolutionConfirmed
+                        ? "Resolution confirmed"
+                        : "Resolution not confirmed")
+                    · @item.CreatedAt.ToString("dd MMM yyyy")
+                </p>
+            </article>
+        }
+    </section>
+</div>

@@ -1,232 +1,336 @@
 ﻿@model CivicSense.Facade.DTOs.UserAdminPageDto
 @using CivicSense.Entities
+@using System.Linq
 
 @{
     bool isNew = Model.Id == 0;
 
-    ViewData["Title"] = isNew ? "Create User" : "Edit User";
+    ViewData["Title"] =
+        isNew ? "Create User" : "Edit User";
+
     ViewData["ActiveAccessTab"] = "users";
 
-    string panel = "mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]";
-    string title = "mb-2 text-[19px] font-semibold tracking-[-.3px]";
-    string muted = "text-[#60728a]";
-    string field = "mb-[18px] min-w-0";
-    string label = "mb-[7px] block text-[13px] font-semibold";
-    string input = "block min-h-[43px] w-full rounded-[10px] border border-[rgba(103,133,168,.23)] bg-white/80 px-[13px] py-[11px] text-[#17263c] focus:bg-white focus:outline-2 focus:outline-[#8fb6d6] focus:outline-offset-1";
-    string check = "mt-[2px] size-[19px] shrink-0 cursor-pointer accent-[#245c87]";
-    string checkRow = "flex items-start gap-3 py-[13px]";
-    string help = "mt-[7px] text-xs text-[#60728a]";
-    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
-    string button = "inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
-    string primary = "border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]";
-    string secondary = "border-[rgba(103,133,168,.23)] bg-white/80 text-[#245c87]! hover:bg-[#e6eff8]";
+    string panel =
+        "mb-5 rounded-[20px] border border-slate-200 " +
+        "bg-white p-6 shadow-sm max-[600px]:p-4";
+
+    string label =
+        "mb-2 block text-sm font-semibold text-slate-700";
+
+    string input =
+        "block min-h-11 w-full rounded-xl border " +
+        "border-slate-200 bg-white px-4 py-3 text-sm";
+
+    string button =
+        "inline-flex items-center justify-center rounded-xl " +
+        "px-5 py-3 text-sm font-bold no-underline";
+
+    var currentRole = Model.Roles.FirstOrDefault(x =>
+        x.Id == Model.Form.RoleGroupId);
 }
 
-<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
+<div class="mx-auto max-w-5xl space-y-6 pb-16">
 
-    <div>
-        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
-            Identity management
-        </div>
-        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
-            @ViewData["Title"]
-        </h1>
-        <p class="m-0 text-[#60728a]">
-            Configure account information, role and optional groups.
-        </p>
-    </div>
+    <header class="flex flex-wrap items-start justify-between gap-4">
 
-    <div class="flex flex-wrap items-center gap-[10px]">
-        @if (!isNew)
-        {
-            <a asp-action="EditPermissions" asp-route-id="@Model.Id"
-               class="@button @primary">
-                Individual Permissions
-            </a>
-        }
-
-        <a asp-action="Users" class="@button @secondary">
-            Back to Users
-        </a>
-    </div>
-
-</header>
-
-@if (!Model.CanEdit)
-{
-    <div class="mb-[18px] rounded-xl bg-[#e7edf6] px-[17px] py-[14px] text-[#3d5570]">
-        Your own account is read-only in access administration.
-    </div>
-}
-
-<form asp-action="EditUser" asp-route-id="@Model.Id" method="post">
-
-    @Html.AntiForgeryToken()
-
-    <input asp-for="Form.Version" type="hidden" />
-    <input asp-for="Form.Role" type="hidden" />
-
-    <fieldset disabled="@(!Model.CanEdit)" class="m-0 min-w-0 border-0 p-0 disabled:opacity-[.85]">
-
-        <div asp-validation-summary="All"
-             class="mb-4 text-[13px] text-[#a52929] [&.validation-summary-valid]:hidden"></div>
-
-        <!-- ACCOUNT INFORMATION -->
-
-        <section class="@panel">
-
-            <h2 class="@title">Account Information</h2>
-
-            <p class="@muted mb-4">
-                @(isNew
-                    ? "Enter information for the new user."
-                    : $"Update account #{Model.Id}.")
+        <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+                CIVICSENSE / USER MANAGEMENT
             </p>
 
-            <div class="grid grid-cols-2 gap-[18px] max-[600px]:grid-cols-1">
+            <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+                @ViewData["Title"]
+            </h1>
 
-                <div class="@field mb-0">
-                    <label asp-for="Form.FullName" class="@label">Full Name</label>
-                    <input asp-for="Form.FullName" class="@input"
-                           required minlength="2" maxlength="150" />
-                </div>
+            <p class="mt-2 text-sm text-slate-500">
+                Manage account details, role,
+                permission groups and individual access.
+            </p>
+        </div>
 
-                <div class="@field mb-0">
-                    <label asp-for="Form.Email" class="@label">Email Address</label>
-                    <input asp-for="Form.Email" type="email" class="@input"
-                           required maxlength="256" />
-                </div>
+        <div class="flex flex-wrap gap-2">
+            @if (!isNew)
+            {
+                <a asp-action="EditPermissions"
+                   asp-route-id="@Model.Id"
+                   class="@button bg-emerald-700 text-white">
+                    Edit Permissions
+                </a>
+            }
 
-                @if (isNew)
-                {
-                    <div class="@field mb-0">
-                        <label asp-for="Form.Password" class="@label">Initial Password</label>
-                        <input asp-for="Form.Password" type="password" class="@input"
-                               autocomplete="new-password" required minlength="12" maxlength="128" />
+            <a asp-action="Users"
+               class="@button border border-slate-200 bg-white text-slate-700">
+                Manage Users
+            </a>
+        </div>
+    </header>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (!Model.CanEdit)
+    {
+        <div class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+            You cannot edit your own account
+            through Access Management.
+        </div>
+    }
+
+    <form asp-action="EditUser"
+          asp-route-id="@Model.Id"
+          method="post"
+          class="space-y-5">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="Form.Version" type="hidden" />
+        <input asp-for="Form.Role" type="hidden" />
+
+        <fieldset disabled="@(!Model.CanEdit)"
+                  class="space-y-5 border-0 p-0">
+
+            <section class="@panel">
+
+                <h2 class="text-xl font-bold text-slate-900">
+                    Account Information
+                </h2>
+
+                <div class="mt-5 grid gap-5 sm:grid-cols-2">
+
+                    <div>
+                        <label asp-for="Form.FullName"
+                               class="@label">
+                            Full Name
+                        </label>
+
+                        <input asp-for="Form.FullName"
+                               required
+                               minlength="2"
+                               maxlength="150"
+                               class="@input" />
+
+                        <span asp-validation-for="Form.FullName"
+                              class="text-xs text-red-600"></span>
                     </div>
 
-                    <div class="@field mb-0">
-                        <label asp-for="Form.ConfirmPassword" class="@label">Confirm Password</label>
-                        <input asp-for="Form.ConfirmPassword" type="password" class="@input"
-                               autocomplete="new-password" required minlength="12" maxlength="128" />
+                    <div>
+                        <label asp-for="Form.Email"
+                               class="@label">
+                            Email
+                        </label>
+
+                        <input asp-for="Form.Email"
+                               type="email"
+                               required
+                               maxlength="256"
+                               class="@input" />
+
+                        <span asp-validation-for="Form.Email"
+                              class="text-xs text-red-600"></span>
                     </div>
-                }
 
-            </div>
+                    @if (isNew)
+                    {
+                        <div>
+                            <label asp-for="Form.Password"
+                                   class="@label">
+                                Initial Password
+                            </label>
 
-            <div class="@checkRow mt-4">
-                <input asp-for="Form.IsActive" class="@check" />
-                <label asp-for="Form.IsActive" class="cursor-pointer">
+                            <input asp-for="Form.Password"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   required
+                                   minlength="12"
+                                   maxlength="128"
+                                   class="@input" />
+                        </div>
+
+                        <div>
+                            <label asp-for="Form.ConfirmPassword"
+                                   class="@label">
+                                Confirm Password
+                            </label>
+
+                            <input asp-for="Form.ConfirmPassword"
+                                   type="password"
+                                   autocomplete="new-password"
+                                   required
+                                   minlength="12"
+                                   maxlength="128"
+                                   class="@input" />
+                        </div>
+                    }
+                </div>
+
+                <label class="mt-5 flex items-center gap-3 text-sm text-slate-700">
+                    <input asp-for="Form.IsActive"
+                           class="h-4 w-4 accent-emerald-700" />
+
                     Active Account
                 </label>
-            </div>
+            </section>
 
-        </section>
+            <!-- ROLE MANAGEMENT -->
+            <section class="@panel">
 
-        <!-- ASSIGNED ROLE -->
+                <div class="flex flex-wrap items-start justify-between gap-3">
 
-        <section class="@panel">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">
+                            Assigned Role
+                        </h2>
 
-            <h2 class="@title">Assigned Role</h2>
-            <p class="@muted mb-4">Each user has one selected role.</p>
+                        <p class="mt-2 text-sm text-slate-500">
+                            Each account has one selected role.
+                        </p>
+                    </div>
 
-            <div class="@field">
-                <label for="RoleGroupId" class="@label">Select Role</label>
-
-                <select name="Form.RoleGroupId" id="RoleGroupId" class="@input" required>
-                    <option value="">Select a role</option>
-
-                    @foreach (var role in Model.Roles)
+                    @if (!isNew && Model.CanEdit)
                     {
-                        <option value="@role.Id"
-                                selected="@(role.Id == Model.Form.RoleGroupId)">
-                            @role.Name
-                            @(role.IsCustom
-                                ? $" ({UserRoleLookup.NameOf(role.BaseRole)} classification)"
-                                : "")
-                            @(!role.IsActive ? " - Inactive" : "")
-                        </option>
+                        <a asp-controller="AccessRoleUpgrade"
+                           asp-action="Index"
+                           asp-route-id="@Model.Id"
+                           class="@button bg-blue-700 text-white">
+                            Upgrade / Change Role
+                        </a>
                     }
-                </select>
-            </div>
+                </div>
 
-            <div class="@help">
+                <div class="mt-5">
+
+                    <label for="RoleGroupId"
+                           class="@label">
+                        Select Role
+                    </label>
+
+                    <select id="RoleGroupId"
+                            name="Form.RoleGroupId"
+                            required
+                            class="@input">
+
+                        <option value="">Select a role</option>
+
+                        @foreach (var role in Model.Roles)
+                        {
+                            <option value="@role.Id"
+                                    selected="@(role.Id == Model.Form.RoleGroupId)">
+                                @role.Name
+                                (@UserRoleLookup.NameOf(role.BaseRole))
+                            </option>
+                        }
+                    </select>
+
+                    <p class="mt-2 text-xs leading-6 text-slate-500">
+                        This dropdown shows roles belonging
+                        to the current account classification.
+                        To see other classifications, use
+                        Upgrade / Change Role above.
+                    </p>
+                </div>
+
                 @if (!isNew)
                 {
-                    <text>Existing users can switch between roles of the same account classification.</text>
+                    <div class="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+                        <strong>Current role:</strong>
+                        @(currentRole?.Name ??
+                          UserRoleLookup.NameOf(Model.Form.Role))
+                    </div>
+                }
+            </section>
+
+            <!-- PERMISSION GROUPS -->
+            <section class="@panel">
+
+                <div class="flex flex-wrap items-start justify-between gap-3">
+
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">
+                            Permission Groups
+                        </h2>
+
+                        <p class="mt-2 text-sm text-slate-500">
+                            Add optional reusable permission groups
+                            to this account.
+                        </p>
+                    </div>
+
+                    <a asp-action="Groups"
+                       class="@button border border-slate-200 bg-white text-emerald-700">
+                        Manage Groups
+                    </a>
+                </div>
+
+                @if (Model.Groups.Count == 0)
+                {
+                    <p class="mt-5 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                        No optional permission groups exist yet.
+                    </p>
                 }
                 else
                 {
-                    <text>
-                        Admin-created accounts may use a built-in or custom role.
-                        Public registration always creates a Resident.
-                    </text>
-                }
-            </div>
+                    <div class="mt-5 grid gap-2 sm:grid-cols-2">
 
-        </section>
-
-        <!-- PERMISSION GROUPS -->
-
-        <section class="@panel">
-
-            <h2 class="@title">Permission Groups</h2>
-
-            <p class="@muted mb-4">
-                Optional. Select one or more groups to give this
-                account additional permissions.
-            </p>
-
-            @if (Model.Groups.Count == 0)
-            {
-                <div class="px-3 py-[30px] text-center text-[#60728a]">
-                    No permission groups available.
-                    Create a group first if needed.
-                </div>
-            }
-
-            @foreach (var group in Model.Groups)
-            {
-                <div class="@checkRow">
-                    <input type="checkbox" name="Form.GroupIds"
-                           value="@group.Id" id="group-@group.Id"
-                           checked="@group.IsSelected"
-                           disabled="@(!group.IsActive)"
-                           class="@check" />
-
-                    <label for="group-@group.Id" class="cursor-pointer">
-                        @group.Name
-
-                        @if (!group.IsActive)
+                        @foreach (var group in Model.Groups)
                         {
-                            <span class="@pill bg-[#f5e5e5] text-[#943d3d]">
-                                Inactive
-                            </span>
+                            <label class="flex items-center gap-3 rounded-xl border border-slate-100 p-3 text-sm text-slate-700">
+
+                                <input type="checkbox"
+                                       name="Form.GroupIds"
+                                       value="@group.Id"
+                                       checked="@group.IsSelected"
+                                       disabled="@(!group.IsActive)"
+                                       class="h-4 w-4 accent-emerald-700" />
+
+                                <span>
+                                    @group.Name
+                                    @(!group.IsActive ? " (Inactive)" : "")
+                                </span>
+                            </label>
                         }
-                    </label>
+                    </div>
+                }
+
+                <p class="mt-4 text-xs leading-6 text-slate-500">
+                    The user's role provides inherited permissions.
+                    Optional groups add access, while individual
+                    permission denies take precedence.
+                </p>
+            </section>
+
+            @if (Model.CanEdit)
+            {
+                <div class="flex flex-wrap gap-3">
+
+                    <button type="submit"
+                            class="@button bg-emerald-700 text-white">
+                        @(isNew
+                            ? "Create Account"
+                            : "Save Account Changes")
+                    </button>
+
+                    <a asp-action="Users"
+                       class="@button border border-slate-200 bg-white text-slate-700">
+                        Cancel
+                    </a>
                 </div>
             }
+        </fieldset>
+    </form>
+</div>
 
-            <div class="@help">
-                Inactive group memberships are cleared when saving.
-                Existing individual permissions are preserved.
-            </div>
-
-        </section>
-
-        @if (Model.CanEdit)
-        {
-            <div class="flex flex-wrap items-center gap-[10px]">
-                <button type="submit" class="@button @primary">
-                    @(isNew ? "Create Account" : "Save Changes")
-                </button>
-
-                <a asp-action="Users" class="@button @secondary">
-                    Cancel
-                </a>
-            </div>
-        }
-
-    </fieldset>
-
-</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

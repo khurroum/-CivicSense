@@ -36,11 +36,10 @@ namespace CivicSense.Web.UI.Controllers
         {
             get
             {
-                var raw = User.FindFirstValue(
+                string? raw = User.FindFirstValue(
                     ClaimTypes.NameIdentifier);
 
-                if (!int.TryParse(raw, out int id) ||
-                    id <= 0)
+                if (!int.TryParse(raw, out int id) || id <= 0)
                 {
                     throw new UnauthorizedAccessException(
                         "Invalid authentication session.");
@@ -51,7 +50,7 @@ namespace CivicSense.Web.UI.Controllers
         }
 
         // ======================================
-        // REQUEST LIST
+        // SERVICE REQUEST LIST
         // ======================================
 
         [HttpGet]
@@ -59,38 +58,40 @@ namespace CivicSense.Web.UI.Controllers
         {
             int actorId = ActorId;
 
-            if (!await _permissions.HasPermissionAsync(
-                actorId, PermissionCodes.ServicesViewOwn))
-            {
-                return Forbid();
-            }
-
-            int? providerId = await ProviderEligibility
-                .Eligible(_db)
-                .AsNoTracking()
-                .Where(p => p.UserId == actorId)
-                .Select(p => (int?)p.Id)
-                .FirstOrDefaultAsync();
-
-            // Provider processing permission may be
-            // denied independently of the provider role.
-            if (providerId.HasValue &&
-                !await _permissions.HasPermissionAsync(
+            bool canView =
+                await _permissions.HasPermissionAsync(
                     actorId,
-                    PermissionCodes.ServicesProcess))
+                    PermissionCodes.ServicesViewOwn);
+
+            bool canProcess =
+                await _permissions.HasPermissionAsync(
+                    actorId,
+                    PermissionCodes.ServicesProcess);
+
+            if (!canView && !canProcess)
+                return Forbid();
+
+            int? providerId = null;
+
+            if (canProcess)
             {
-                providerId = null;
+                providerId = await ProviderEligibility
+                    .Eligible(_db)
+                    .AsNoTracking()
+                    .Where(x => x.UserId == actorId)
+                    .Select(x => (int?)x.Id)
+                    .FirstOrDefaultAsync();
             }
 
             var requests = await _db.ServiceRequests
                 .AsNoTracking()
-                .Include(r => r.ServiceProvider)
-                .Where(r =>
-                    r.UserId == actorId ||
+                .Include(x => x.ServiceProvider)
+                .Where(x =>
+                    (canView && x.UserId == actorId) ||
                     (providerId.HasValue &&
-                     r.ServiceProviderId ==
-                         providerId.Value))
-                .OrderByDescending(r => r.CreatedAt)
+                     x.ServiceProviderId ==
+                        providerId.Value))
+                .OrderByDescending(x => x.CreatedAt)
                 .ToListAsync();
 
             ViewBag.ProviderId = providerId;
@@ -99,7 +100,7 @@ namespace CivicSense.Web.UI.Controllers
         }
 
         // ======================================
-        // DIRECT PROVIDER BOOKING DISABLED
+        // DIRECT BOOKING IS DISABLED
         // ======================================
 
         [HttpGet]
@@ -108,79 +109,77 @@ namespace CivicSense.Web.UI.Controllers
             int? issueId = null)
         {
             TempData["InfoMessage"] =
-                "Create a private issue and select " +
-                "the service category. An Admin will " +
-                "assign an eligible provider.";
+                "Select a service category when creating " +
+                "a private issue. An Admin assigns " +
+                "a matching verified provider.";
 
             return RedirectToAction(
-                "MyIssues", "PrivateService");
+                "MyIssues",
+                "PrivateService");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Create()
         {
-            // Old direct-booking submissions are blocked.
             return Forbid();
         }
 
         // ======================================
-        // REQUEST DETAILS
+        // PRIVATE REQUEST DETAILS
         // ======================================
 
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
             if (id <= 0)
-            {
                 return NotFound();
-            }
 
             int actorId = ActorId;
 
             var request = await _db.ServiceRequests
                 .AsNoTracking()
-                .Include(r => r.ServiceProvider)
-                .FirstOrDefaultAsync(r => r.Id == id);
+                .Include(x => x.ServiceProvider)
+                .Include(x => x.Quotation)
+                .FirstOrDefaultAsync(x => x.Id == id);
 
             if (request == null)
-            {
                 return NotFound();
-            }
 
-            bool isCustomer =
-                request.UserId == actorId;
+            bool canView =
+                await _permissions.HasPermissionAsync(
+                    actorId,
+                    PermissionCodes.ServicesViewOwn);
 
-            bool isProvider =
-                request.ServiceProvider.UserId == actorId &&
-                await ProviderEligibility.IsEligibleProviderAsync(
-                    _db, request.ServiceProviderId) &&
+            bool canProcess =
                 await _permissions.HasPermissionAsync(
                     actorId,
                     PermissionCodes.ServicesProcess);
 
-            // Hide the existence of private requests
-            // from unrelated accounts.
-            if (!isCustomer && !isProvider)
-            {
+            bool customer =
+                canView && request.UserId == actorId;
+
+            bool provider =
+                canProcess &&
+                request.ServiceProvider.UserId == actorId &&
+                await ProviderEligibility
+                    .IsEligibleProviderAsync(
+                        _db, request.ServiceProviderId);
+
+            if (!customer && !provider)
                 return NotFound();
-            }
 
-            if (!await _permissions.HasPermissionAsync(
-                actorId,
-                PermissionCodes.ServicesViewOwn))
-            {
-                return Forbid();
-            }
+            ViewBag.IsCustomer = customer;
+            ViewBag.IsProvider = provider;
 
-            ViewBag.IsCustomer = isCustomer;
-            ViewBag.IsProvider = isProvider;
+            Response.Headers.CacheControl =
+                "private, no-store, max-age=0";
 
             return View(request);
         }
 
         // ======================================
-        // CUSTOMER / PROVIDER STATUS ACTIONS
+        // UPDATE REQUEST STATUS
         // ======================================
 
         [HttpPost]
@@ -190,46 +189,41 @@ namespace CivicSense.Web.UI.Controllers
             byte newStatus)
         {
             if (id <= 0)
-            {
                 return NotFound();
-            }
 
             int actorId = ActorId;
 
             var request = await _db.ServiceRequests
-                .AsNoTracking()
-                .Include(r => r.ServiceProvider)
-                .FirstOrDefaultAsync(r => r.Id == id);
+                .Include(x => x.ServiceProvider)
+                .Include(x => x.Quotation)
+                .FirstOrDefaultAsync(x => x.Id == id);
 
             if (request == null)
-            {
                 return NotFound();
-            }
 
-            bool customer =
-                request.UserId == actorId;
+            bool canView =
+                await _permissions.HasPermissionAsync(
+                    actorId,
+                    PermissionCodes.ServicesViewOwn);
 
-            bool provider =
-                request.ServiceProvider.UserId == actorId &&
-                await ProviderEligibility.IsEligibleProviderAsync(
-                    _db, request.ServiceProviderId) &&
+            bool canProcess =
                 await _permissions.HasPermissionAsync(
                     actorId,
                     PermissionCodes.ServicesProcess);
 
+            bool customer =
+                canView && request.UserId == actorId;
+
+            bool provider =
+                canProcess &&
+                request.ServiceProvider.UserId == actorId &&
+                await ProviderEligibility
+                    .IsEligibleProviderAsync(
+                        _db, request.ServiceProviderId);
+
             if (!customer && !provider)
-            {
                 return NotFound();
-            }
 
-            if (!await _permissions.HasPermissionAsync(
-                actorId,
-                PermissionCodes.ServicesViewOwn))
-            {
-                return Forbid();
-            }
-
-            // Customers may only cancel pending requests.
             if (customer && !provider &&
                 (request.Status !=
                     ServiceRequestStatusLookup.Pending ||
@@ -239,15 +233,38 @@ namespace CivicSense.Web.UI.Controllers
                 return Forbid();
             }
 
+            // A provider cannot enter InProgress until
+            // the Resident accepts the quotation.
+            if (newStatus ==
+                    ServiceRequestStatusLookup.InProgress &&
+                request.Status ==
+                    ServiceRequestStatusLookup.Accepted)
+            {
+                if (!provider)
+                    return Forbid();
+
+                if (request.Quotation == null ||
+                    request.Quotation.Status !=
+                        ServiceQuotation.Accepted)
+                {
+                    TempData["ErrorMessage"] =
+                        "You must submit a quotation " +
+                        "and obtain Resident approval " +
+                        "before starting work.";
+
+                    return RedirectToAction(
+                        nameof(Details),
+                        new { id });
+                }
+            }
+
             try
             {
-                // Additional ownership and state-transition
-                // validation still runs in the service.
                 await _requests.UpdateStatusAsync(
                     id, actorId, newStatus);
 
                 TempData["SuccessMessage"] =
-                    "Service request updated successfully.";
+                    "Service request status updated.";
             }
             catch (KeyNotFoundException)
             {
@@ -264,8 +281,7 @@ namespace CivicSense.Web.UI.Controllers
             catch (DbUpdateConcurrencyException)
             {
                 TempData["ErrorMessage"] =
-                    "This request changed. " +
-                    "Please review its latest status.";
+                    "This request changed. Reload and retry.";
             }
 
             return RedirectToAction(

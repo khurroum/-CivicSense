@@ -1,0 +1,254 @@
+﻿@model CivicSense.Entities.ServiceRequest
+@using CivicSense.Entities
+
+@{
+    ViewData["Title"] = "Service Quotation";
+
+    bool customer = ViewBag.IsCustomer == true;
+    bool provider = ViewBag.IsProvider == true;
+
+    var quote = Model.Quotation;
+
+    bool canQuote = provider &&
+        Model.Status == ServiceRequestStatusLookup.Accepted &&
+        (quote == null ||
+         quote.Status == ServiceQuotation.Declined);
+
+    bool canRespond = customer &&
+        Model.Status == ServiceRequestStatusLookup.Accepted &&
+        quote != null &&
+        quote.Status == ServiceQuotation.Proposed;
+}
+
+<div class="mx-auto max-w-4xl space-y-6 pb-16">
+
+    <a asp-controller="ServiceRequest"
+       asp-action="Details"
+       asp-route-id="@Model.Id"
+       class="text-sm font-bold text-emerald-700">
+        ← Back to Service Request
+    </a>
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            PRIVATE SERVICES / QUOTATION
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            Service Quotation
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Request #@Model.Id ·
+            @Model.ServiceProvider.BusinessName
+        </p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-lg font-extrabold text-slate-900">
+            Requested Work
+        </h2>
+
+        <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@Model.Description</p>
+
+        <p class="mt-4 text-xs text-slate-500">
+            Service status:
+            @ServiceRequestStatusLookup.NameOf(Model.Status)
+        </p>
+    </section>
+
+    @if (quote != null)
+    {
+        <section class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm sm:p-8">
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+
+                <div>
+                    <p class="text-xs font-bold uppercase text-slate-500">
+                        Proposed Service Cost
+                    </p>
+
+                    <p class="mt-2 text-4xl font-extrabold text-emerald-800">
+                        ৳@quote.Amount.ToString("N2")
+                    </p>
+                </div>
+
+                <span class="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700">
+                    @quote.StatusName
+                </span>
+            </div>
+
+            <dl class="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2">
+                <div>
+                    <dt class="text-xs font-bold text-slate-500">
+                        Quotation Version
+                    </dt>
+                    <dd class="mt-1 text-sm text-slate-800">
+                        @quote.Revision
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-xs font-bold text-slate-500">
+                        Proposed Date
+                    </dt>
+                    <dd class="mt-1 text-sm text-slate-800">
+                        @quote.ProposedAt.ToString("dd MMM yyyy")
+                    </dd>
+                </div>
+            </dl>
+
+            @if (!string.IsNullOrWhiteSpace(quote.Notes))
+            {
+                <div class="mt-6 rounded-xl bg-slate-50 p-4">
+                    <h3 class="text-sm font-bold text-slate-800">
+                        Provider's Notes
+                    </h3>
+
+                    <p class="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@quote.Notes</p>
+                </div>
+            }
+        </section>
+    }
+    else
+    {
+        <div class="rounded-xl border border-amber-100 bg-amber-50 p-5 text-sm text-amber-900">
+            No quotation has been submitted yet.
+        </div>
+    }
+
+    @if (canQuote)
+    {
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+            <h2 class="text-xl font-extrabold text-slate-900">
+                @(quote == null
+                    ? "Submit a Quotation"
+                    : "Revise Your Quotation")
+            </h2>
+
+            <form asp-controller="Quotation"
+                  asp-action="Propose"
+                  method="post"
+                  class="mt-5 space-y-5">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="requestId"
+                       value="@Model.Id" />
+
+                <div>
+                    <label for="amount"
+                           class="mb-2 block text-sm font-bold text-slate-700">
+                        Total Proposed Cost (BDT)
+                    </label>
+
+                    <input id="amount"
+                           name="amount"
+                           type="number"
+                           min="0"
+                           max="10000000"
+                           step="0.01"
+                           value="@(quote?.Amount)"
+                           required
+                           class="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" />
+                </div>
+
+                <div>
+                    <label for="notes"
+                           class="mb-2 block text-sm font-bold text-slate-700">
+                        Work and Cost Explanation
+                    </label>
+
+                    <textarea id="notes"
+                              name="notes"
+                              maxlength="1000"
+                              rows="4"
+                              class="w-full rounded-xl border border-slate-200 p-4 text-sm"
+                              placeholder="Explain materials, labour charges, and what the quotation includes...">@quote?.Notes</textarea>
+                </div>
+
+                <button type="submit"
+                        class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+                    Send Quotation to Resident
+                </button>
+            </form>
+        </section>
+    }
+
+    @if (canRespond)
+    {
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+            <h2 class="text-xl font-extrabold text-slate-900">
+                Approve the Quotation
+            </h2>
+
+            <p class="mt-2 text-sm leading-7 text-slate-600">
+                Review the total cost and provider notes
+                before accepting. Acceptance authorizes the
+                provider to begin work but does not collect
+                a payment.
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+
+                <form asp-action="Respond" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="requestId"
+                           value="@Model.Id" />
+
+                    <input type="hidden"
+                           name="accepted"
+                           value="true" />
+
+                    <button type="submit"
+                            class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+                        Accept Quotation
+                    </button>
+                </form>
+
+                <form asp-action="Respond" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="requestId"
+                           value="@Model.Id" />
+
+                    <input type="hidden"
+                           name="accepted"
+                           value="false" />
+
+                    <button type="submit"
+                            class="rounded-xl border border-red-200 px-6 py-3 text-sm font-bold text-red-700">
+                        Decline Quotation
+                    </button>
+                </form>
+            </div>
+        </section>
+    }
+
+    <div class="rounded-xl bg-slate-50 p-5 text-sm leading-7 text-slate-600">
+        <strong>Payment status:</strong>
+        No online payment is collected here. A quotation
+        is a proposed cost, not evidence of a completed payment.
+    </div>
+</div>

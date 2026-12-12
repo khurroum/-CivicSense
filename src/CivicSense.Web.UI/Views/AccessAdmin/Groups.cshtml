@@ -1,113 +1,197 @@
 ﻿@model List<CivicSense.Facade.DTOs.AccessGroupDto>
+@using System
 @using CivicSense.Entities
 
 @{
     bool isRoles = ViewBag.IsRoles is true;
 
-    ViewData["Title"] = isRoles ? "Manage Roles" : "Permission Groups";
-    ViewData["ActiveAccessTab"] = isRoles ? "roles" : "groups";
+    ViewData["Title"] =
+        isRoles ? "Manage Roles" : "Permission Groups";
 
-    string button = "inline-flex min-h-10 items-center justify-center rounded-[10px] border px-4 py-[10px] font-semibold no-underline! transition-colors";
-    string pill = "inline-flex items-center rounded-[7px] bg-[#e7edf4] px-[9px] py-1 text-[11px] font-semibold whitespace-nowrap text-[#4d6278]";
+    ViewData["ActiveAccessTab"] =
+        isRoles ? "roles" : "groups";
+
+    string button =
+        "inline-flex min-h-10 items-center justify-center " +
+        "rounded-[10px] border px-4 py-[10px] " +
+        "text-sm font-semibold no-underline transition-colors";
+
+    string pill =
+        "inline-flex items-center rounded-[7px] " +
+        "bg-[#e7edf4] px-[9px] py-1 " +
+        "text-[11px] font-semibold text-[#4d6278]";
 }
 
-<header class="mb-6 flex items-start justify-between gap-5 max-[600px]:flex-col">
+<header class="mb-6 flex flex-wrap items-start justify-between gap-5">
+
     <div>
-        <div class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#245c87] uppercase">
-            Access configuration
-        </div>
-        <h1 class="mb-[6px] text-[clamp(25px,3vw,34px)] leading-[1.2] font-semibold tracking-[-1px]">
+        <p class="mb-2 text-[10px] font-bold uppercase tracking-[1.8px] text-[#245c87]">
+            ACCESS CONFIGURATION
+        </p>
+
+        <h1 class="text-3xl font-bold tracking-tight text-[#17263c]">
             @ViewData["Title"]
         </h1>
-        <p class="m-0 text-[#60728a]">
+
+        <p class="mt-2 text-sm text-[#60728a]">
             @(isRoles
-                ? "Create roles and configure their default privileges."
-                : "Create optional collections of additional permissions.")
+                ? "Create, edit and delete custom roles."
+                : "Manage reusable permission groups.")
         </p>
     </div>
 
-    <a asp-action="@(isRoles ? "EditRole" : "EditGroup")"
+    <a asp-controller="AccessAdmin"
+       asp-action="@(isRoles ? "EditRole" : "EditGroup")"
        asp-route-id="0"
-       class="@button border-[#245c87] bg-[#245c87] text-white! hover:bg-[#19486d]">
+       class="@button border-[#245c87] bg-[#245c87] text-white hover:bg-[#19486d]">
+
         @(isRoles ? "+ Create Role" : "+ Create Group")
     </a>
 </header>
 
-<section class="mb-5 rounded-[20px] border border-white/95 bg-white/[.78] p-6 shadow-[0_10px_32px_rgba(41,69,105,.08)] backdrop-blur-[18px] max-[600px]:rounded-[15px] max-[600px]:p-[17px]">
+@if (TempData["SuccessMessage"] != null)
+{
+    <div role="status"
+         class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+        @TempData["SuccessMessage"]
+    </div>
+}
 
-    <div class="mb-[18px] flex flex-wrap items-center justify-between gap-3">
-        <h2 class="mb-2 text-[19px] font-semibold tracking-[-.3px]">
+@if (TempData["ErrorMessage"] != null)
+{
+    <div role="alert"
+         class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<section class="rounded-[20px] border border-white/95 bg-white/85 p-6 shadow-sm">
+
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+
+        <h2 class="text-xl font-semibold text-[#17263c]">
             @(isRoles ? "Role Directory" : "Group Directory")
         </h2>
-        <span class="text-[#60728a]">@Model.Count records</span>
+
+        <span class="text-sm text-[#60728a]">
+            @Model.Count records
+        </span>
     </div>
 
     @if (Model.Count == 0)
     {
-        <div class="px-3 py-[30px] text-center text-[#60728a]">
-            @(isRoles ? "No roles found." : "Create your first permission group.")
+        <div class="rounded-xl bg-[#f4f7fa] p-8 text-center text-sm text-[#60728a]">
+            @(isRoles
+                ? "No roles found."
+                : "No permission groups found.")
         </div>
     }
     else
     {
         <div class="overflow-x-auto">
+
             <table class="w-full min-w-[650px] border-collapse text-left">
 
                 <thead>
-                    <tr class="bg-[rgba(227,237,247,.65)] text-[11px] tracking-[.7px] text-[#60728a] uppercase [&_th]:px-3 [&_th]:py-[14px]">
-                        <th>Name</th>
-                        <th>Description</th>
-                        @if (isRoles)
-                        {
-                            <th>Classification</th>
-                        }
-                        <th>Status</th>
-                        <th>Actions</th>
+                    <tr class="bg-[#e8eff7] text-xs uppercase tracking-wide text-[#60728a]">
+                        <th class="px-4 py-4">Name</th>
+                        <th class="px-4 py-4">Description</th>
+                        <th class="px-4 py-4">Status</th>
+                        <th class="px-4 py-4">Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     @foreach (var item in Model)
                     {
-                        <tr class="hover:bg-[rgba(228,237,248,.37)] [&_td]:border-b [&_td]:border-[rgba(103,133,168,.23)] [&_td]:px-3 [&_td]:py-4 [&_td]:align-middle last:[&_td]:border-b-0">
+                        bool builtIn =
+                            item.DefaultRoleId.HasValue;
 
-                            <td>
-                                <strong>@item.Name</strong>
+                        bool customRole =
+                            item.CustomRoleBaseId.HasValue &&
+                            !builtIn;
 
-                                @if (item.DefaultRoleId.HasValue)
+                        bool incorrectProviderRole =
+                            customRole &&
+                            string.Equals(
+                                item.Name.Trim(),
+                                "Service Provider",
+                                StringComparison.OrdinalIgnoreCase) &&
+                            item.CustomRoleBaseId ==
+                                UserRoleLookup.Staff;
+
+                        <tr class="border-b border-slate-100 align-top last:border-b-0">
+
+                            <td class="px-4 py-5">
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <strong class="text-sm text-[#17263c]">
+                                        @item.Name
+                                    </strong>
+
+                                    <span class="@pill">
+                                        @(builtIn ? "Built-in" :
+                                          customRole ? "Custom" :
+                                          "Group")
+                                    </span>
+                                </div>
+
+                                @if (incorrectProviderRole)
                                 {
-                                    <span class="@pill ml-2">Built-in</span>
+                                    <p class="mt-3 max-w-xs text-xs leading-5 text-red-700">
+                                        Incorrect provider role setup.
+                                        Recreate this role using the
+                                        Service Provider preset.
+                                    </p>
                                 }
-                                else if (item.CustomRoleBaseId.HasValue)
+
+                            </td>
+
+                            <td class="px-4 py-5 text-sm text-slate-600">
+                                @(string.IsNullOrWhiteSpace(item.Tag)
+                                    ? "No description"
+                                    : item.Tag)
+                            </td>
+
+                            <td class="px-4 py-5">
+
+                                @if (item.IsActive)
                                 {
-                                    <span class="@pill ml-2">Custom</span>
+                                    <span class="@pill bg-emerald-50 text-emerald-800">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="@pill bg-red-50 text-red-700">
+                                        Inactive
+                                    </span>
                                 }
                             </td>
 
-                            <td>@(item.Tag ?? "No description")</td>
+                            <td class="px-4 py-5">
 
-                            @if (isRoles)
-                            {
-                                <td>
-                                    @UserRoleLookup.NameOf(
-                                        item.DefaultRoleId ?? item.CustomRoleBaseId)
-                                </td>
-                            }
+                                <div class="flex flex-wrap gap-2">
 
-                            <td>
-                                <span class="@pill @(item.IsActive ? "bg-[#dff2e8] text-[#21664a]" : "bg-[#f5e5e5] text-[#943d3d]")">
-                                    @(item.IsActive ? "Active" : "Inactive")
-                                </span>
+                                    <a asp-controller="AccessAdmin"
+                                       asp-action="@(isRoles ? "EditRole" : "EditGroup")"
+                                       asp-route-id="@item.Id"
+                                       class="@button border-slate-200 bg-white text-[#245c87] hover:bg-blue-50">
+                                        Edit Permissions
+                                    </a>
+
+                                    @if (isRoles && customRole)
+                                    {
+                                        <a asp-controller="AccessRoleManagement"
+                                           asp-action="Delete"
+                                           asp-route-id="@item.Id"
+                                           class="@button border-red-200 bg-white text-red-700 hover:bg-red-50">
+                                            Delete Role
+                                        </a>
+                                    }
+
+                                </div>
                             </td>
-
-                            <td>
-                                <a asp-action="@(isRoles ? "EditRole" : "EditGroup")"
-                                   asp-route-id="@item.Id"
-                                   class="@button min-h-[34px] border-[rgba(103,133,168,.23)] bg-white/80 px-3 py-[7px] text-xs text-[#245c87]! hover:bg-[#e6eff8]">
-                                    Edit Permissions
-                                </a>
-                            </td>
-
                         </tr>
                     }
                 </tbody>
@@ -115,4 +199,12 @@
         </div>
     }
 
+    @if (isRoles)
+    {
+        <p class="mt-6 text-xs leading-6 text-[#60728a]">
+            Built-in roles cannot be deleted.
+            A custom role must have no assigned users
+            before permanent deletion is allowed.
+        </p>
+    }
 </section>

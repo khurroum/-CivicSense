@@ -4,10 +4,14 @@
 @{
     ViewData["Title"] = "Service Request Details";
 
-    bool isCustomer = ViewBag.IsCustomer == true;
-    bool isProvider = ViewBag.IsProvider == true;
+    bool customer = ViewBag.IsCustomer == true;
+    bool provider = ViewBag.IsProvider == true;
 
-    string statusName =
+    bool quoteAccepted =
+        Model.Quotation?.Status ==
+            ServiceQuotation.Accepted;
+
+    string status =
         ServiceRequestStatusLookup.NameOf(Model.Status);
 }
 
@@ -22,137 +26,132 @@
 
         <div>
             <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
-                PRIVATE SERVICE / REQUEST #@Model.Id
+                CIVICSENSE / PRIVATE SERVICE #@Model.Id
             </p>
 
             <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
-                Service Request Details
+                Service Request
             </h1>
 
             <p class="mt-2 text-sm text-slate-500">
-                Submitted @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt") UTC
+                @Model.ServiceProvider.BusinessName
             </p>
         </div>
 
-        <span class="rounded-full bg-emerald-50 px-5 py-2 text-sm font-bold text-emerald-700">
-            @statusName
+        <span class="rounded-full bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800">
+            @status
         </span>
     </header>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
             @TempData["SuccessMessage"]
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
             @TempData["ErrorMessage"]
         </div>
     }
 
-    <section class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
         <div>
-            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">
-                Service Provider
-            </p>
-
-            <h2 class="mt-2 text-xl font-extrabold text-slate-900">
-                @Model.ServiceProvider.BusinessName
-            </h2>
-
-            <p class="mt-2 text-sm text-emerald-700">
-                @Model.ServiceProvider.ServiceType
-            </p>
-        </div>
-
-        <div class="border-t border-slate-100 pt-6">
-            <h3 class="text-sm font-extrabold text-slate-900">
+            <h2 class="text-lg font-extrabold text-slate-900">
                 Requested Work
-            </h3>
+            </h2>
 
             <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@Model.Description</p>
         </div>
 
-        <div class="border-t border-slate-100 pt-6">
-            <h3 class="text-sm font-extrabold text-slate-900">
-                Service Address
+        <div class="border-t border-slate-100 pt-5">
+
+            <h3 class="text-sm font-bold text-slate-800">
+                Service Location
             </h3>
 
-            <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@Model.ServiceAddress</p>
+            <p class="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600">@Model.ServiceAddress</p>
         </div>
 
-        @if (Model.IssueId.HasValue)
-        {
-            <div class="border-t border-slate-100 pt-6">
+        <div class="border-t border-slate-100 pt-5">
 
-                <h3 class="text-sm font-extrabold text-slate-900">
-                    Linked Private Issue
-                </h3>
+            <h3 class="text-sm font-bold text-slate-800">
+                Linked Private Issue
+            </h3>
 
+            @if (Model.IssueId.HasValue)
+            {
                 <p class="mt-2 text-sm text-slate-600">
                     Issue #@Model.IssueId
                 </p>
 
-                @if (isCustomer)
+                @if (customer)
                 {
                     <a asp-controller="Issue"
                        asp-action="Details"
                        asp-route-id="@Model.IssueId"
-                       class="mt-3 inline-block text-sm font-bold text-emerald-700">
-                        View My Issue
+                       class="mt-2 inline-block text-sm font-bold text-emerald-700">
+                        Open My Issue
                     </a>
                 }
-            </div>
-        }
-
-        <div class="grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2">
-
-            <div>
-                <p class="text-xs font-bold uppercase text-slate-500">
-                    Scheduled Time
+            }
+            else
+            {
+                <p class="mt-2 text-sm text-slate-500">
+                    No linked issue.
                 </p>
-
-                <p class="mt-2 text-sm text-slate-900">
-                    @(Model.ScheduledAt.HasValue
-                        ? Model.ScheduledAt.Value.ToString("dd MMM yyyy, hh:mm tt")
-                        : "Not scheduled")
-                </p>
-            </div>
-
-            <div>
-                <p class="text-xs font-bold uppercase text-slate-500">
-                    Estimated Cost
-                </p>
-
-                <p class="mt-2 text-lg font-extrabold text-slate-900">
-                    @(Model.EstimatedCost.HasValue
-                        ? "৳" + Model.EstimatedCost.Value.ToString("N2")
-                        : "Not quoted yet")
-                </p>
-            </div>
+            }
         </div>
     </section>
 
-    <!-- STATUS TRANSITIONS -->
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <!-- QUOTATION -->
+    <section class="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+
+            <div>
+                <p class="text-xs font-bold uppercase text-slate-500">
+                    Quotation
+                </p>
+
+                <p class="mt-2 text-2xl font-extrabold text-slate-900">
+                    @(Model.Quotation == null
+                        ? "Not submitted"
+                        : "৳" +
+                          Model.Quotation.Amount.ToString("N2"))
+                </p>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    @(Model.Quotation?.StatusName ??
+                      "Waiting for provider's quotation")
+                </p>
+            </div>
+
+            <a asp-controller="Quotation"
+               asp-action="Details"
+               asp-route-requestId="@Model.Id"
+               class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                @(customer
+                    ? "Review Quotation"
+                    : "Manage Quotation")
+            </a>
+        </div>
+    </section>
+
+    <!-- WORKFLOW ACTIONS -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
         <h2 class="text-lg font-extrabold text-slate-900">
-            Request Actions
+            Available Actions
         </h2>
 
-        <p class="mt-2 text-sm leading-7 text-slate-500">
-            Available actions depend on your role,
-            ownership and the current request status.
-        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
 
-        <div class="mt-6 flex flex-wrap gap-3">
-
-            @if (isCustomer &&
-                 Model.Status == ServiceRequestStatusLookup.Pending)
+            @if (customer &&
+                Model.Status == ServiceRequestStatusLookup.Pending)
             {
                 <form asp-action="UpdateStatus"
                       asp-route-id="@Model.Id"
@@ -165,14 +164,14 @@
                            value="@ServiceRequestStatusLookup.Cancelled" />
 
                     <button type="submit"
-                            class="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-700">
+                            class="rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-700">
                         Cancel Request
                     </button>
                 </form>
             }
 
-            @if (isProvider &&
-                 Model.Status == ServiceRequestStatusLookup.Pending)
+            @if (provider &&
+                Model.Status == ServiceRequestStatusLookup.Pending)
             {
                 <form asp-action="UpdateStatus"
                       asp-route-id="@Model.Id"
@@ -186,7 +185,7 @@
 
                     <button type="submit"
                             class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
-                        Accept Request
+                        Accept Assignment
                     </button>
                 </form>
 
@@ -202,13 +201,14 @@
 
                     <button type="submit"
                             class="rounded-xl border border-red-200 px-5 py-3 text-sm font-bold text-red-700">
-                        Reject Request
+                        Reject Assignment
                     </button>
                 </form>
             }
 
-            @if (isProvider &&
-                 Model.Status == ServiceRequestStatusLookup.Accepted)
+            @if (provider &&
+                 Model.Status == ServiceRequestStatusLookup.Accepted &&
+                 quoteAccepted)
             {
                 <form asp-action="UpdateStatus"
                       asp-route-id="@Model.Id"
@@ -227,8 +227,8 @@
                 </form>
             }
 
-            @if (isProvider &&
-                 Model.Status == ServiceRequestStatusLookup.InProgress)
+            @if (provider &&
+                Model.Status == ServiceRequestStatusLookup.InProgress)
             {
                 <form asp-action="UpdateStatus"
                       asp-route-id="@Model.Id"
@@ -247,28 +247,45 @@
                 </form>
             }
 
+            @if (provider &&
+                Model.Status == ServiceRequestStatusLookup.Accepted &&
+                !quoteAccepted)
+            {
+                <p class="text-sm text-amber-800">
+                    Resident quotation approval is required
+                    before work can begin.
+                </p>
+            }
+
             @if (Model.Status == ServiceRequestStatusLookup.Completed)
             {
-                <p class="rounded-xl bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-700">
-                    ✓ Service request completed.
+                <p class="text-sm font-bold text-emerald-700">
+                    ✓ Service completed.
                 </p>
+
+                @if (customer && Model.IssueId.HasValue)
+                {
+                    <a asp-controller="Feedback"
+                       asp-action="Create"
+                       asp-route-issueId="@Model.IssueId"
+                       class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                        Rate Completed Work
+                    </a>
+                }
             }
 
             @if (Model.Status == ServiceRequestStatusLookup.Cancelled ||
-                 Model.Status == ServiceRequestStatusLookup.Rejected)
+                Model.Status == ServiceRequestStatusLookup.Rejected)
             {
-                <p class="rounded-xl bg-slate-100 px-5 py-3 text-sm text-slate-600">
-                    This request is closed.
+                <p class="text-sm font-semibold text-slate-600">
+                    This service request is closed.
                 </p>
             }
-
         </div>
     </section>
 
-    <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">
-        <strong>Payment status:</strong>
-        No online payment is collected through this screen.
-        Estimated costs shown here are informational until
-        the quotation workflow is implemented.
-    </div>
+    <p class="text-xs leading-6 text-slate-500">
+        Accepting a quotation does not automatically
+        generate or complete a payment transaction.
+    </p>
 </div>

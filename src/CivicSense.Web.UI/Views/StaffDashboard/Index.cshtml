@@ -1,9 +1,25 @@
-﻿@model CivicSense.Web.UI.Models.StaffDashboardViewModel
+@model CivicSense.Web.UI.Models.StaffDashboardViewModel
 @using CivicSense.Entities
+@inject CivicSense.Facade.Interface.IPermissionService DelegatedPermissionService
+
 
 @{
     Layout = null;
     ViewData["Title"] = "Staff Dashboard";
+
+    // CIVICSENSE_BATCH_I_DELEGATED_NAV
+    bool canOpenDelegatedOperations =
+        await DelegatedPermissionService.HasPermissionAsync(
+            Model.UserId,
+            PermissionCodes.ModerateIssues)
+        ||
+        await DelegatedPermissionService.HasPermissionAsync(
+            Model.UserId,
+            PermissionCodes.ManageCategories)
+        ||
+        await DelegatedPermissionService.HasPermissionAsync(
+            Model.UserId,
+            "Reports.View");
 
     string avatarLetter =
         string.IsNullOrWhiteSpace(Model.FullName)
@@ -241,6 +257,26 @@
                 </div>
 
 
+                @if (canOpenDelegatedOperations)
+                {
+                    <div class="mb-[27px]">
+
+                        <p class="@navHeading">
+                            DELEGATED ADMINISTRATION
+                        </p>
+
+                        <a asp-controller="DelegatedOperations"
+                           asp-action="Index"
+                           class="@navLink">
+
+                            <span class="@navIcon">▦</span>
+
+                            Delegated Operations
+                        </a>
+
+                    </div>
+                }
+
                 <!-- ACCOUNT & UPDATES -->
 
                 <div class="mb-[27px]">
@@ -446,6 +482,15 @@
                                 </button>
 
                             </form>
+
+                            @if (canOpenDelegatedOperations)
+                            {
+                                <a asp-controller="DelegatedOperations"
+                                   asp-action="Index"
+                                   class="@mobileLink">
+                                    Delegated Operations
+                                </a>
+                            }
 
                         </nav>
 
