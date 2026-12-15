@@ -249,6 +249,18 @@ public sealed class OllamaTriageProvider
             10. Respond with only valid JSON matching
                 the supplied output schema.
 
+            11. The report may include an address and GPS
+            coordinates. Use this location only as
+            context for the civic issue.
+
+            If location is provided, acknowledge it
+            accurately in your explanation.
+
+            Do not invent nearby infrastructure,
+            hazards, services or geographical facts
+            that cannot be established from the report.
+
+
             Keep summary under 1000 characters.
             Keep explanation under 1500 characters.
             """;
@@ -263,6 +275,14 @@ public sealed class OllamaTriageProvider
         {
             title = issue.Title,
             description = issue.Description,
+
+            location = new
+            {
+                address = issue.Address,
+                latitude = issue.Latitude,
+                longitude = issue.Longitude
+            },
+
             currentCategoryId = issue.CategoryId,
             allowedCategories
         });

@@ -15,7 +15,10 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Controllers and the existing OpenAPI setup.
+// =====================================
+// CONTROLLERS AND OPENAPI
+// =====================================
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
@@ -33,34 +36,41 @@ builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseSqlServer(
         connectionString));
 
-// Existing CivicSense repositories.
+// =====================================
+// EXISTING CIVICSENSE SERVICES
+// =====================================
+
 builder.Services.AddDataAccessServices();
 
-// Permission repository is registered separately
-// in the original project.
 builder.Services.AddScoped<
-    IPermissionRepository, PermissionRepository>();
+    IPermissionRepository,
+    PermissionRepository>();
 
 builder.Services.AddScoped<
-    IPermissionService, PermissionService>();
-
-// Reuse Facade business services.
-builder.Services.AddScoped<
-    IIssueService, IssueService>();
+    IPermissionService,
+    PermissionService>();
 
 builder.Services.AddScoped<
-    ICategoryService, CategoryService>();
+    IIssueService,
+    IssueService>();
 
 builder.Services.AddScoped<
-    IAIAnalysisService, AIAnalysisService>();
+    ICategoryService,
+    CategoryService>();
+
+builder.Services.AddScoped<
+    IAIAnalysisService,
+    AIAnalysisService>();
 
 // =====================================
 // INTERNAL API AUTHENTICATION
 // =====================================
 
 builder.Services
-    .AddAuthentication(CivicServiceAuthHandler.Scheme)
-    .AddScheme<AuthenticationSchemeOptions,
+    .AddAuthentication(
+        CivicServiceAuthHandler.Scheme)
+    .AddScheme<
+        AuthenticationSchemeOptions,
         CivicServiceAuthHandler>(
         CivicServiceAuthHandler.Scheme,
         _ => { });
@@ -71,35 +81,38 @@ builder.Services.AddAuthorization(options =>
     {
         policy.RequireAuthenticatedUser();
         policy.RequireRole("Admin");
+
         policy.RequireClaim(
             "permission",
             PermissionCodes.ModerateIssues);
     });
 });
 
-
-
 // =====================================
-// LOCAL OLLAMA AI PROVIDER
+// GEMINI AI TRIAGE PROVIDER
 // =====================================
 
-// Ollama runs on this Windows computer.
-// No external API key or paid API is needed.
+// Uses Gemini:Triage:ApiKey from API user secrets.
+// The Web UI photo analysis uses its OWN settings.
+//
+// Ollama is no longer needed for Admin triage.
+// The existing IAiTriageProvider contract is kept.
+
 builder.Services.AddHttpClient<
     IAiTriageProvider,
-    OllamaTriageProvider>(client =>
+    GeminiTriageProvider>(client =>
     {
-        client.BaseAddress =
-            new Uri("http://127.0.0.1:11434/");
+        client.BaseAddress = new Uri(
+            "https://generativelanguage.googleapis.com/");
 
-        // Local models can be slower on a CPU,
-        // especially on the first request.
-        client.Timeout =
-            TimeSpan.FromMinutes(4);
+        client.Timeout = TimeSpan.FromSeconds(60);
+
+        client.DefaultRequestHeaders.Accept.ParseAdd(
+            "application/json");
     });
 
 // =====================================
-// RATE LIMITING
+// EXISTING API RATE LIMITING
 // =====================================
 
 builder.Services.AddRateLimiter(options =>
@@ -107,17 +120,21 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode =
         StatusCodes.Status429TooManyRequests;
 
-    options.AddPolicy("ai-triage", context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.User.FindFirstValue(
-                ClaimTypes.NameIdentifier) ?? "anonymous",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(10),
-                QueueLimit = 0,
-                AutoReplenishment = true
-            }));
+    options.AddPolicy(
+        "ai-triage",
+        context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                context.User.FindFirstValue(
+                    ClaimTypes.NameIdentifier)
+                    ?? "anonymous",
+
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                }));
 });
 
 // =====================================
@@ -136,10 +153,13 @@ else
 }
 
 app.UseHttpsRedirection();
+
 app.UseRouting();
 
 app.UseAuthentication();
+
 app.UseRateLimiter();
+
 app.UseAuthorization();
 
 app.MapControllers();

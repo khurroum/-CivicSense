@@ -6540,9 +6540,6 @@
   .focus\:ring-emerald-100:focus {
     --tw-ring-color: var(--color-emerald-100);
   }
-  .focus\:ring-emerald-200:focus {
-    --tw-ring-color: var(--color-emerald-200);
-  }
   .focus\:outline-none:focus {
     --tw-outline-style: none;
     outline-style: none;

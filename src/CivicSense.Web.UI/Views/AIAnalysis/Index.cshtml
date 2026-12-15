@@ -172,19 +172,18 @@
 
 
         <p class="mb-5 max-w-3xl text-xs leading-7 text-slate-600">
-
             When an Admin generates a recommendation,
-            CivicSense.API sends this issue's title,
-            description, and available categories
-            to the configured AI provider.
+            CivicSense.API sends the issue title,
+            description, reported address, GPS coordinates
+            (when available), and allowed issue categories
+            to Google Gemini.
 
-            The saved address field, GPS coordinates,
-            resident account information, and internal
-            comments are not sent.
+            Reporter account information, internal comments,
+            and evidence photographs are not sent by this
+            Admin triage feature.
 
-            Report text itself may still contain personal
-            information entered by the resident.
-
+            AI suggestions are advisory.
+            The administrator makes the final decision.
         </p>
 
 
@@ -205,12 +204,15 @@
 
         </form>
 
-        <p class="mt-4 text-xs text-slate-500">
+       
 
-            AI suggestions are generated locally using Ollama.
-            No paid OpenAI API is required. Requests remain rate limited.
+            <p class="mt-4 text-xs text-slate-500">
+                AI recommendations are generated using Google Gemini.
+                External cloud processing applies, and API usage
+                is subject to Google's project quotas.
+            </p>
 
-        </p>
+        
 
     </section>
 
