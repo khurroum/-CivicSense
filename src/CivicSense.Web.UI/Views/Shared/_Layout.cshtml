@@ -162,7 +162,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1" />
 
-    <title>@pageTitle — CivicSense AI</title>
+    <title>@pageTitle â€” CivicSense AI</title>
 
     <link rel="preconnect"
           href="https://fonts.googleapis.com" />
@@ -233,6 +233,15 @@
 
 
             <!-- MAIN SIDEBAR NAVIGATION -->
+<!-- CIVICSENSE_UNIFIED_ADMIN_NAV -->
+
+@if (isAdmin)
+{
+    @await Html.PartialAsync("_AdminSidebarMenu", "desktop")
+}
+else
+{
+
 
             <div class="flex-1 px-[13px] py-[23px]">
 
@@ -259,7 +268,7 @@
                            asp-action="Resident"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">▦</span>
+                            <span class="@navSymbol">&#9638;</span>
 
                             Dashboard
 
@@ -271,7 +280,7 @@
                            asp-action="Index"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">▦</span>
+                            <span class="@navSymbol">&#9638;</span>
 
                             Dashboard
 
@@ -283,7 +292,7 @@
                            asp-action="Index"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">▦</span>
+                            <span class="@navSymbol">&#9638;</span>
 
                             Dashboard
 
@@ -295,7 +304,7 @@
                            asp-action="Index"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">▦</span>
+                            <span class="@navSymbol">&#9638;</span>
 
                             Dashboard
 
@@ -319,9 +328,7 @@
                            asp-action="Create"
                            class="@navLink @(controller == "Issue" && action == "Create" ? navActive : navNormal)">
 
-                            <span class="@navSymbol @(controller == "Issue" && action == "Create" ? activeIcon : "")">
-                                ＋
-                            </span>
+                            <span class="@navSymbol @(controller == "Issue" && action == "Create" ? activeIcon : "")">&#43;</span>
 
                             Report New Issue
 
@@ -331,9 +338,7 @@
                            asp-action="Index"
                            class="@navLink @(controller == "Issue" && action != "Create" ? navActive : navNormal)">
 
-                            <span class="@navSymbol @(controller == "Issue" && action != "Create" ? activeIcon : "")">
-                                ▤
-                            </span>
+                            <span class="@navSymbol @(controller == "Issue" && action != "Create" ? activeIcon : "")">&#9776;</span>
 
                             My Issues
 
@@ -343,9 +348,7 @@
                            asp-action="Mine"
                            class="@navLink @(controller == "IssueModeration" ? navActive : navNormal)">
 
-                            <span class="@navSymbol @(controller == "IssueModeration" ? activeIcon : "")">
-                                ◷
-                            </span>
+                            <span class="@navSymbol @(controller == "IssueModeration" ? activeIcon : "")">&#10003;</span>
 
                             Submission Status
 
@@ -371,9 +374,7 @@
                                asp-action="Pending"
                                class="@navLink @(controller == "IssueModeration" ? navActive : navNormal)">
 
-                                <span class="@navSymbol @(controller == "IssueModeration" ? activeIcon : "")">
-                                    ◇
-                                </span>
+                                <span class="@navSymbol @(controller == "IssueModeration" ? activeIcon : "")">&#8226;</span>
 
                                 Submission Approval
 
@@ -384,9 +385,7 @@
                            asp-action="AdminQueue"
                            class="@navLink @(controller == "IssueWorkflow" ? navActive : navNormal)">
 
-                            <span class="@navSymbol @(controller == "IssueWorkflow" ? activeIcon : "")">
-                                ▤
-                            </span>
+                            <span class="@navSymbol @(controller == "IssueWorkflow" ? activeIcon : "")">&#9776;</span>
 
                             Normal Review Queue
 
@@ -410,9 +409,7 @@
                            asp-action="MyAssignments"
                            class="@navLink @(controller == "IssueWorkflow" ? navActive : navNormal)">
 
-                            <span class="@navSymbol @(controller == "IssueWorkflow" ? activeIcon : "")">
-                                ▤
-                            </span>
+                            <span class="@navSymbol @(controller == "IssueWorkflow" ? activeIcon : "")">&#8226;</span>
 
                             My Assignments
 
@@ -423,7 +420,7 @@
                            asp-fragment="staff-activity"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">◷</span>
+                            <span class="@navSymbol">&#8226;</span>
 
                             Work Activity
 
@@ -444,14 +441,14 @@
             <a asp-controller="PrivateService"
                asp-action="MyIssues"
                class="@navLink @navNormal">
-                <span class="@navSymbol">⌂</span>
+                <span class="@navSymbol">&#8962;</span>
                 My Private Issues
             </a>
 
             <a asp-controller="ServiceRequest"
                asp-action="Index"
                class="@navLink @navNormal">
-                <span class="@navSymbol">▤</span>
+                <span class="@navSymbol">&#9776;</span>
                 Service Requests
             </a>
         }
@@ -461,7 +458,7 @@
             <a asp-controller="ServiceProvider"
                asp-action="MyProfile"
                class="@navLink @navNormal">
-                <span class="@navSymbol">＋</span>
+                <span class="@navSymbol">&#43;</span>
                 Become a Provider
             </a>
         }
@@ -471,7 +468,7 @@
             <a asp-controller="ServiceProvider"
                asp-action="Index"
                class="@navLink @navNormal">
-                <span class="@navSymbol">◇</span>
+                <span class="@navSymbol">&#9671;</span>
                 Provider Directory
             </a>
         }
@@ -481,19 +478,43 @@
             <a asp-controller="ServiceProvider"
                asp-action="Verify"
                class="@navLink @navNormal">
-                <span class="@navSymbol">◇</span>
+                <span class="@navSymbol">&#9671;</span>
                 Provider Applications
             </a>
 
             <a asp-controller="PrivateService"
                asp-action="Index"
                class="@navLink @navNormal">
-                <span class="@navSymbol">▤</span>
+                <span class="@navSymbol">&#8226;</span>
                 Private Issue Review
             </a>
         }
     </div>
 }
+<!-- CIVICSENSE_PAYMENT_DESKTOP -->
+<div class="mb-[27px]">
+    <span class="@navHeading">PAYMENTS</span>
+
+    @if (isAdmin)
+    {
+        <a asp-controller="PaymentManagement"
+           asp-action="Index"
+           class="@navLink @(controller == "PaymentManagement" ? navActive : navNormal)">
+            <span class="@navSymbol">&#8226;</span>
+            Payment Monitoring
+        </a>
+    }
+
+    @if (isResident && csSharedPrivateView)
+    {
+        <a asp-controller="ResidentPayments"
+           asp-action="Index"
+           class="@navLink @(controller == "ResidentPayments" ? navActive : navNormal)">
+            <span class="@navSymbol">&#8226;</span>
+            My Payments
+        </a>
+    }
+</div>
 <!-- COMMUNITY NAVIGATION -->
 
                 <div class="mb-[27px]">
@@ -506,9 +527,7 @@
    asp-action="Index"
    class="@navLink @(controller == "Community" ? navActive : navNormal)">
 
-    <span class="@navSymbol @(controller == "Community" ? activeIcon : "")">
-        ▤
-    </span>
+    <span class="@navSymbol @(controller == "Community" ? activeIcon : "")">&#9776;</span>
 
     Community Feed
 
@@ -519,9 +538,7 @@
                        asp-action="Index"
                        class="@navLink @(controller == "Category" ? navActive : navNormal)">
 
-                        <span class="@navSymbol @(controller == "Category" ? activeIcon : "")">
-                            ▥
-                        </span>
+                        <span class="@navSymbol @(controller == "Category" ? activeIcon : "")">&#9776;</span>
 
                         @(canManageCategories
                             ? "Manage Categories"
@@ -546,7 +563,7 @@
                            asp-action="Users"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">♙</span>
+                            <span class="@navSymbol">&#9776;</span>
 
                             Manage Users
 
@@ -556,7 +573,7 @@
                            asp-action="Roles"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">✧</span>
+                            <span class="@navSymbol">&#9776;</span>
 
                             Manage Roles
 
@@ -566,7 +583,7 @@
                            asp-action="Groups"
                            class="@navLink @navNormal">
 
-                            <span class="@navSymbol">▧</span>
+                            <span class="@navSymbol">&#9776;</span>
 
                             Permission Groups
 
@@ -588,9 +605,18 @@
                        asp-action="Index"
                        class="@navLink @(controller == "Notification" ? navActive : navNormal)">
 
-                        <span class="@navSymbol @(controller == "Notification" ? activeIcon : "")">
-                            ✉
-                        </span>
+                        <span class="@navSymbol @(controller == "Notification" ? activeIcon : "")"><svg xmlns="http://www.w3.org/2000/svg"
+     width="19" height="19"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="1.8"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></span>
 
                         Notifications
 
@@ -600,7 +626,7 @@
                        asp-action="Privacy"
                        class="@navLink @navNormal">
 
-                        <span class="@navSymbol">♧</span>
+                        <span class="@navSymbol">&#8226;</span>
 
                         Privacy &amp; Safety
 
@@ -610,7 +636,7 @@
                        asp-action="Index"
                        class="@navLink @navNormal">
 
-                        <span class="@navSymbol">⌂</span>
+                        <span class="@navSymbol">&#8962;</span>
 
                         Public Landing Page
 
@@ -623,11 +649,18 @@
 
                 <div class="mx-[5px] mt-[30px] rounded-xl border border-[rgba(141,179,224,.18)] bg-[linear-gradient(145deg,#203750,#16293e)] p-[17px]">
 
-                    <span class="mb-[11px] grid size-[30px] place-items-center rounded-[9px] bg-[#355a81] text-lg text-[#c4e2fc]">
-
-                        ✦
-
-                    </span>
+                    <span class="mb-[11px] grid size-[30px] place-items-center rounded-[9px] bg-[#355a81] text-lg text-[#c4e2fc]"><svg xmlns="http://www.w3.org/2000/svg"
+     width="19" height="19"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="1.8"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+    <path d="m12 3 1.91 5.81L20 11l-6.09 2.19L12 19l-1.91-5.81L4 11l6.09-2.19L12 3Z"/>
+    <path d="M5 2v4M3 4h4M19 18v4M17 20h4"/>
+</svg></span>
 
                     @if (isResident)
                     {
@@ -682,7 +715,9 @@
             </div>
 
 
-            <!-- SIDEBAR ACCOUNT FOOTER -->
+            
+}
+<!-- SIDEBAR ACCOUNT FOOTER -->
 
             <div class="border-t border-white/[.08] px-[18px] pt-[17px] pb-5">
 
@@ -722,7 +757,7 @@
                     <button type="submit"
                             class="mt-[15px] flex min-h-[38px] w-full cursor-pointer items-center gap-[10px] rounded-lg border border-[#3d5069] bg-transparent px-3 py-[9px] text-left font-[inherit] text-[11px] text-[#c6d3e3] hover:bg-[#2a3c54] hover:text-white">
 
-                        <span aria-hidden="true">↪</span>
+                        <span aria-hidden="true">â†ª</span>
 
                         Sign Out
 
@@ -757,13 +792,20 @@
                         <summary aria-label="Open navigation"
                                  class="grid size-[39px] cursor-pointer list-none place-items-center rounded-[10px] border border-[#e1e9f2] bg-white text-lg text-[#30485f] [&::-webkit-details-marker]:hidden">
 
-                            ☰
+                            â˜°
 
                         </summary>
 
 
                         <nav aria-label="Mobile navigation"
                              class="@mobileNav">
+@if (isAdmin)
+{
+    @await Html.PartialAsync("_AdminSidebarMenu", "mobile")
+}
+else
+{
+
 
                             @if (isResident)
                             {
@@ -936,7 +978,24 @@
 
                             </form>
 
-                        <!-- CS PRIVATE SHARED MOBILE MENU -->
+                        <!-- CIVICSENSE_PAYMENT_MOBILE -->
+@if (isAdmin)
+{
+    <a asp-controller="PaymentManagement"
+       asp-action="Index"
+       class="@mobileLink">
+        Payment Monitoring
+    </a>
+}
+@if (isResident && csSharedPrivateView)
+{
+    <a asp-controller="ResidentPayments"
+       asp-action="Index"
+       class="@mobileLink">
+        My Payments
+    </a>
+}
+<!-- CS PRIVATE SHARED MOBILE MENU -->
 @if (isResident && csSharedPrivateView)
 {
     <a asp-controller="PrivateService"
@@ -974,6 +1033,8 @@
        class="@mobileLink">
         Private Issue Review
     </a>
+}
+
 }
 </nav>
 
@@ -1054,11 +1115,18 @@
                     <a asp-controller="Notification"
                        asp-action="Index"
                        aria-label="View notifications"
-                       class="grid size-[37px] place-items-center rounded-[10px] border border-[#e4eaf2] bg-[#f9fbfd] text-[19px] text-[#415a76]! no-underline! hover:bg-[var(--csw-accent-soft)] hover:text-[var(--csw-accent)]!">
-
-                        ✉
-
-                    </a>
+                       class="grid size-[37px] place-items-center rounded-[10px] border border-[#e4eaf2] bg-[#f9fbfd] text-[19px] text-[#415a76]! no-underline! hover:bg-[var(--csw-accent-soft)] hover:text-[var(--csw-accent)]!"><svg xmlns="http://www.w3.org/2000/svg"
+     width="19" height="19"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="1.8"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     aria-hidden="true">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+</svg></a>
 
                     <span title="@displayName"
                           class="grid size-[35px] shrink-0 place-items-center rounded-full bg-[var(--csw-accent)] text-[13px] font-extrabold text-white max-[380px]:hidden">
@@ -1157,7 +1225,7 @@
 
             <span>
 
-                © @DateTime.UtcNow.Year CivicSense AI
+                Â© @DateTime.UtcNow.Year CivicSense AI
 
             </span>
 
@@ -1182,5 +1250,331 @@
 
 @await RenderSectionAsync("Scripts", required: false)
 
+<script>
+(() => {
+    "use strict";
+
+    const menus = Array.from(
+        document.querySelectorAll(
+            "details[data-cs-admin-group]"
+        )
+    );
+
+    if (!menus.length) return;
+
+    const key = "CivicSense.AdminMenu.v1";
+
+    let saved = null;
+
+    try {
+        saved = JSON.parse(
+            sessionStorage.getItem(key) || "null"
+        );
+    }
+    catch {
+        saved = null;
+    }
+
+    for (const menu of menus) {
+        const active =
+            menu.dataset.csActive === "true";
+
+        if (Array.isArray(saved)) {
+            menu.open =
+                active ||
+                saved.includes(menu.dataset.csAdminGroup);
+        }
+
+        menu.addEventListener("toggle", () => {
+
+            // Keep desktop and mobile copies in sync.
+            for (const other of menus) {
+                if (
+                    other !== menu &&
+                    other.dataset.csAdminGroup ===
+                        menu.dataset.csAdminGroup &&
+                    other.open !== menu.open
+                ) {
+                    other.open = menu.open;
+                }
+            }
+
+            try {
+                const openGroups = [
+                    ...new Set(
+                        menus.filter(x => x.open)
+                            .map(x => x.dataset.csAdminGroup)
+                    )
+                ];
+
+                sessionStorage.setItem(
+                    key,
+                    JSON.stringify(openGroups)
+                );
+            }
+            catch {
+                // Browser storage may be unavailable.
+            }
+        });
+    }
+})();
+</script>
+<script>
+// CIVICSENSE_ROLE_DROPDOWNS_V1
+(() => {
+    "use strict";
+
+    const sidebar = document.querySelector(
+        'aside[aria-label="Resident navigation"], aside[aria-label="Staff navigation"]'
+    );
+
+    if (!sidebar) return;
+
+    const role = sidebar.getAttribute("aria-label")
+        .split(" ")[0].toLowerCase();
+
+    const headings = new Set([
+        "MY REPORTS",
+        "FIELD OPERATIONS",
+        "DELEGATED OPERATIONS",
+        "PRIVATE SERVICES",
+        "PAYMENTS",
+        "COMMUNITY",
+        "ACCOUNT"
+    ]);
+
+    const storageKey = "CivicSense.RoleMenu." + role + ".v1";
+
+    let saved = {};
+
+    try {
+        saved = JSON.parse(
+            sessionStorage.getItem(storageKey) || "{}"
+        ) || {};
+    }
+    catch {
+        saved = {};
+    }
+
+    let index = 0;
+
+    sidebar.querySelectorAll("span").forEach(heading => {
+
+        const name = heading.textContent.trim().toUpperCase();
+
+        if (!headings.has(name)) return;
+
+        const section = heading.parentElement;
+
+        if (!section ||
+            section.tagName !== "DIV" ||
+            !section.querySelector("a[href]")) {
+            return;
+        }
+
+        if (section.dataset.csRoleGroup) return;
+
+        section.dataset.csRoleGroup = name;
+
+        const content = document.createElement("div");
+
+        const contentId =
+            "cs-role-menu-" + role + "-" + (++index);
+
+        content.id = contentId;
+
+        while (heading.nextSibling) {
+            content.appendChild(heading.nextSibling);
+        }
+
+        section.appendChild(content);
+
+        const toggle = document.createElement("button");
+
+        toggle.type = "button";
+
+        toggle.className =
+            heading.className +
+            " flex w-[calc(100%-26px)] items-center justify-between text-left";
+
+        toggle.setAttribute("aria-controls", contentId);
+
+        const title = document.createElement("span");
+        title.textContent = name;
+
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+
+        toggle.append(title, arrow);
+
+        heading.replaceWith(toggle);
+
+        const current = location.pathname
+            .toLowerCase()
+            .replace(/\/$/, "");
+
+        const active = [...content.querySelectorAll("a[href]")]
+            .some(link => {
+                try {
+                    return new URL(link.href).pathname
+                        .toLowerCase()
+                        .replace(/\/$/, "") === current;
+                }
+                catch {
+                    return false;
+                }
+            });
+
+        let expanded = active ||
+            (
+                Object.prototype.hasOwnProperty.call(saved, name)
+                    ? !!saved[name]
+                    : name === "MY REPORTS" ||
+                      name === "FIELD OPERATIONS"
+            );
+
+        const update = value => {
+            expanded = value;
+            content.hidden = !expanded;
+
+            toggle.setAttribute(
+                "aria-expanded",
+                String(expanded)
+            );
+
+            arrow.textContent = expanded ? "-" : "+";
+        };
+
+        update(expanded);
+
+        toggle.addEventListener("click", () => {
+            update(!expanded);
+
+            saved[name] = expanded;
+
+            try {
+                sessionStorage.setItem(
+                    storageKey,
+                    JSON.stringify(saved)
+                );
+            }
+            catch {
+                // Browser storage may be unavailable.
+            }
+        });
+    });
+})();
+</script>
+<script>
+// CIVICSENSE_SIDEBAR_SCROLL_RESTORE_V1
+
+(function () {
+    "use strict";
+
+    const sidebar = document.querySelector(
+        'aside[aria-label$=" navigation"]'
+    );
+
+    if (!sidebar) return;
+
+    // Separate saved positions for each workspace.
+    const role = (
+        sidebar.getAttribute("aria-label") || "workspace"
+    ).split(" ")[0].toLowerCase();
+
+    const storageKey =
+        "CivicSense.SidebarScroll.v1." + role;
+
+    let savedPosition = 0;
+
+    try {
+        const stored = sessionStorage.getItem(storageKey);
+        const parsed = Number(stored);
+
+        if (
+            stored !== null &&
+            Number.isFinite(parsed) &&
+            parsed >= 0
+        ) {
+            savedPosition = parsed;
+        }
+    }
+    catch (error) {
+        // Storage may be disabled.
+    }
+
+    function savePosition() {
+        try {
+            sessionStorage.setItem(
+                storageKey,
+                String(Math.round(sidebar.scrollTop))
+            );
+        }
+        catch (error) {
+            // Do not interrupt navigation.
+        }
+    }
+
+    function restorePosition() {
+        sidebar.scrollTop = savedPosition;
+    }
+
+    function initialize() {
+
+        // Restore after the shared layout and existing
+        // dropdown scripts have initialized.
+        restorePosition();
+
+        requestAnimationFrame(function () {
+            restorePosition();
+
+            requestAnimationFrame(function () {
+                restorePosition();
+
+                // Save when the user scrolls the sidebar.
+                sidebar.addEventListener(
+                    "scroll",
+                    savePosition,
+                    { passive: true }
+                );
+
+                // Save immediately before opening a link.
+                sidebar.addEventListener(
+                    "click",
+                    function (event) {
+                        const target = event.target;
+
+                        if (
+                            target instanceof Element &&
+                            target.closest("a[href]")
+                        ) {
+                            savePosition();
+                        }
+                    },
+                    true
+                );
+
+                // Save before a normal MVC page navigation.
+                window.addEventListener(
+                    "pagehide",
+                    savePosition
+                );
+            });
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initialize,
+            { once: true }
+        );
+    }
+    else {
+        initialize();
+    }
+
+})();
+</script>
 </body>
 </html>

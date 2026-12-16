@@ -1,0 +1,1238 @@
+﻿
+@model CivicSense.Web.UI.Models.IssueDetailsViewModel
+@using CivicSense.Entities
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Issue Details";
+
+    var issue = Model.Issue;
+
+    bool hasCoordinates =
+        issue.Latitude.HasValue &&
+        issue.Longitude.HasValue;
+
+    string latitude = hasCoordinates
+        ? issue.Latitude.Value.ToString(CultureInfo.InvariantCulture)
+        : "";
+
+    string longitude = hasCoordinates
+        ? issue.Longitude.Value.ToString(CultureInfo.InvariantCulture)
+        : "";
+
+    bool moderationPending =
+        Model.IsPublic &&
+        Model.ModerationStatus ==
+            IssueModerationStatusLookup.Pending;
+
+    bool moderationRejected =
+        Model.IsPublic &&
+        Model.ModerationStatus ==
+            IssueModerationStatusLookup.Rejected;
+
+    bool operationalRejected =
+        issue.Status == IssueStatusLookup.Rejected;
+
+    string accent = Model.IsAdmin
+        ? "#2459d3"
+        : Model.IsStaff
+            ? "#0369a1"
+            : "#047857";
+
+    string panel =
+        "rounded-2xl border border-slate-200 bg-white shadow-sm";
+
+    string heading =
+        "text-lg font-extrabold text-slate-800";
+
+    string subtitle =
+        "mt-1 text-xs leading-6 text-slate-500";
+
+    string button =
+        "inline-flex items-center justify-center rounded-xl px-4 py-3 text-xs font-bold transition";
+
+    string primaryButton =
+        button + " bg-emerald-700 text-white hover:bg-emerald-800";
+
+    string outlineButton =
+        button + " border border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
+
+    string dangerButton =
+        button + " border border-red-200 bg-red-50 text-red-700 hover:bg-red-100";
+
+    string badge =
+        "inline-flex rounded-lg border px-3 py-1.5 text-xs font-bold";
+
+    string moderationTone = Model.ModerationStatus switch
+    {
+        IssueModerationStatusLookup.Pending =>
+            "border-amber-200 bg-amber-50 text-amber-800",
+
+        IssueModerationStatusLookup.Approved =>
+            "border-green-200 bg-green-50 text-green-800",
+
+        IssueModerationStatusLookup.Rejected =>
+            "border-red-200 bg-red-50 text-red-800",
+
+        _ => "border-slate-200 bg-slate-100 text-slate-600"
+    };
+
+    string workflowTone = issue.Status switch
+    {
+        IssueStatusLookup.Resolved =>
+            "border-green-200 bg-green-50 text-green-800",
+
+        IssueStatusLookup.Rejected =>
+            "border-red-200 bg-red-50 text-red-800",
+
+        IssueStatusLookup.InProgress =>
+            "border-cyan-200 bg-cyan-50 text-cyan-800",
+
+        IssueStatusLookup.Assigned =>
+            "border-indigo-200 bg-indigo-50 text-indigo-800",
+
+        IssueStatusLookup.UnderReview =>
+            "border-blue-200 bg-blue-50 text-blue-800",
+
+        _ => "border-slate-200 bg-slate-100 text-slate-700"
+    };
+}
+
+
+@section Styles {
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzx3A1mGSN97xjBrcTuh3xixA="
+        crossorigin="" />
+}
+
+
+<style>
+    #issueDetailsMap {
+        width: 100%;
+        height: 340px;
+        border-radius: 14px;
+        z-index: 1;
+    }
+
+    .issue-detail-photo {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #dce5e9;
+        border-radius: 14px;
+        background: #f8fafc;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .issue-detail-photo img {
+        width: 100%;
+        height: 185px;
+        display: block;
+        object-fit: cover;
+        transition: transform .25s ease;
+    }
+
+    .issue-detail-photo:hover img {
+        transform: scale(1.04);
+    }
+
+    .issue-detail-photo p {
+        padding: 10px 12px;
+        font-size: 11px;
+        color: #64748b;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .issue-photo-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(2, 6, 23, .94);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 55px 15px;
+    }
+
+    .issue-photo-modal[hidden] {
+        display: none;
+    }
+
+    .issue-photo-modal img {
+        max-width: 95vw;
+        max-height: 78vh;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+
+    .issue-photo-close {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        border: 1px solid #64748b;
+        border-radius: 10px;
+        background: #1e293b;
+        color: white;
+        padding: 10px 16px;
+        cursor: pointer;
+    }
+
+    .issue-photo-controls {
+        position: absolute;
+        bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        color: white;
+    }
+
+    .issue-photo-controls button {
+        border: 1px solid #64748b;
+        background: #1e293b;
+        padding: 10px 15px;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .issue-detail-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: #334155;
+        overflow-wrap: anywhere;
+    }
+</style>
+
+<div class="mx-auto max-w-7xl space-y-6 pb-12">
+
+    <!-- PAGE HEADER -->
+    <header class="space-y-4">
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="text-sm font-bold text-slate-500 hover:text-emerald-700">
+                ← Back to Dashboard
+            </a>
+
+            <div class="flex flex-wrap gap-2">
+                @if (Model.IsOwner)
+                {
+                    <a asp-controller="Issue"
+                       asp-action="Index"
+                       class="@outlineButton">
+                        My Issues
+                    </a>
+                }
+                else if (Model.IsAdmin)
+                {
+                    <a asp-controller="IssueWorkflow"
+                       asp-action="AdminQueue"
+                       class="@outlineButton">
+                        Review Queue
+                    </a>
+                }
+                else if (Model.IsStaff)
+                {
+                    <a asp-controller="IssueWorkflow"
+                       asp-action="MyAssignments"
+                       class="@outlineButton">
+                        My Assignments
+                    </a>
+                }
+
+                @if (Model.CanEdit)
+                {
+                    <a asp-controller="Issue"
+                       asp-action="Edit"
+                       asp-route-id="@issue.Id"
+                       class="@primaryButton">
+                        @(Model.CanResubmit ? "Correct & Resubmit" : "Edit Issue")
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-emerald-700">
+                CIVICSENSE AI / ISSUE WORKSPACE
+            </p>
+
+            <p class="mt-3 text-xs font-bold text-slate-500">
+                ISSUE #@issue.Id
+            </p>
+
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+                @issue.Title
+            </h1>
+
+            <p class="mt-3 text-sm text-slate-500">
+                Submitted @issue.CreatedAt.ToString("dd MMM yyyy")
+                · @Model.CategoryName
+            </p>
+        </div>
+    </header>
+
+    <!-- STATUS OVERVIEW -->
+    <section class="@panel p-6">
+
+        <div class="mb-6">
+            <h2 class="@heading">Issue Status Overview</h2>
+            <p class="@subtitle">
+                Submission approval and operational progress are tracked separately.
+            </p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                <p class="text-xs font-bold text-slate-500">
+                    Submission Approval
+                </p>
+
+                <div class="mt-3">
+                    <span class="@badge @moderationTone">
+                        @Model.ModerationLabel
+                    </span>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                <p class="text-xs font-bold text-slate-500">
+                    Operational Workflow
+                </p>
+
+                <div class="mt-3">
+                    <span class="@badge @workflowTone">
+                        @Model.WorkflowLabel
+                    </span>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+                <p class="text-xs font-bold text-slate-500">
+                    Priority
+                </p>
+
+                <div class="mt-3">
+                    <span class="@badge border-slate-200 bg-white text-slate-700">
+                        @issue.PriorityName
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        @if (moderationPending)
+        {
+            <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                <p class="text-sm font-bold text-amber-900">
+                    Awaiting Admin Approval
+                </p>
+                <p class="mt-1 text-xs leading-6 text-amber-800">
+                    This report has not yet entered the normal operational review queue.
+                </p>
+            </div>
+        }
+
+        @if (moderationRejected &&
+             (Model.IsOwner || Model.CanModerate))
+        {
+            <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-5">
+                <h3 class="text-sm font-bold text-red-800">
+                    Submission Rejected
+                </h3>
+
+                @if (!string.IsNullOrWhiteSpace(Model.ModerationReason))
+                {
+                    <p class="mt-3 whitespace-pre-wrap text-sm text-red-700">
+                        @Model.ModerationReason
+                    </p>
+                }
+
+                @if (Model.CanResubmit)
+                {
+                    <a asp-controller="Issue"
+                       asp-action="Edit"
+                       asp-route-id="@issue.Id"
+                       class="mt-4 inline-block text-sm font-bold text-red-800 underline">
+                        Correct and Resubmit
+                    </a>
+                }
+            </div>
+        }
+
+        @if (operationalRejected &&
+             (Model.IsOwner || Model.IsAdmin))
+        {
+            <div class="mt-5 rounded-xl border border-red-200 bg-red-50 p-5">
+                <h3 class="text-sm font-bold text-red-800">
+                    Rejected During Operational Review
+                </h3>
+
+                @if (!string.IsNullOrWhiteSpace(Model.WorkflowRejectionReason))
+                {
+                    <p class="mt-2 whitespace-pre-wrap text-sm text-red-700">
+                        @Model.WorkflowRejectionReason
+                    </p>
+                }
+            </div>
+        }
+
+        @if (issue.Status == IssueStatusLookup.NeedsInformation)
+        {
+            <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5">
+                <h3 class="text-sm font-bold text-amber-900">
+                    Additional Information Required
+                </h3>
+                <p class="mt-2 text-xs text-amber-800">
+                    Review this report and update it if editing is available.
+                </p>
+            </div>
+        }
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <div class="grid items-start gap-6 lg:grid-cols-3">
+
+        <div class="space-y-6 lg:col-span-2">
+
+            <!-- DESCRIPTION -->
+            <section class="@panel p-6">
+
+                <h2 class="@heading">Issue Description</h2>
+
+                <p class="mt-1 text-xs text-slate-500">
+                    Information provided by the reporter
+                </p>
+
+                <div class="mt-6 whitespace-pre-wrap break-words text-sm leading-8 text-slate-700">@issue.Description</div>
+
+            </section>
+
+            <!-- LOCATION -->
+            <section class="@panel p-6">
+
+                <div class="mb-5">
+                    <h2 class="@heading">Issue Location</h2>
+                    <p class="@subtitle">
+                        Reported address and geographical position
+                    </p>
+                </div>
+
+                <div class="rounded-xl bg-slate-50 p-4">
+                    <p class="text-xs font-bold text-slate-500">
+                        Reported Address
+                    </p>
+
+                    <p class="mt-2 text-sm font-semibold text-slate-800">
+                        @issue.Address
+                    </p>
+                </div>
+
+                @if (hasCoordinates)
+                {
+                    <div class="mt-5">
+
+                        <div id="issueDetailsMap"
+                             data-latitude="@latitude"
+                             data-longitude="@longitude"
+                             role="region"
+                             aria-label="Reported issue location on map">
+                        </div>
+
+                        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                            <div class="rounded-xl border border-slate-200 p-4">
+                                <p class="text-xs text-slate-500">
+                                    Latitude
+                                </p>
+                                <p class="issue-detail-value mt-2">
+                                    @latitude
+                                </p>
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200 p-4">
+                                <p class="text-xs text-slate-500">
+                                    Longitude
+                                </p>
+                                <p class="issue-detail-value mt-2">
+                                    @longitude
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="mt-3 text-xs text-slate-500">
+                            The marker shows the location saved when the issue was reported.
+                        </p>
+
+                        <p id="issueMapError"
+                           class="mt-2 text-xs text-red-700"
+                           role="status">
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5 text-center">
+                        <p class="text-sm font-bold text-slate-600">
+                            No map coordinates were provided
+                        </p>
+
+                        <p class="mt-2 text-xs text-slate-500">
+                            The written address is available above.
+                        </p>
+                    </div>
+                }
+
+            </section>
+
+            <!-- IMAGE GALLERY -->
+            <section class="@panel p-6">
+
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+                        <h2 class="@heading">
+                            Supporting Evidence
+                        </h2>
+
+                        <p class="@subtitle">
+                            Pictures attached to this report
+                        </p>
+                    </div>
+
+                    <span class="@badge border-emerald-200 bg-emerald-50 text-emerald-800">
+                        @Model.EvidenceCount Picture(s)
+                    </span>
+                </div>
+
+                @if (Model.HasEvidence)
+                {
+                    <div class="grid gap-4 sm:grid-cols-2">
+
+                        @foreach (var photo in Model.Evidence)
+                        {
+                            <button type="button"
+                                    class="issue-detail-photo"
+                                    data-image-url="@Url.Action("Evidence", "Issue", new { id = photo.Id })"
+                                    data-image-name="@photo.FileName">
+
+                                <img src="@Url.Action("Evidence", "Issue", new { id = photo.Id })"
+                                     alt="Evidence picture: @photo.FileName"
+                                     loading="lazy" />
+
+                                <p title="@photo.FileName">
+                                    @photo.FileName
+                                </p>
+                            </button>
+                        }
+
+                    </div>
+
+                    <p class="mt-5 text-xs text-slate-500">
+                        Select a picture to view it in a larger size.
+                    </p>
+                }
+                else
+                {
+                    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center">
+
+                        <div class="text-4xl" aria-hidden="true">📷</div>
+
+                        <h3 class="mt-4 font-bold text-slate-700">
+                            No Evidence Pictures
+                        </h3>
+
+                        <p class="mt-2 text-xs leading-6 text-slate-500">
+                            No pictures are attached to this issue.
+                        </p>
+                    </div>
+                }
+
+            </section>
+
+            <!-- WORKFLOW PROGRESS -->
+            <section class="@panel p-6">
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+                        <h2 class="@heading">Workflow Progress</h2>
+                        <p class="@subtitle">
+                            Follow the progress of this reported issue
+                        </p>
+                    </div>
+
+                    @if (Model.CanViewWorkflowHistory)
+                    {
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="History"
+                           asp-route-id="@issue.Id"
+                           class="text-xs font-bold text-emerald-700 hover:underline">
+                            Full History
+                        </a>
+                    }
+                </div>
+
+                @if (!Model.IsPublic)
+                {
+                    <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5">
+                        <p class="text-sm text-slate-600">
+                            Personal/Private issues do not follow the public civic Staff workflow.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-6 grid gap-3 sm:grid-cols-5">
+
+                        @{
+                            var steps = new[]
+                            {
+                                "Reported",
+                                "Under Review",
+                                "Assigned",
+                                "In Progress",
+                                "Resolved"
+                            };
+                        }
+
+                        @for (int i = 0; i < steps.Length; i++)
+                        {
+                            bool completed =
+                                !Model.IsWorkflowInterrupted &&
+                                Model.ProgressStep > i;
+
+                            bool current =
+                                Model.ProgressStep == i + 1;
+
+                            <div class="rounded-xl border p-4 text-center @(completed ? "border-emerald-200 bg-emerald-50" : current ? "border-blue-200 bg-blue-50" : "border-slate-200 bg-slate-50")">
+
+                                <div class="mx-auto grid h-9 w-9 place-items-center rounded-full font-bold @(completed ? "bg-emerald-700 text-white" : current ? "bg-blue-700 text-white" : "bg-slate-200 text-slate-500")">
+                                    @(i + 1)
+                                </div>
+
+                                <p class="mt-3 text-xs font-bold text-slate-700">
+                                    @steps[i]
+                                </p>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.IsWorkflowInterrupted)
+                    {
+                        <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
+                            The standard workflow is currently interrupted:
+                            @Model.WorkflowLabel.
+                        </div>
+                    }
+                }
+
+            </section>
+
+            <!-- RECENT ACTIVITY -->
+            <section class="@panel p-6">
+
+                <div class="mb-5">
+                    <h2 class="@heading">Recent Workflow Activity</h2>
+                    <p class="@subtitle">
+                        Latest recorded operational status changes
+                    </p>
+                </div>
+
+                @if (Model.RecentWorkflow.Count == 0)
+                {
+                    <p class="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">
+                        No workflow updates are available.
+                    </p>
+                }
+                else
+                {
+                    <div class="divide-y divide-slate-100">
+
+                        @foreach (var history in Model.RecentWorkflow)
+                        {
+                            <div class="flex items-start gap-4 py-4">
+
+                                <span class="mt-1 h-3 w-3 shrink-0 rounded-full bg-emerald-600"></span>
+
+                                <div>
+                                    <p class="text-sm font-bold text-slate-700">
+                                        @history.StatusLabel
+                                    </p>
+
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        @history.ChangedAt.ToString("dd MMM yyyy · HH:mm") UTC
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <!-- COMMENTS -->
+            <section class="@panel p-6">
+
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="@heading">Issue Discussion</h2>
+                        <p class="@subtitle">
+                            @Model.TotalComments comment(s)
+                        </p>
+                    </div>
+
+                    <a asp-controller="IssueComment"
+                       asp-action="Index"
+                       asp-route-issueId="@issue.Id"
+                       class="@outlineButton">
+                        Open Discussion
+                    </a>
+                </div>
+
+                @if (Model.RecentComments.Count == 0)
+                {
+                    <div class="mt-5 rounded-xl bg-slate-50 p-5 text-center">
+                        <p class="text-sm text-slate-500">
+                            No comments are available yet.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-5 divide-y divide-slate-100">
+
+                        @foreach (var comment in Model.RecentComments)
+                        {
+                            <article class="py-5">
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-bold text-slate-700">
+                                        @(comment.AuthorId == issue.ReporterId
+                                            ? "Report Owner"
+                                            : $"User #{comment.AuthorId}")
+                                    </span>
+
+                                    @if (comment.IsInternal)
+                                    {
+                                        <span class="@badge border-amber-200 bg-amber-50 text-amber-800">
+                                            Internal Note
+                                        </span>
+                                    }
+                                </div>
+
+                                <p class="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">@comment.Content</p>
+
+                                <p class="mt-2 text-xs text-slate-400">
+                                    @comment.CreatedAt.ToString("dd MMM yyyy · HH:mm") UTC
+                                </p>
+                            </article>
+                        }
+                    </div>
+                }
+            </section>
+
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="space-y-6">
+
+            <!-- ISSUE INFORMATION -->
+            <section class="@panel p-6">
+
+                <h2 class="@heading">Report Information</h2>
+
+                <div class="mt-5 divide-y divide-slate-100">
+
+                    <div class="flex justify-between gap-3 py-3">
+                        <span class="text-xs text-slate-500">Issue ID</span>
+                        <span class="issue-detail-value">#@issue.Id</span>
+                    </div>
+
+                    <div class="flex justify-between gap-3 py-3">
+                        <span class="text-xs text-slate-500">Category</span>
+                        <span class="issue-detail-value text-right">
+                            @Model.CategoryName
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between gap-3 py-3">
+                        <span class="text-xs text-slate-500">Issue Type</span>
+                        <span class="issue-detail-value">
+                            @(Model.IsPublic ? "Public Civic" : "Personal / Private")
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between gap-3 py-3">
+                        <span class="text-xs text-slate-500">Reporter</span>
+                        <span class="issue-detail-value">
+                            @(Model.IsOwner ? "You" : Model.ReporterName)
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between gap-3 py-3">
+                        <span class="text-xs text-slate-500">Priority</span>
+                        <span class="issue-detail-value">
+                            @issue.PriorityName
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between gap-3 py-3">
+                        <span class="text-xs text-slate-500">Created</span>
+                        <span class="issue-detail-value">
+                            @issue.CreatedAt.ToString("dd MMM yyyy")
+                        </span>
+                    </div>
+
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <div class="flex justify-between gap-3 py-3">
+                            <span class="text-xs text-slate-500">Updated</span>
+                            <span class="issue-detail-value">
+                                @Model.UpdatedAt.Value.ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+                    }
+
+                    @if (Model.ModeratedAt.HasValue)
+                    {
+                        <div class="flex justify-between gap-3 py-3">
+                            <span class="text-xs text-slate-500">Moderated</span>
+                            <span class="issue-detail-value">
+                                @Model.ModeratedAt.Value.ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+                    }
+
+                    @if (Model.ResolvedAt.HasValue)
+                    {
+                        <div class="flex justify-between gap-3 py-3">
+                            <span class="text-xs text-slate-500">Resolved</span>
+                            <span class="issue-detail-value">
+                                @Model.ResolvedAt.Value.ToString("dd MMM yyyy")
+                            </span>
+                        </div>
+                    }
+
+                </div>
+            </section>
+
+            <!-- ACTIONS -->
+            <section class="@panel p-6">
+
+                <h2 class="@heading">Available Actions</h2>
+
+                <p class="@subtitle">
+                    Actions depend on your role and the current issue status.
+                </p>
+
+                <div class="mt-5 flex flex-col gap-3">
+
+                    @if (Model.CanEdit)
+                    {
+                        <a asp-controller="Issue"
+                           asp-action="Edit"
+                           asp-route-id="@issue.Id"
+                           class="@primaryButton">
+                            @(Model.CanResubmit ? "Correct & Resubmit" : "Edit Issue")
+                        </a>
+                    }
+
+                    @if (Model.IsOwner && Model.IsPublic)
+                    {
+                        <a asp-controller="IssueModeration"
+                           asp-action="Mine"
+                           class="@outlineButton">
+                            My Submission Status
+                        </a>
+                    }
+
+                    @if (Model.IsAdmin && Model.IsPublic)
+                    {
+                        @if (Model.CanModerate && moderationPending)
+                        {
+                            <a asp-controller="IssueModeration"
+                               asp-action="Pending"
+                               class="@primaryButton">
+                                Open Approval Queue
+                            </a>
+                        }
+
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="AdminQueue"
+                           class="@outlineButton">
+                            Operational Review Queue
+                        </a>
+                    }
+
+                    @if (Model.CanStartWork)
+                    {
+                        <form asp-controller="IssueWorkflow"
+                              asp-action="StartWork"
+                              asp-route-id="@issue.Id"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="@primaryButton w-full">
+                                Start Work
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.CanResolve)
+                    {
+                        <form asp-controller="IssueWorkflow"
+                              asp-action="Resolve"
+                              asp-route-id="@issue.Id"
+                              method="post"
+                              onsubmit="return confirm('Mark this issue as resolved?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="@primaryButton w-full">
+                                Mark Resolved
+                            </button>
+                        </form>
+                    }
+
+                    @if (Model.IsStaff)
+                    {
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="MyAssignments"
+                           class="@outlineButton">
+                            My Assignments
+                        </a>
+                    }
+
+                    <a asp-controller="IssueComment"
+                       asp-action="Index"
+                       asp-route-issueId="@issue.Id"
+                       class="@outlineButton">
+                        Open Discussion
+                    </a>
+
+                    @if (Model.CanViewWorkflowHistory)
+                    {
+                        <a asp-controller="IssueWorkflow"
+                           asp-action="History"
+                           asp-route-id="@issue.Id"
+                           class="@outlineButton">
+                            Workflow History
+                        </a>
+                    }
+
+                    @if (Model.CanArchive)
+                    {
+                        <form asp-controller="Issue"
+                              asp-action="Archive"
+                              asp-route-id="@issue.Id"
+                              method="post"
+                              onsubmit="return confirm('Archive this report?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="@dangerButton w-full">
+                                Archive Issue
+                            </button>
+                        </form>
+                    }
+
+                    <a asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="@outlineButton">
+                        Back to Dashboard
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- PRIVACY -->
+            <section class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+
+                <h3 class="text-sm font-bold text-emerald-900">
+                    Report Privacy
+                </h3>
+
+                <p class="mt-2 text-xs leading-7 text-emerald-800">
+                    @(Model.IsPublic
+                        ? "Public civic reports require authorization and must meet the publication rules before appearing in community interfaces."
+                        : "Personal/Private reports are restricted to their owner and separately authorized users.")
+                </p>
+
+                <p class="mt-3 text-xs text-emerald-800">
+                    Attached photographs are accessed through a protected server endpoint.
+                </p>
+            </section>
+
+        </aside>
+    </div>
+</div>
+
+<!-- FULL-SCREEN IMAGE VIEWER -->
+<div id="issuePhotoModal"
+     class="issue-photo-modal"
+     hidden
+     role="dialog"
+     aria-modal="true"
+     aria-label="Evidence picture viewer">
+
+    <button type="button"
+            id="closeIssuePhoto"
+            class="issue-photo-close">
+        Close ✕
+    </button>
+
+    <div class="text-center">
+        <img id="activeIssuePhoto"
+             src=""
+             alt="Selected issue evidence picture" />
+
+        <p id="activeIssuePhotoName"
+           class="mt-3 text-sm text-white">
+        </p>
+    </div>
+
+    <div class="issue-photo-controls">
+        <button type="button" id="previousIssuePhoto">
+            ← Previous
+        </button>
+
+        <span id="issuePhotoPosition"></span>
+
+        <button type="button" id="nextIssuePhoto">
+            Next →
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // ====================================
+            // ISSUE LOCATION MAP
+            // ====================================
+
+            const mapElement =
+                document.getElementById("issueDetailsMap");
+
+            if (mapElement) {
+                const latitude =
+                    Number(mapElement.dataset.latitude);
+
+                const longitude =
+                    Number(mapElement.dataset.longitude);
+
+                const errorElement =
+                    document.getElementById("issueMapError");
+
+                if (
+                    typeof L !== "undefined" &&
+                    Number.isFinite(latitude) &&
+                    Number.isFinite(longitude) &&
+                    latitude >= -90 &&
+                    latitude <= 90 &&
+                    longitude >= -180 &&
+                    longitude <= 180
+                ) {
+                    const map = L.map("issueDetailsMap", {
+                        scrollWheelZoom: false
+                    }).setView(
+                        [latitude, longitude],
+                        16
+                    );
+
+                    L.tileLayer(
+                        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                        {
+                            maxZoom: 19,
+                            attribution:
+                                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                        }
+                    ).addTo(map);
+
+                    L.marker(
+                        [latitude, longitude]
+                    )
+                    .addTo(map)
+                    .bindPopup("Reported Issue Location");
+
+                    window.addEventListener("resize", function () {
+                        map.invalidateSize();
+                    });
+
+                    setTimeout(function () {
+                        map.invalidateSize();
+                    }, 150);
+                } else {
+                    mapElement.style.display = "none";
+
+                    if (errorElement) {
+                        errorElement.textContent =
+                            "Map is unavailable. The saved coordinates remain visible.";
+                    }
+                }
+            }
+
+            // ====================================
+            // EVIDENCE IMAGE GALLERY
+            // ====================================
+
+            const photoButtons = Array.from(
+                document.querySelectorAll(".issue-detail-photo")
+            );
+
+            const modal =
+                document.getElementById("issuePhotoModal");
+
+            const activeImage =
+                document.getElementById("activeIssuePhoto");
+
+            const activeName =
+                document.getElementById("activeIssuePhotoName");
+
+            const positionText =
+                document.getElementById("issuePhotoPosition");
+
+            const closeButton =
+                document.getElementById("closeIssuePhoto");
+
+            const previousButton =
+                document.getElementById("previousIssuePhoto");
+
+            const nextButton =
+                document.getElementById("nextIssuePhoto");
+
+            let currentIndex = 0;
+            let previousFocus = null;
+
+            function showImage(index) {
+                if (photoButtons.length === 0) {
+                    return;
+                }
+
+                currentIndex =
+                    (index + photoButtons.length) %
+                    photoButtons.length;
+
+                const selected = photoButtons[currentIndex];
+
+                activeImage.src =
+                    selected.dataset.imageUrl;
+
+                activeImage.alt =
+                    selected.dataset.imageName ||
+                    "Issue evidence picture";
+
+                activeName.textContent =
+                    selected.dataset.imageName || "";
+
+                positionText.textContent =
+                    (currentIndex + 1) +
+                    " / " +
+                    photoButtons.length;
+            }
+
+            function openGallery(index) {
+                previousFocus = document.activeElement;
+
+                showImage(index);
+
+                modal.hidden = false;
+                document.body.style.overflow = "hidden";
+
+                closeButton.focus();
+            }
+
+            function closeGallery() {
+                modal.hidden = true;
+
+                activeImage.removeAttribute("src");
+
+                document.body.style.overflow = "";
+
+                if (previousFocus &&
+                    typeof previousFocus.focus === "function") {
+                    previousFocus.focus();
+                }
+            }
+
+            photoButtons.forEach(function (button, index) {
+                button.addEventListener("click", function () {
+                    openGallery(index);
+                });
+            });
+
+            closeButton.addEventListener("click", closeGallery);
+
+            previousButton.addEventListener("click", function () {
+                showImage(currentIndex - 1);
+            });
+
+            nextButton.addEventListener("click", function () {
+                showImage(currentIndex + 1);
+            });
+
+            modal.addEventListener("click", function (event) {
+                if (event.target === modal) {
+                    closeGallery();
+                }
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (modal.hidden) {
+                    return;
+                }
+
+                if (event.key === "Escape") {
+                    closeGallery();
+                }
+
+                if (event.key === "ArrowLeft") {
+                    showImage(currentIndex - 1);
+                }
+
+                if (event.key === "ArrowRight") {
+                    showImage(currentIndex + 1);
+                }
+
+                if (event.key === "Tab") {
+                    const controls = [
+                        closeButton,
+                        previousButton,
+                        nextButton
+                    ];
+
+                    const first = controls[0];
+                    const last = controls[controls.length - 1];
+
+                    if (event.shiftKey &&
+                        document.activeElement === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (
+                        !event.shiftKey &&
+                        document.activeElement === last
+                    ) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                }
+            });
+
+        })();
+    </script>
+}

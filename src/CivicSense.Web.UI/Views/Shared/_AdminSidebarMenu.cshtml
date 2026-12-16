@@ -1,0 +1,223 @@
+@model string
+@using System.Linq
+@using System.Collections.Generic
+@using System.Security.Claims
+@using CivicSense.Entities
+@inject CivicSense.Facade.Interface.IPermissionService Permissions
+
+@{
+    bool mobile = Model == "mobile";
+
+    string currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    string currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    int.TryParse(
+        User.FindFirstValue(ClaimTypes.NameIdentifier),
+        out int actorId);
+
+    bool canModerate = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.ModerateIssues);
+
+    bool canCategories = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.ManageCategories);
+
+    bool canAccess = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.ManageAccess);
+
+    bool canReviewProviders = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.ProvidersReview);
+
+    bool canAssignProviders = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.ProvidersAssign);
+
+    bool canVerifyProviders = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.ProvidersVerify);
+
+    bool canViewProviders = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.ProvidersView);
+
+    bool canFeedback = actorId > 0 &&
+        await Permissions.HasPermissionAsync(
+            actorId, PermissionCodes.FeedbackModerate);
+
+    var civic = new List<(string Text, string Controller, string Action)>();
+
+    if (canModerate)
+    {
+        civic.Add(("Submission Approval", "IssueModeration", "Pending"));
+    }
+
+    civic.Add(("Normal Review Queue", "IssueWorkflow", "AdminQueue"));
+
+    if (canCategories)
+    {
+        civic.Add(("Manage Categories", "Category", "Index"));
+    }
+
+    if (canModerate || canCategories)
+    {
+        civic.Add(("Delegated Operations", "DelegatedOperations", "Index"));
+    }
+
+    var services = new List<(string Text, string Controller, string Action)>();
+
+    if (canViewProviders)
+    {
+        services.Add(("Provider Directory", "ServiceProvider", "Index"));
+    }
+
+    if (canReviewProviders)
+    {
+        services.Add(("Provider Applications", "ServiceProvider", "Verify"));
+        services.Add(("Application Decisions", "ProviderApplicationWorkflow", "Queue"));
+    }
+
+    if (canReviewProviders || canAssignProviders)
+    {
+        services.Add(("Private Issue Review", "PrivateService", "Index"));
+    }
+
+    if (canAssignProviders || canVerifyProviders)
+    {
+        services.Add(("Provider Offboarding", "ProviderOffboarding", "Index"));
+    }
+
+    var access = new List<(string Text, string Controller, string Action)>();
+
+    if (canAccess)
+    {
+        access.Add(("Manage Users", "AccessAdmin", "Users"));
+        access.Add(("Manage Roles", "AccessAdmin", "Roles"));
+        access.Add(("Permission Groups", "AccessAdmin", "Groups"));
+    }
+
+    var payments = new List<(string Text, string Controller, string Action)>
+    {
+        ("Payment Monitoring", "PaymentManagement", "Index")
+    };
+
+    var community = new List<(string Text, string Controller, string Action)>
+    {
+        ("Community Feed", "Community", "Index")
+    };
+
+    if (canFeedback)
+    {
+        community.Add(("Feedback & Ratings", "Feedback", "All"));
+    }
+
+    var account = new List<(string Text, string Controller, string Action)>
+    {
+        ("Notifications", "Notification", "Index"),
+        ("Privacy & Safety", "Home", "Privacy"),
+        ("Public Landing Page", "Home", "Index")
+    };
+
+    var groups =
+        new List<(
+            string Key,
+            string Title,
+            List<(string Text, string Controller, string Action)> Links
+        )>
+        {
+            ("civic", "Civic Operations", civic),
+            ("services", "Private Services", services),
+            ("access", "Access Control", access),
+            ("payments", "Payments", payments),
+            ("community", "Community", community),
+            ("account", "Account", account)
+        };
+
+    string itemStyle = mobile
+        ? "mb-1 block rounded-lg px-3 py-2 text-xs font-semibold no-underline!"
+        : "my-[3px] block rounded-lg px-3 py-[10px] text-xs font-semibold no-underline!";
+
+    string normalStyle = mobile
+        ? "text-[#405871]! hover:bg-[#edf3fb]"
+        : "text-[#b8c8d9]! hover:bg-[#23364e] hover:text-white!";
+
+    string selectedStyle = mobile
+        ? "bg-[#e5eef8] text-[#174b72]!"
+        : "bg-[#28436a] text-white!";
+
+    string groupStyle = mobile
+        ? "mb-2 rounded-lg border border-slate-200 bg-white"
+        : "mb-2 rounded-lg border border-white/10 bg-[#16253a]";
+
+    string summaryStyle = mobile
+        ? "cursor-pointer px-3 py-3 text-xs font-bold text-[#30465f]"
+        : "cursor-pointer px-3 py-3 text-xs font-bold text-[#dce6f3]";
+}
+
+<!-- CIVICSENSE_UNIFIED_ADMIN_MENU -->
+
+<div class="@(mobile ? "px-1 py-1" : "flex-1 px-[13px] py-[23px]")">
+
+    <a asp-controller="AdminDashboard"
+       asp-action="Index"
+       aria-current="@(currentController == "AdminDashboard" ? "page" : null)"
+       class="@itemStyle @(currentController == "AdminDashboard" ? selectedStyle : normalStyle)">
+        Dashboard
+    </a>
+
+    @foreach (var group in groups)
+    {
+        if (group.Links.Count == 0)
+        {
+            continue;
+        }
+
+        bool groupActive = group.Links.Any(link =>
+            link.Controller.Equals(
+                currentController,
+                StringComparison.OrdinalIgnoreCase));
+
+        <details data-cs-admin-group="@group.Key"
+                 data-cs-active="@(groupActive ? "true" : "false")"
+                 open="@groupActive"
+                 class="@groupStyle">
+
+            <summary class="@summaryStyle">
+                @group.Title
+            </summary>
+
+            <div class="pb-2 pl-2 pr-1">
+
+                @foreach (var link in group.Links)
+                {
+                    bool activeLink =
+                        link.Controller.Equals(
+                            currentController,
+                            StringComparison.OrdinalIgnoreCase)
+                        &&
+                        (
+                            link.Controller != "AccessAdmin"
+                            ||
+                            link.Action == currentAction
+                            ||
+                            currentAction.StartsWith("Edit", StringComparison.OrdinalIgnoreCase)
+                        );
+
+                    <a asp-controller="@link.Controller"
+                       asp-action="@link.Action"
+                       aria-current="@(activeLink ? "page" : null)"
+                       class="@itemStyle @(activeLink ? selectedStyle : normalStyle)">
+                        @link.Text
+                    </a>
+                }
+
+            </div>
+        </details>
+    }
+
+</div>

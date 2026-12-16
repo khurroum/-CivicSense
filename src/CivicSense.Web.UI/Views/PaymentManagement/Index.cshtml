@@ -1,0 +1,108 @@
+@model List<CivicSense.Entities.PaymentTransaction>
+@using CivicSense.Entities
+
+@{
+    ViewData["Title"] = "Payment Monitoring";
+}
+
+<div class="mx-auto max-w-6xl space-y-6 pb-12">
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-blue-700">
+            CIVICSENSE / ADMINISTRATION
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            Payment Monitoring
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Review the most recent 200 recorded service transactions.
+        </p>
+    </header>
+
+@* CIVICSENSE_K2_ADMIN_LINK *@
+
+<a asp-controller="ManualPayments"
+   asp-action="Queue"
+   class="inline-block rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white">
+    Review Pending Payments
+</a>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+        @if (Model.Count == 0)
+        {
+            <div class="p-8 text-center">
+                <p class="font-bold text-slate-700">
+                    No payment records found.
+                </p>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    Payments will appear here after transaction
+                    recording is implemented.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="bg-slate-50 text-xs text-slate-500">
+                        <tr>
+                            <th class="px-5 py-4">Transaction</th>
+                            <th class="px-5 py-4">Service Request</th>
+                            <th class="px-5 py-4">Resident</th>
+                            <th class="px-5 py-4">Amount</th>
+                            <th class="px-5 py-4">Status</th>
+                            <th class="px-5 py-4">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-100">
+
+                        @foreach (var payment in Model)
+                        {
+                            <tr>
+                                <td class="px-5 py-4">
+                                    #@payment.Id
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    #@payment.ServiceRequestId
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    @payment.ServiceRequest.User.FullName
+                                </td>
+
+                                <td class="px-5 py-4 font-semibold">
+                                    ৳@payment.Amount.ToString("N2")
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    @PaymentStatusLookup.NameOf(payment.Status)
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    <a asp-action="Details"
+                                       asp-route-requestId="@payment.ServiceRequestId"
+                                       class="font-bold text-blue-700 hover:underline">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <p class="text-xs text-slate-500">
+        This is a monitoring interface, not a payment gateway.
+        All payment status changes will require a separate
+        authorized and auditable workflow.
+    </p>
+</div>

@@ -1,17 +1,13 @@
-﻿@model CivicSense.Entities.ServiceProvider
+@model CivicSense.Entities.ServiceProvider
 
 @{
     ViewData["Title"] = "My Provider Application";
 
     bool hasApplication = Model != null;
 
-    bool approved = hasApplication && Model.IsVerified;
+    bool approved = Model?.IsVerified == true;
 
-    bool rejected =
-        hasApplication &&
-        !approved &&
-        !string.IsNullOrWhiteSpace(
-            Model.ApplicationRejectionReason);
+    bool rejected = !approved && !string.IsNullOrWhiteSpace(Model?.ApplicationRejectionReason);
 }
 
 <div class="mx-auto max-w-3xl space-y-6 pb-12">
@@ -58,7 +54,7 @@
 
                 <div>
                     <p class="text-xs font-bold text-slate-500">
-                        APPLICATION #@Model.Id
+                        APPLICATION #@(Model?.Id)
                     </p>
 
                     <h2 class="mt-2 text-xl font-bold text-slate-900">

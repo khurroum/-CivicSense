@@ -11,6 +11,7 @@ using CivicSense.Web.UI.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -246,6 +247,31 @@ builder.Services.Configure<
         CivicSense.Web.UI.Security.AdminWorkflowNotificationFilter>();
 });
 
+// CIVICSENSE GEMINI PHOTO RATE LIMITING
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = 429;
+
+    options.AddPolicy("civic-photo-suggestion", context =>
+        System.Threading.RateLimiting.RateLimitPartition
+            .GetFixedWindowLimiter(
+                context.User.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier
+                )?.Value
+                ?? context.Connection.RemoteIpAddress?.ToString()
+                ?? "anonymous",
+
+                _ => new System.Threading.RateLimiting
+                    .FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 10,
+                    Window = TimeSpan.FromMinutes(10),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                }));
+});
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -262,6 +288,7 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 // ==========================================
 // PERMISSION CATALOGUE SEED

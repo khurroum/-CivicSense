@@ -815,11 +815,30 @@ namespace CivicSense.DataAccess.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("ReviewNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("ServiceRequestId")
                         .HasColumnType("int");
 
                     b.Property<byte>("Status")
                         .HasColumnType("tinyint");
+
+                    b.Property<int?>("SubmittedByUserId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -827,9 +846,11 @@ namespace CivicSense.DataAccess.Migrations
                         .IsUnique()
                         .HasFilter("[GatewayTransactionId] IS NOT NULL");
 
-                    b.HasIndex("ServiceRequestId");
-
                     b.HasIndex("Status");
+
+                    b.HasIndex(new[] { "ServiceRequestId" }, "IX_PaymentTransactions_OneActivePaymentPerRequest")
+                        .IsUnique()
+                        .HasFilter("[Status] IN (1, 3)");
 
                     b.ToTable("PaymentTransactions", t =>
                         {

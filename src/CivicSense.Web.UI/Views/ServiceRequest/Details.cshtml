@@ -1,4 +1,4 @@
-﻿@model CivicSense.Entities.ServiceRequest
+@model CivicSense.Entities.ServiceRequest
 @using CivicSense.Entities
 
 @{
@@ -141,7 +141,36 @@
         </div>
     </section>
 
+    <!-- PAYMENT MANAGEMENT -->
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+
+            <div>
+                <h2 class="text-lg font-bold text-slate-900">
+                    Payment Management
+                </h2>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    View the payment status and transaction
+                    history for this service request.
+                </p>
+            </div>
+
+            <a asp-controller="PaymentManagement"
+               asp-action="Details"
+               asp-route-requestId="@Model.Id"
+               class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                View Payment History
+            </a>
+
+        </div>
+
+    </section>
+
     <!-- WORKFLOW ACTIONS -->
+
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
         <h2 class="text-lg font-extrabold text-slate-900">

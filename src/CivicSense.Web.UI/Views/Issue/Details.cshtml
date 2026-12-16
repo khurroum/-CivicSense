@@ -1,4 +1,4 @@
-﻿
+
 @model CivicSense.Web.UI.Models.IssueDetailsViewModel
 @using CivicSense.Entities
 @using System.Globalization
@@ -12,13 +12,9 @@
         issue.Latitude.HasValue &&
         issue.Longitude.HasValue;
 
-    string latitude = hasCoordinates
-        ? issue.Latitude.Value.ToString(CultureInfo.InvariantCulture)
-        : "";
+    string latitude = issue.Latitude?.ToString(CultureInfo.InvariantCulture) ?? "";
 
-    string longitude = hasCoordinates
-        ? issue.Longitude.Value.ToString(CultureInfo.InvariantCulture)
-        : "";
+    string longitude = issue.Longitude?.ToString(CultureInfo.InvariantCulture) ?? "";
 
     bool moderationPending =
         Model.IsPublic &&

@@ -495,6 +495,14 @@ namespace CivicSense.DataAccess
                     t.HasCheckConstraint(
                         "CK_PaymentTransactions_Amount",
                         "[Amount] > 0"));
+
+
+                entity.HasIndex(
+                        x => x.ServiceRequestId,
+                        "IX_PaymentTransactions_OneActivePaymentPerRequest")
+                    .IsUnique()
+                    .HasFilter("[Status] IN (1, 3)");
+
             });
 
             // Existing normalized lookup tables.

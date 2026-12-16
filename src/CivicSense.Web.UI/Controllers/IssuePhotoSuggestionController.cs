@@ -1,4 +1,4 @@
-﻿
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using CivicSense.DataAccess;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace CivicSense.Web.UI.Controllers;
@@ -35,6 +36,7 @@ public sealed class IssuePhotoSuggestionController : Controller
     }
 
     [HttpPost("Analyze")]
+    [EnableRateLimiting("civic-photo-suggestion")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(3 * 1024 * 1024)]
     public async Task<IActionResult> Analyze(

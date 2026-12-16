@@ -1,0 +1,75 @@
+@model List<CivicSense.Entities.ServiceRequest>
+@using CivicSense.Entities
+@using System.Linq
+
+@{
+    ViewData["Title"] = "My Payments";
+}
+
+<div class="mx-auto max-w-5xl space-y-6 pb-12">
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            CIVICSENSE / PRIVATE SERVICES
+        </p>
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            My Payments
+        </h1>
+        <p class="mt-2 text-sm text-slate-500">
+            View payment records for your service requests.
+        </p>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="rounded-2xl border border-slate-200 bg-white p-6">
+            No service requests with payment information yet.
+        </div>
+    }
+    else
+    {
+        @foreach (var request in Model)
+        {
+            var payment = request.Payments
+                .OrderByDescending(x => x.CreatedAt)
+                .ThenByDescending(x => x.Id)
+                .FirstOrDefault();
+
+            bool accepted = request.Quotation?.Status ==
+                ServiceQuotation.Accepted;
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900">
+                    Service Request #@request.Id
+                </h2>
+                <p class="mt-2 text-sm text-slate-500">
+                    @request.ServiceProvider.BusinessName
+                </p>
+                <p class="mt-3 text-sm">
+                    Accepted quotation:
+                    <strong>
+                        @(accepted
+                            ? "৳" + request.Quotation!.Amount.ToString("N2")
+                            : "Not accepted")
+                    </strong>
+                </p>
+                <p class="mt-2 text-sm">
+                    Payment status:
+                    <strong>
+                        @(payment == null
+                            ? "No payment recorded"
+                            : PaymentStatusLookup.NameOf(payment.Status))
+                    </strong>
+                </p>
+                <a asp-controller="PaymentManagement"
+                   asp-action="Details"
+                   asp-route-requestId="@request.Id"
+                   class="mt-4 inline-block rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                    View Payment History
+                </a>
+            </section>
+        }
+    }
+    <p class="text-xs text-slate-500">
+        Payment records are read-only until the K2 verification workflow is added.
+    </p>
+</div>

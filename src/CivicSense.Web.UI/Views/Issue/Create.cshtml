@@ -342,7 +342,7 @@
             <div id="civicPrivateServiceFields"
                  class="mt-5 @(initiallyPrivate ? "" : "hidden")">
 
-                @* PrivateServiceFields component temporarily disabled to diagnose HTTP 500 *@
+                @await Component.InvokeAsync("PrivateServiceFields", new { issue = Model })
 
             </div>
 
@@ -626,12 +626,6 @@
                         "hidden",
                         !isPrivate
                     );
-
-                    privateFields.querySelectorAll(
-                        "input, select, textarea"
-                    ).forEach(element => {
-                        element.disabled = !isPrivate;
-                    });
                 }
             }
 
