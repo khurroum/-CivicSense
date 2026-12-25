@@ -1,4 +1,4 @@
-
+﻿
 using CivicSense.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -74,6 +74,8 @@ namespace CivicSense.DataAccess
 
                 entity.Property(x => x.CreatedAt)
                     .HasColumnType("datetime2");
+entity.Property(x => x.VoiceCommandsEnabled)
+                    .HasDefaultValue(false);
             });
 
             // 2. CATEGORY
@@ -526,7 +528,6 @@ namespace CivicSense.DataAccess
 
                 entity.Property(x => x.CreatedAt)
                     .HasColumnType("datetime2");
-
                 entity.HasIndex(x => new
                 {
                     x.PreviousProviderId,

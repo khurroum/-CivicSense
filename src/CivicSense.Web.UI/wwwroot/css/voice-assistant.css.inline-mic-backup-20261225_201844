@@ -1,0 +1,49 @@
+﻿/* CIVICSENSE_VOICE_ASSISTANT_CSS_V1 */
+
+.cs-voice-control {
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#cs-voice-commands-toggle[data-enabled="true"] {
+    background: rgba(22, 163, 74, 0.16);
+    border-color: #16a34a;
+    color: #16a34a;
+}
+
+#cs-voice-commands-toggle:disabled,
+#cs-dictation-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+#cs-voice-feedback {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 99999;
+    max-width: min(420px, calc(100vw - 36px));
+    padding: 13px 18px;
+    border: 1px solid rgba(100, 116, 139, 0.35);
+    border-radius: 12px;
+    background: #172536;
+    color: #ffffff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#cs-voice-feedback[data-visible="false"] {
+    display: none;
+}
+
+#cs-voice-feedback[data-error="true"] {
+    border-color: #dc6b6b;
+}
+
+@media (max-width: 700px) {
+    .cs-voice-control span:not(:first-child) {
+        display: none;
+    }
+}

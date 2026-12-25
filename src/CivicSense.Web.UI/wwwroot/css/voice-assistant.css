@@ -1,0 +1,246 @@
+﻿/* CIVICSENSE_VOICE_ASSISTANT_CSS_V1 */
+
+.cs-voice-control {
+    gap: 6px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#cs-voice-commands-toggle[data-enabled="true"] {
+    background: rgba(22, 163, 74, 0.16);
+    border-color: #16a34a;
+    color: #16a34a;
+}
+
+#cs-voice-commands-toggle:disabled,
+#cs-dictation-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+#cs-voice-feedback {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 99999;
+    max-width: min(420px, calc(100vw - 36px));
+    padding: 13px 18px;
+    border: 1px solid rgba(100, 116, 139, 0.35);
+    border-radius: 12px;
+    background: #172536;
+    color: #ffffff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#cs-voice-feedback[data-visible="false"] {
+    display: none;
+}
+
+#cs-voice-feedback[data-error="true"] {
+    border-color: #dc6b6b;
+}
+
+@media (max-width: 700px) {
+    .cs-voice-control span:not(:first-child) {
+        display: none;
+    }
+}
+
+/* CIVICSENSE_INLINE_FIELD_MICROPHONES_V1 */
+
+/* A separate microphone beside each typing field */
+.cs-voice-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+}
+
+.cs-voice-field > .cs-voice-input {
+    flex: 1 1 0%;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.cs-voice-field > label {
+    flex: 1 1 0%;
+    min-width: 0;
+}
+
+.cs-voice-field > label .cs-voice-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Microphone button */
+.cs-inline-mic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #111827;
+    cursor: pointer;
+    transition: background .18s ease, color .18s ease;
+}
+
+.cs-inline-mic svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+}
+
+.cs-inline-mic:hover {
+    background: rgba(100, 116, 139, .12);
+}
+
+.cs-inline-mic:focus-visible {
+    outline: 2px solid #16a34a;
+    outline-offset: 2px;
+}
+
+/* Active recording state */
+.cs-inline-mic.cs-mic-listening {
+    color: #dc2626;
+    background: rgba(220, 38, 38, .12);
+    animation: cs-mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes cs-mic-pulse {
+    50% {
+        box-shadow: 0 0 0 6px rgba(220, 38, 38, .08);
+    }
+}
+
+@media (max-width: 480px) {
+    .cs-voice-field {
+        gap: 5px;
+    }
+
+    .cs-inline-mic {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cs-inline-mic.cs-mic-listening {
+        animation: none;
+    }
+}
+
+
+/* CIVICSENSE_MIC_THEME_AWARE_V2 */
+
+/* Common microphone styling */
+.cs-voice-field .cs-inline-mic {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    height: 40px !important;
+
+    padding: 0 !important;
+
+    color: var(--ink, #182e29) !important;
+    background: transparent !important;
+
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+
+    opacity: 1 !important;
+    cursor: pointer !important;
+
+    transition:
+        color .2s ease,
+        background .2s ease,
+        border-color .2s ease !important;
+}
+
+/* Microphone icon */
+.cs-voice-field .cs-inline-mic svg {
+    width: 22px !important;
+    height: 22px !important;
+
+    stroke: currentColor !important;
+    fill: none !important;
+
+    opacity: 1 !important;
+}
+
+/* LIGHT MODE */
+html[data-theme="light"] .cs-voice-field .cs-inline-mic {
+    color: var(--ink, #182e29) !important;
+}
+
+html[data-theme="light"] .cs-voice-field .cs-inline-mic:hover {
+    color: var(--green, #244d40) !important;
+    background: var(--paper-deep, #e9e9df) !important;
+}
+
+/* DARK MODE */
+html[data-theme="dark"] .cs-voice-field .cs-inline-mic {
+    color: var(--ink, #e8eee8) !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+html[data-theme="dark"] .cs-voice-field .cs-inline-mic svg {
+    stroke: var(--ink, #e8eee8) !important;
+}
+
+html[data-theme="dark"] .cs-voice-field .cs-inline-mic:hover {
+    color: var(--green-deep, #d5e4ce) !important;
+    background: var(--paper-deep, #1a251e) !important;
+    border-color: var(--line, #344239) !important;
+}
+
+/* RECORDING ACTIVE STATE - BOTH THEMES */
+.cs-voice-field .cs-inline-mic.cs-mic-listening {
+    color: var(--coral, #ef8a70) !important;
+    background: var(--clay-card, #f0e4d8) !important;
+    border-color: var(--coral, #ef8a70) !important;
+}
+
+/* Dark recording state */
+html[data-theme="dark"] .cs-voice-field
+.cs-inline-mic.cs-mic-listening {
+    color: var(--coral, #e9a28b) !important;
+    background: var(--clay-card, #30251f) !important;
+    border-color: var(--coral, #e9a28b) !important;
+}
+
+/* Keyboard focus */
+.cs-voice-field .cs-inline-mic:focus-visible {
+    outline: 2px solid var(--green, #244d40) !important;
+    outline-offset: 3px !important;
+}
+
+/* Disabled state */
+.cs-voice-field .cs-inline-mic:disabled {
+    opacity: .45 !important;
+    cursor: not-allowed !important;
+}
+
+/* Small screens */
+@media (max-width: 480px) {
+    .cs-voice-field .cs-inline-mic {
+        flex-basis: 36px !important;
+        width: 36px !important;
+        height: 36px !important;
+    }
+}

@@ -21,6 +21,7 @@
         public int? CustomRoleId { get; set; }
 
         public bool IsActive { get; set; } = true;
+public bool VoiceCommandsEnabled { get; set; } = false;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

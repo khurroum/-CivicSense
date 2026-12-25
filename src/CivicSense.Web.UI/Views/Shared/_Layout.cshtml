@@ -1,4 +1,4 @@
-@using System
+﻿@using System
 @using System.Security.Claims
 @{
     var pageTitle = ViewData["Title"]?.ToString() ?? "CivicSense AI";
@@ -34,11 +34,18 @@
 @await RenderSectionAsync("Styles", required: false)
 <meta name="cc-page-styles-end" content="" />
     <link rel="stylesheet" href="~/css/civicsense-theme-contrast.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/voice-assistant.css" asp-append-version="true" />
 </head>
 <body class="cc-body antialiased">
 @if (signedIn)
 {
     <div id="cc-shell" class="cc-shell" data-role="@role" data-sidebar-collapsed="false" data-sidebar-open="false">
+@if (role == "Admin")
+        {
+            <form id="csVoiceAntiForgery" hidden>
+                @Html.AntiForgeryToken()
+            </form>
+        }
         <button type="button" class="cc-backdrop" data-cc-backdrop aria-label="Close navigation"></button>
         <aside class="cc-sidebar" id="cc-sidebar" aria-label="@role navigation">
             <div class="cc-brand-row">
@@ -86,6 +93,20 @@
                     <a asp-controller="Notification" asp-action="Index" class="cc-icon-button" aria-label="Notifications" title="Notifications">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
                     </a>
+@if (role == "Admin")
+                    {
+                        <button type="button"
+                                id="cs-voice-commands-toggle"
+                                class="cc-icon-button cs-voice-control"
+                                data-enabled="false"
+                                aria-pressed="false"
+                                title="Enable or disable Admin voice commands">
+                            <span aria-hidden="true">🎙</span>
+                            <span id="cs-voice-commands-label">
+                                Voice commands OFF
+                            </span>
+                        </button>
+                    }
                     <details class="cc-profile">
                         <summary aria-label="Open account menu"><span class="cc-avatar">@initial</span><span class="cc-profile-name"><strong>@name</strong><small>@role</small></span><span class="cc-chevron"></span></summary>
                         <div class="cc-profile-panel">
@@ -113,5 +134,12 @@ else
     @await RenderSectionAsync("Scripts", required: false)
 </div>
 <script src="~/js/civicsense-campus.js" asp-append-version="true"></script>
+<script src="~/js/voice-assistant.js" asp-append-version="true"></script>
+<div id="cs-voice-feedback"
+     role="status"
+     aria-live="polite"
+     aria-atomic="true"
+     data-visible="false">
+</div>
 </body>
 </html>
