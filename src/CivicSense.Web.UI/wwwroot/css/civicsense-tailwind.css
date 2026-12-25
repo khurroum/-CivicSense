@@ -266,6 +266,9 @@
   .\!visible {
     visibility: visible !important;
   }
+  .collapse {
+    visibility: collapse;
+  }
   .visible {
     visibility: visible;
   }
@@ -1103,9 +1106,6 @@
   }
   .w-\[260px\] {
     width: 260px;
-  }
-  .w-\[calc\(100\%-26px\)\] {
-    width: calc(100% - 26px);
   }
   .w-\[min\(100\%_-_48px\,_1200px\)\] {
     width: min(100% - 48px, 1200px);

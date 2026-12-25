@@ -1,0 +1,157 @@
+﻿@model CivicSense.Entities.ServiceProvider
+
+@{
+    ViewData["Title"] = "My Provider Application";
+
+    bool canReceiveAssignments =
+        ViewBag.CanReceiveAssignments == true;
+
+    string status = !Model.IsActive
+        ? "Inactive"
+        : !Model.IsVerified
+            ? "Pending Admin Verification"
+            : canReceiveAssignments
+                ? "Active Verified Provider"
+                : "Provider Access Restricted";
+}
+
+<div class="mx-auto max-w-4xl space-y-6 pb-16">
+
+    <header>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            CIVICSENSE AI / PRIVATE SERVICES
+        </p>
+
+        <h1 class="mt-2 text-3xl font-extrabold text-slate-900">
+            My Provider Application
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Track your registration and eligibility
+            to receive private service assignments.
+        </p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">
+                    @Model.BusinessName
+                </h2>
+
+                <p class="mt-2 text-sm font-semibold text-emerald-700">
+                    @Model.ServiceType
+                </p>
+            </div>
+
+            <span class="rounded-full px-4 py-2 text-xs font-bold
+                @(canReceiveAssignments
+    ? "bg-emerald-100 text-emerald-800"
+    : "bg-amber-100 text-amber-800")">
+                @status
+            </span>
+        </div>
+
+        <dl class="mt-8 grid gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2">
+
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Service Category
+                </dt>
+
+                <dd class="mt-2 text-sm text-slate-900">
+                    @Model.ServiceType
+                </dd>
+            </div>
+
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Service Area
+                </dt>
+
+                <dd class="mt-2 text-sm text-slate-900">
+                    @Model.ServiceArea
+                </dd>
+            </div>
+
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Contact Number
+                </dt>
+
+                <dd class="mt-2 text-sm text-slate-900">
+                    @Model.ContactNumber
+                </dd>
+            </div>
+
+            <div>
+                <dt class="text-xs font-bold uppercase text-slate-500">
+                    Application Submitted
+                </dt>
+
+                <dd class="mt-2 text-sm text-slate-900">
+                    @Model.CreatedAt.ToString("dd MMM yyyy")
+                </dd>
+            </div>
+        </dl>
+
+        @if (!Model.IsActive)
+        {
+            <div class="mt-8 rounded-xl bg-red-50 p-5 text-sm leading-7 text-red-800">
+                Your provider profile is inactive.
+                Contact an administrator for review.
+            </div>
+        }
+        else if (!Model.IsVerified)
+        {
+            <div class="mt-8 rounded-xl bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+                Your application is awaiting Admin verification.
+                You cannot receive service assignments yet.
+            </div>
+        }
+        else if (!canReceiveAssignments)
+        {
+            <div class="mt-8 rounded-xl bg-amber-50 p-5 text-sm leading-7 text-amber-900">
+                Your profile was previously verified, but
+                your current role or processing permission
+                does not allow service assignments.
+            </div>
+        }
+        else
+        {
+            <div class="mt-8 rounded-xl bg-emerald-50 p-5 text-sm leading-7 text-emerald-900">
+                Your account is verified and authorized
+                to manage assigned private service requests.
+            </div>
+
+            <a asp-controller="ServiceRequest"
+               asp-action="Index"
+               class="mt-5 inline-flex rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                Manage Assigned Requests
+            </a>
+        }
+
+        <div class="mt-8 flex flex-wrap gap-3 border-t border-slate-100 pt-6">
+
+            <a asp-controller="PrivateService"
+               asp-action="MyIssues"
+               class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">
+                My Private Issues
+            </a>
+
+            <a asp-controller="ServiceProvider"
+               asp-action="Index"
+               class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">
+                Provider Directory
+            </a>
+        </div>
+    </section>
+</div>

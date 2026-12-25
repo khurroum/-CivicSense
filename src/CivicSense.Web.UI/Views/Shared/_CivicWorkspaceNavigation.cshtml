@@ -1,0 +1,265 @@
+@model string
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using System.Security.Claims
+@using CivicSense.Entities
+@inject CivicSense.Facade.Interface.IPermissionService PermissionService
+@functions {
+    private static string Icon(string key) => key switch {
+        "dashboard" => "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+        "issue" => "M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8",
+        "plus" => "M12 5v14M5 12h14",
+        "list" => "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+        "shield" => "M12 2l9 4v6c0 6-4 9-9 10-5-1-9-4-9-10V6zM9 12l2 2 4-4",
+        "service" => "M3 8h18v12H3zM8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 12h18",
+        "user" => "M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
+        "wallet" => "M3 5h16v14H3zM19 9h3v7h-7a3.5 3.5 0 0 1 0-7h7M16 12.5h.01",
+        "chat" => "M4 4h16v12H9l-5 4zM8 9h8M8 12h5",
+        "bell" => "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
+        "activity" => "M2 12h4l3-7 5 14 3-7h5",
+        "folder" => "M2 6h8l2 3h10v11H2z",
+        "home" => "M3 11l9-8 9 8M5 10v11h14V10M9 21v-7h6v7",
+        _ => "M4 6h16M4 12h16M4 18h16"
+    };
+}
+@{
+    string role = Model ?? "User";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int userId);
+    async Task<bool> Can(string code) => userId > 0 && await PermissionService.HasPermissionAsync(userId, code);
+    bool canModerate = await Can(PermissionCodes.ModerateIssues);
+    bool canCategories = await Can(PermissionCodes.ManageCategories);
+    bool canAccess = await Can(PermissionCodes.ManageAccess);
+    bool providersView = await Can(PermissionCodes.ProvidersView);
+    bool providersApply = await Can(PermissionCodes.ProvidersApply);
+    bool providersReview = await Can(PermissionCodes.ProvidersReview);
+    bool providersAssign = await Can(PermissionCodes.ProvidersAssign);
+    bool providersVerify = await Can(PermissionCodes.ProvidersVerify);
+    bool ownServices = await Can(PermissionCodes.ServicesViewOwn);
+    bool servicesProcess = await Can(PermissionCodes.ServicesProcess);
+    bool feedback = await Can(PermissionCodes.FeedbackModerate);
+    bool reportsView = await Can(PermissionCodes.ReportsView);
+
+    var groups = new List<(string Key, string Title, string Icon, List<(string Text, string Controller, string Action, string Icon)> Links)>();
+    if (role == "Resident") {
+        groups.Add(("reports", "My Reports", "issue", new() {
+            ("Report New Issue", "Issue", "Create", "plus"),
+            ("My Issues", "Issue", "Index", "list"),
+            ("Submission Status", "IssueModeration", "Mine", "shield")
+        }));
+        var serviceLinks = new List<(string Text, string Controller, string Action, string Icon)>();
+        if (ownServices) {
+            serviceLinks.Add(("My Private Issues", "PrivateService", "MyIssues", "folder"));
+            serviceLinks.Add(("Service Requests", "ServiceRequest", "Index", "service"));
+            serviceLinks.Add(("My Payments", "ResidentPayments", "Index", "wallet"));
+        }
+        if (providersApply) serviceLinks.Add(("Become a Provider", "ServiceProvider", "MyProfile", "plus"));
+        if (providersView) serviceLinks.Add(("Provider Directory", "ServiceProvider", "Index", "user"));
+        if (servicesProcess) serviceLinks.Add(("My Provider Work", "ServiceRequest", "Index", "service"));
+        if (serviceLinks.Count > 0) groups.Add(("services", "Private Services", "service", serviceLinks));
+    }
+    else if (role == "Admin") {
+        var civic = new List<(string Text, string Controller, string Action, string Icon)>();
+        if (canModerate) civic.Add(("Submission Approval", "IssueModeration", "Pending", "shield"));
+        civic.Add(("Normal Review Queue", "IssueWorkflow", "AdminQueue", "list"));
+        if (canCategories) civic.Add(("Manage Categories", "Category", "Index", "folder"));
+        if (canModerate || canCategories || reportsView) civic.Add(("Delegated Operations", "DelegatedOperations", "Index", "activity"));
+        groups.Add(("civic", "Civic Operations", "shield", civic));
+        var serviceLinks = new List<(string Text, string Controller, string Action, string Icon)>();
+        if (providersView) serviceLinks.Add(("Provider Directory", "ServiceProvider", "Index", "user"));
+        if (providersReview) {
+            serviceLinks.Add(("Provider Applications", "ServiceProvider", "Verify", "shield"));
+            serviceLinks.Add(("Application Decisions", "ProviderApplicationWorkflow", "Queue", "list"));
+        }
+        if (providersReview || providersAssign) serviceLinks.Add(("Private Issue Review", "PrivateService", "Index", "issue"));
+        if (providersAssign || providersVerify) serviceLinks.Add(("Provider Offboarding", "ProviderOffboarding", "Index", "user"));
+        if (serviceLinks.Count > 0) groups.Add(("services", "Private Services", "service", serviceLinks));
+        if (canAccess) groups.Add(("access", "Access Control", "user", new() {
+            ("Manage Users", "AccessAdmin", "Users", "user"),
+            ("Manage Roles", "AccessAdmin", "Roles", "shield"),
+            ("Permission Groups", "AccessAdmin", "Groups", "folder")
+        }));
+        groups.Add(("payments", "Payments", "wallet", new() {
+            ("Payment Monitoring", "PaymentManagement", "Index", "wallet"),
+            ("Verification Queue", "ManualPayments", "Queue", "shield")
+        }));
+    }
+    else if (role == "Staff") {
+        groups.Add(("field", "Field Operations", "activity", new() {
+            ("My Assignments", "IssueWorkflow", "MyAssignments", "list"),
+            ("Work Activity", "StaffDashboard", "Index", "activity")
+        }));
+        var delegated = new List<(string Text, string Controller, string Action, string Icon)>();
+        if (canModerate || canCategories || reportsView) delegated.Add(("Delegated Operations", "DelegatedOperations", "Index", "shield"));
+        if (canCategories) delegated.Add(("Manage Categories", "Category", "Index", "folder"));
+        if (delegated.Count > 0) groups.Add(("delegated", "Delegated Access", "shield", delegated));
+    }
+    var community = new List<(string Text, string Controller, string Action, string Icon)> {
+        ("Community Feed", "Community", "Index", "chat"),
+        ("Browse Categories", "Category", "Index", "folder")
+    };
+    if (role == "Admin" && feedback) community.Add(("Feedback & Ratings", "Feedback", "All", "chat"));
+    groups.Add(("community", "Community", "chat", community));
+    groups.Add(("account", "Account", "user", new() {
+        ("Notifications", "Notification", "Index", "bell"),
+        ("Privacy & Safety", "Home", "Privacy", "shield"),
+        ("Public Landing Page", "Home", "Index", "home")
+    }));
+    string dashboardController = role == "Admin" ? "AdminDashboard" : role == "Staff" ? "StaffDashboard" : "Dashboard";
+    string dashboardAction = role == "Resident" ? "Resident" : "Index";
+    bool dashActive = controller.Equals(dashboardController, StringComparison.OrdinalIgnoreCase);
+}
+@* CIVICSENSE_CAMPUS_SIDEBAR_MATCH_V2 *@
+
+<nav id="cc-nav" class="cc-nav" aria-label="Workspace">
+
+    <span class="cc-nav-caption cc-sidebar-label"
+          data-cc-i18n="WORKSPACE">
+        WORKSPACE
+    </span>
+
+    <a asp-controller="@dashboardController"
+       asp-action="@dashboardAction"
+       class="cc-nav-link @(dashActive ? "is-active" : "")"
+       aria-current="@(dashActive ? "page" : null)"
+       title="Dashboard"
+       data-cc-ajax="true">
+
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
+        </svg>
+
+        <span class="cc-sidebar-label" data-cc-i18n="Dashboard">
+            Dashboard
+        </span>
+    </a>
+
+    @foreach (var group in groups)
+    {
+        if (group.Links.Count == 0)
+        {
+            continue;
+        }
+
+        bool expandable =
+            group.Key is "services" or "access" or "payments" or "delegated";
+
+        bool groupActive = group.Links.Any(x =>
+            x.Controller.Equals(
+                controller,
+                StringComparison.OrdinalIgnoreCase)) ||
+            (role == "Resident" &&
+             group.Key == "services" &&
+             controller == "PaymentManagement");
+
+        if (expandable)
+        {
+            <details class="cc-nav-group cc-nav-fold"
+                     data-cc-group="@group.Key"
+                     data-active="@(groupActive ? "true" : "false")"
+                     open="@groupActive">
+
+                <summary class="cc-nav-summary" title="@group.Title">
+
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="@Icon(group.Icon)" />
+                    </svg>
+
+                    <span class="cc-sidebar-label"
+                          data-cc-i18n="@group.Title">
+                        @group.Title
+                    </span>
+
+                    <i class="cc-chevron cc-sidebar-label"
+                       aria-hidden="true"></i>
+
+                </summary>
+
+                <div class="cc-nav-children cc-sidebar-label">
+
+                    @foreach (var item in group.Links)
+                    {
+                        bool active =
+                            item.Controller.Equals(
+                                controller,
+                                StringComparison.OrdinalIgnoreCase) &&
+                            (
+                                item.Action.Equals(
+                                    action,
+                                    StringComparison.OrdinalIgnoreCase) ||
+                                item.Controller != "AccessAdmin" &&
+                                item.Controller != "ServiceProvider"
+                            );
+
+                        <a asp-controller="@item.Controller"
+                           asp-action="@item.Action"
+                           class="cc-nav-link @(active ? "is-active" : "")"
+                           title="@item.Text"
+                           aria-current="@(active ? "page" : null)"
+                           data-cc-ajax="false">
+
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="@Icon(item.Icon)" />
+                            </svg>
+
+                            <span data-cc-i18n="@item.Text">
+                                @item.Text
+                            </span>
+                        </a>
+                    }
+
+                </div>
+            </details>
+        }
+        else
+        {
+            <section class="cc-nav-section"
+                     aria-label="@group.Title">
+
+                <span class="cc-nav-caption cc-sidebar-label"
+                      data-cc-i18n="@group.Title">
+                    @group.Title
+                </span>
+
+                @foreach (var item in group.Links)
+                {
+                    bool active =
+                        item.Controller.Equals(
+                            controller,
+                            StringComparison.OrdinalIgnoreCase) &&
+                        (
+                            item.Action.Equals(
+                                action,
+                                StringComparison.OrdinalIgnoreCase) ||
+                            item.Controller != "AccessAdmin" &&
+                            item.Controller != "ServiceProvider"
+                        );
+
+                    <a asp-controller="@item.Controller"
+                       asp-action="@item.Action"
+                       class="cc-nav-link @(active ? "is-active" : "")"
+                       title="@item.Text"
+                       aria-current="@(active ? "page" : null)"
+                       data-cc-ajax="false">
+
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="@Icon(item.Icon)" />
+                        </svg>
+
+                        <span class="cc-sidebar-label"
+                              data-cc-i18n="@item.Text">
+                            @item.Text
+                        </span>
+                    </a>
+                }
+
+            </section>
+        }
+    }
+
+</nav>

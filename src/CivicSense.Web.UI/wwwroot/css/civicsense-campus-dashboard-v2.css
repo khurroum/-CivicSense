@@ -1,0 +1,165 @@
+/* CIVICSENSE_CAMPUS_DASHBOARD_V2
+   Dashboard tiles inspired by CampusConnect.
+   This stylesheet does not change forms, controllers or permission checks. */
+
+:root {
+  --csd-surface: #fbfbf7;
+  --csd-olive: #e4eadc;
+  --csd-brown: #eee3d9;
+  --csd-sage: #e8eee7;
+  --csd-ink: #23382b;
+  --csd-muted: #69796d;
+  --csd-line: #d4ddcf;
+  --csd-accent: #365b43;
+  --csd-shadow: 0 8px 25px rgba(30,52,36,.045);
+}
+
+html[data-theme="dark"] {
+  --csd-surface: #18251e;
+  --csd-olive: #233126;
+  --csd-brown: #322723;
+  --csd-sage: #1c2a22;
+  --csd-ink: #edf3e9;
+  --csd-muted: #b5c2b4;
+  --csd-line: #39463d;
+  --csd-accent: #c4d7ac;
+  --csd-shadow: none;
+}
+
+/* Main dashboard panels */
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-panel,.cs-campus-card,.cs-campus-stat,.cs-campus-profile) {
+  border-radius: 13px !important;
+  border: 1px solid var(--csd-line) !important;
+  background: var(--csd-surface) !important;
+  color: var(--csd-ink) !important;
+  box-shadow: var(--csd-shadow) !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-panel,.cs-campus-card,.cs-campus-stat,.cs-campus-profile)
+  :is(h2,h3,h4,strong) {
+  color: var(--csd-ink) !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-panel,.cs-campus-card,.cs-campus-profile)
+  :is(time,small) {
+  color: var(--csd-muted) !important;
+}
+
+/* Metric cards: olive, brown, sage, forest */
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-stat,section[aria-label*="statistic" i] .grid > article) {
+  min-height: 144px;
+  padding: 20px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--csd-line) !important;
+  background: var(--csd-olive) !important;
+  color: var(--csd-ink) !important;
+  box-shadow: var(--csd-shadow) !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-stat,section[aria-label*="statistic" i] .grid > article):nth-child(4n+2) {
+  background: var(--csd-brown) !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-stat,section[aria-label*="statistic" i] .grid > article):nth-child(4n+3) {
+  background: var(--csd-sage) !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-stat,section[aria-label*="statistic" i] .grid > article):nth-child(4n) {
+  background: var(--csd-surface) !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-stat,section[aria-label*="statistic" i] .grid > article)
+  :is(h2,h3,strong,div[class*="text-[29px]"],div[class*="text-[27px]"]) {
+  color: var(--csd-ink) !important;
+}
+
+/* Editorial-style numerical typography */
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  .cs-campus-stat > div:nth-child(2),
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  section[aria-label*="statistic" i] article > strong {
+  font-family: var(--serif, Georgia, serif) !important;
+  font-size: clamp(29px, 2.8vw, 40px) !important;
+  font-weight: 500 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.05em !important;
+}
+
+/* Headings and links */
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(h1,h2) {
+  font-family: var(--serif, Georgia, serif) !important;
+  letter-spacing: -.045em !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-panel,.cs-campus-card,.cs-campus-profile)
+  a:not([class*="bg-"]) {
+  color: var(--csd-accent);
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  :is(.cs-campus-panel,.cs-campus-card,.cs-campus-profile)
+  a:hover {
+  text-decoration-color: var(--csd-accent);
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  .cs-campus-card:is(a):hover {
+  transform: translateY(-2px);
+  border-color: var(--csd-accent) !important;
+}
+
+/* Existing welcome banners */
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  section[class*="bg-[#263b2f]"],
+
+#main-content .cc-content:has([data-cs-campus-dashboard])
+  section[class*="bg-[#344c42]"] {
+  background: linear-gradient(120deg,#1b392c,#286046) !important;
+  border-radius: 16px !important;
+}
+
+#main-content .cc-content:has([data-cs-campus-dashboard="resident"])
+  section[class*="bg-[#71503e]"] {
+  background: linear-gradient(120deg,#433329,#6a4c37) !important;
+  border-radius: 16px !important;
+}
+
+/* Provider profile panel */
+
+#main-content .cc-content:has([data-cs-campus-dashboard="provider"])
+  .cs-campus-profile {
+  padding: clamp(20px,3vw,32px) !important;
+}
+
+/* Mobile */
+
+@media (max-width:640px) {
+  #main-content .cc-content:has([data-cs-campus-dashboard])
+    :is(.cs-campus-stat,section[aria-label*="statistic" i] .grid > article) {
+    min-height: 120px;
+    padding: 15px !important;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  #main-content .cc-content:has([data-cs-campus-dashboard])
+    .cs-campus-card {
+    transition:none !important;
+  }
+}

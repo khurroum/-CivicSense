@@ -1,0 +1,468 @@
+/* CIVICSENSE_THEME_CONTRAST_V1
+   CampusConnect-inspired, accessible color combinations.
+   Loaded after the existing theme and dashboard CSS. */
+
+:root {
+    --csct-surface: #fffefa;
+    --csct-soft: #f0f3ec;
+    --csct-olive: #e4eadc;
+    --csct-brown: #eee3dc;
+
+    --csct-ink: #203628;
+    --csct-body: #364f3e;
+    --csct-muted: #53685a;
+    --csct-border: #d4ddd1;
+    --csct-link: #206045;
+
+    --csct-ok-bg: #e4f2e6;
+    --csct-ok-text: #235e38;
+    --csct-ok-border: #b5d9bf;
+
+    --csct-warn-bg: #fff1d9;
+    --csct-warn-text: #805011;
+    --csct-warn-border: #e6d09d;
+
+    --csct-error-bg: #fdeae6;
+    --csct-error-text: #9b372e;
+    --csct-error-border: #edc4ba;
+
+    --csct-info-bg: #e6f0f4;
+    --csct-info-text: #235c75;
+    --csct-info-border: #b9d5e1;
+
+    --csd-ink: var(--csct-ink);
+    --csd-muted: var(--csct-muted);
+    --csd-line: var(--csct-border);
+    --csd-accent: var(--csct-link);
+}
+
+/* ============================================
+   DARK MODE COLOR TOKENS
+   ============================================ */
+
+html[data-theme="dark"] {
+    --csct-surface: #18261e;
+    --csct-soft: #203026;
+    --csct-olive: #26382a;
+    --csct-brown: #392c26;
+
+    --csct-ink: #eff6ee;
+    --csct-body: #d5e2d5;
+    --csct-muted: #b7c9b8;
+    --csct-border: #3f5343;
+    --csct-link: #b5e7c2;
+
+    --csct-ok-bg: #173b2a;
+    --csct-ok-text: #b8efc5;
+    --csct-ok-border: #356d4d;
+
+    --csct-warn-bg: #43331e;
+    --csct-warn-text: #ffdb96;
+    --csct-warn-border: #846137;
+
+    --csct-error-bg: #412623;
+    --csct-error-text: #ffbcb0;
+    --csct-error-border: #864943;
+
+    --csct-info-bg: #223744;
+    --csct-info-text: #bee4fa;
+    --csct-info-border: #416a7c;
+}
+
+/* ============================================
+   COMMON CARD AND PANEL BACKGROUNDS
+   ============================================ */
+
+#main-content .cc-content {
+    color: var(--csct-ink);
+}
+
+#main-content .cc-content :is(
+    .cs-campus-panel,
+    .cs-campus-card,
+    .cs-campus-profile,
+    .card,
+    .panel,
+    .summary-card,
+    .data-card,
+    .report-card,
+    .payment-card
+) {
+    background: var(--csct-surface) !important;
+    border-color: var(--csct-border) !important;
+    color: var(--csct-ink) !important;
+}
+
+#main-content .cc-content
+:is(section, article, div)[class~="bg-white"],
+
+#main-content .cc-content
+:is(section, article, div)[class~="bg-[#faf9f5]"] {
+    background: var(--csct-surface) !important;
+    border-color: var(--csct-border) !important;
+    color: var(--csct-ink);
+}
+
+#main-content .cc-content
+:is(section, article, div)[class~="bg-slate-50"],
+
+#main-content .cc-content
+:is(section, article, div)[class~="bg-slate-100"],
+
+#main-content .cc-content
+:is(section, article, div)[class~="bg-[#f2f3eb]"],
+
+#main-content .cc-content
+:is(section, article, div)[class~="bg-[#eef2f7]"] {
+    background: var(--csct-soft) !important;
+    border-color: var(--csct-border) !important;
+    color: var(--csct-ink);
+}
+
+/* ============================================
+   DASHBOARD METRIC CARD PALETTE
+   ============================================ */
+
+#main-content .cc-content:has(
+    [data-cs-campus-dashboard]
+)
+:is(
+    .cs-campus-stat,
+    section[aria-label*="statistic" i] .grid > article
+) {
+    background: var(--csct-olive) !important;
+    border-color: var(--csct-border) !important;
+    color: var(--csct-ink) !important;
+}
+
+#main-content .cc-content:has(
+    [data-cs-campus-dashboard]
+)
+:is(
+    .cs-campus-stat,
+    section[aria-label*="statistic" i] .grid > article
+):nth-child(4n+2) {
+    background: var(--csct-brown) !important;
+}
+
+#main-content .cc-content:has(
+    [data-cs-campus-dashboard]
+)
+:is(
+    .cs-campus-stat,
+    section[aria-label*="statistic" i] .grid > article
+):nth-child(4n+3) {
+    background: var(--csct-soft) !important;
+}
+
+#main-content .cc-content:has(
+    [data-cs-campus-dashboard]
+)
+:is(
+    .cs-campus-stat,
+    section[aria-label*="statistic" i] .grid > article
+):nth-child(4n) {
+    background: var(--csct-surface) !important;
+}
+
+#main-content .cc-content:has(
+    [data-cs-campus-dashboard]
+)
+:is(
+    .cs-campus-stat,
+    section[aria-label*="statistic" i] .grid > article
+)
+:is(p, strong, h2, h3, h4) {
+    color: var(--csct-ink) !important;
+}
+
+/* ============================================
+   WELCOME BANNERS
+   Keep ivory text on dark green/brown surfaces.
+   ============================================ */
+
+#main-content .cc-content
+:is(section, article)[class*="bg-[#263b2f]"],
+
+#main-content .cc-content
+:is(section, article)[class*="bg-[#344c42]"] {
+    background: linear-gradient(
+        115deg, #19372a, #286348
+    ) !important;
+
+    color: #f7faf2 !important;
+}
+
+#main-content .cc-content
+:is(section, article)[class*="bg-[#71503e]"] {
+    background: linear-gradient(
+        115deg, #402e27, #77513b
+    ) !important;
+
+    color: #fff8ed !important;
+}
+
+#main-content .cc-content
+:is(section, article)[class*="bg-[#263b2f]"]
+:is(h1, h2, h3, p, strong),
+
+#main-content .cc-content
+:is(section, article)[class*="bg-[#344c42]"]
+:is(h1, h2, h3, p, strong),
+
+#main-content .cc-content
+:is(section, article)[class*="bg-[#71503e]"]
+:is(h1, h2, h3, p, strong) {
+    color: #f7faf2 !important;
+}
+
+/* ============================================
+   DARK MODE - PRIMARY TEXT
+   ============================================ */
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-slate-900"],
+    [class~="text-slate-800"],
+    [class~="text-[#263b2f]"],
+    [class~="text-[#18283f]"],
+    [class~="text-[#212529]"],
+    [class~="text-[#17263c]"],
+    [class~="text-[#25374c]"],
+    [class~="text-[#274737]"]
+) {
+    color: var(--csct-ink) !important;
+}
+
+/* Normal body text */
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-slate-700"],
+    [class~="text-slate-600"],
+    [class~="text-[#4b5952]"],
+    [class~="text-[#52645a]"]
+) {
+    color: var(--csct-body) !important;
+}
+
+/* Muted descriptions, timestamps and captions */
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-slate-500"],
+    [class~="text-slate-400"],
+    [class~="text-[#7c877b]"],
+    [class~="text-[#849080]"],
+    [class~="text-[#9aa399]"],
+    [class~="text-[#8a958b]"],
+    [class~="text-[#819087]"],
+    [class~="text-[#8591a2]"],
+    [class~="text-[#6c757d]"],
+    [class~="text-[#8391a0]"]
+) {
+    color: var(--csct-muted) !important;
+}
+
+/* Dark mode - older green/blue link colors */
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-[#245c87]"],
+    [class~="text-[#2a7759]"],
+    [class~="text-[#2a7551]"],
+    [class~="text-[#176842]"],
+    [class~="text-[#0f5132]"],
+    [class~="text-[#1c6848]"],
+    [class~="text-[#146a4a]"],
+    [class~="text-[#087857]"]
+) {
+    color: var(--csct-link) !important;
+}
+
+/* ============================================
+   LIGHT MODE - MUTED TEXT CONTRAST
+   ============================================ */
+
+html:not([data-theme="dark"])
+#main-content .cc-content :is(
+    [class~="text-slate-400"],
+    [class~="text-[#9aa399]"],
+    [class~="text-[#8a958b]"],
+    [class~="text-[#a7b0bc]"],
+    [class~="text-[#9ba499]"],
+    [class~="text-[#9db6a7]"],
+    [class~="text-[#8591a2]"],
+    [class~="text-[#92a79a]"]
+) {
+    color: var(--csct-muted) !important;
+}
+
+/* ============================================
+   SUCCESS, WARNING, ERROR AND INFO BOXES
+   ============================================ */
+
+#main-content .cc-content :is(
+    [class~="bg-emerald-50"],
+    [class~="bg-emerald-100"],
+    [class~="bg-green-50"],
+    [class~="bg-[#e8f8ef]"],
+    [class~="bg-[#e7f2e9]"]
+) {
+    background: var(--csct-ok-bg) !important;
+    border-color: var(--csct-ok-border) !important;
+}
+
+#main-content .cc-content :is(
+    [class~="bg-amber-50"],
+    [class~="bg-amber-100"],
+    [class~="bg-[#fff4e0]"],
+    [class~="bg-[#fff3cd]"]
+) {
+    background: var(--csct-warn-bg) !important;
+    border-color: var(--csct-warn-border) !important;
+}
+
+#main-content .cc-content :is(
+    [class~="bg-red-50"],
+    [class~="bg-red-100"],
+    [class~="bg-[#fff0f0]"],
+    [class~="bg-[#fff1f1]"]
+) {
+    background: var(--csct-error-bg) !important;
+    border-color: var(--csct-error-border) !important;
+}
+
+#main-content .cc-content :is(
+    [class~="bg-blue-50"],
+    [class~="bg-blue-100"],
+    [class~="bg-[#edf4ff]"],
+    [class~="bg-[#eef5ff]"]
+) {
+    background: var(--csct-info-bg) !important;
+    border-color: var(--csct-info-border) !important;
+}
+
+/* Colored status text in dark mode */
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-emerald-700"],
+    [class~="text-emerald-800"],
+    [class~="text-emerald-900"],
+    [class~="text-green-700"],
+    [class~="text-green-800"]
+) {
+    color: var(--csct-ok-text) !important;
+}
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-amber-700"],
+    [class~="text-amber-800"],
+    [class~="text-amber-900"]
+) {
+    color: var(--csct-warn-text) !important;
+}
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-red-600"],
+    [class~="text-red-700"],
+    [class~="text-red-800"],
+    [class~="text-red-900"]
+) {
+    color: var(--csct-error-text) !important;
+}
+
+html[data-theme="dark"]
+#main-content .cc-content :is(
+    [class~="text-blue-700"],
+    [class~="text-blue-800"],
+    [class~="text-blue-900"]
+) {
+    color: var(--csct-info-text) !important;
+}
+
+/* Preserve white labels on dark action buttons */
+
+#main-content .cc-content
+:is(a, button)[class~="text-white"],
+
+#main-content .cc-content
+:is(a, button)[class~="text-white!"] {
+    color: #ffffff !important;
+}
+
+/* ============================================
+   FORM INPUTS AND PLACEHOLDERS
+   ============================================ */
+
+#main-content .cc-content
+:is(input, select, textarea)
+:not([type="checkbox"])
+:not([type="radio"])
+:not([type="hidden"])
+:not([type="range"])
+:not([type="file"]) {
+    background: var(--csct-surface) !important;
+    color: var(--csct-ink) !important;
+    border-color: var(--csct-border) !important;
+}
+
+#main-content .cc-content
+:is(input, textarea)::placeholder {
+    color: var(--csct-muted) !important;
+    opacity: 1;
+}
+
+#main-content .cc-content
+:is(input, select, textarea):focus-visible {
+    outline: 2px solid var(--csct-link);
+    outline-offset: 2px;
+}
+
+html[data-theme="dark"]
+#main-content .cc-content option {
+    background: #18261e;
+    color: #eff6ee;
+}
+
+/* ============================================
+   BORDERS, TABLES AND ROW HOVER
+   ============================================ */
+
+#main-content .cc-content :is(
+    [class~="border-slate-100"],
+    [class~="border-slate-200"],
+    [class~="border-[#e1e4d9]"],
+    [class~="border-[#e4e6dc]"]
+) {
+    border-color: var(--csct-border) !important;
+}
+
+#main-content .cc-content
+:is(thead, tr, th, td) {
+    border-color: var(--csct-border);
+}
+
+html[data-theme="dark"]
+#main-content .cc-content thead,
+
+html[data-theme="dark"]
+#main-content .cc-content thead tr {
+    background: var(--csct-soft);
+    color: var(--csct-body);
+}
+
+html[data-theme="dark"]
+#main-content .cc-content tbody tr:hover {
+    background: rgba(153, 197, 155, 0.06);
+}
+
+/* Link readability */
+
+#main-content .cc-content
+a:not([class*="bg-"]):not(.cc-nav-link) {
+    text-underline-offset: 3px;
+}

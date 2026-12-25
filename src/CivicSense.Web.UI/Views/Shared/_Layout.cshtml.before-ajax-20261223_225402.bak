@@ -1,0 +1,111 @@
+@using System
+@using System.Security.Claims
+@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "CivicSense AI";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Staff") ? "Staff" : User.IsInRole("Resident") ? "Resident" : "User";
+    var name = User.Identity?.Name ?? "CivicSense member";
+    var initial = string.IsNullOrWhiteSpace(name) ? "C" : name.Trim().Substring(0, 1).ToUpperInvariant();
+    var dashboard = role == "Admin" ? "AdminDashboard" : role == "Staff" ? "StaffDashboard" : "Dashboard";
+    var dashboardAction = role == "Resident" ? "Resident" : "Index";
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111914" />
+    <title>@pageTitle - CivicSense AI</title>
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('civicsense.appearance') || 'dark';
+            document.documentElement.lang = localStorage.getItem('civicsense.language') === 'bn' ? 'bn' : 'en';
+        } catch (_) { }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/civicsense-tailwind.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/civicsense-campus.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/civicsense-campus-sidebar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="cc-body antialiased">
+@if (signedIn)
+{
+    <div id="cc-shell" class="cc-shell" data-role="@role" data-sidebar-collapsed="false" data-sidebar-open="false">
+        <button type="button" class="cc-backdrop" data-cc-backdrop aria-label="Close navigation"></button>
+        <aside class="cc-sidebar" id="cc-sidebar" aria-label="@role navigation">
+            <div class="cc-brand-row">
+                <a asp-controller="Home" asp-action="Index" class="cc-brand" aria-label="CivicSense home">
+                    <span class="cc-brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="cc-sidebar-label">Civic<span>Sense</span></span>
+                </a>
+                <button type="button" class="cc-collapse" data-cc-collapse aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+                </button>
+            </div>
+            <div class="cc-workspace cc-sidebar-label">
+                <span class="cc-avatar">@initial</span>
+                <span><strong>@(role == "Admin" ? "Administrator" : role)</strong><small data-cc-i18n="@($"{role} workspace")">@role workspace</small></span>
+            </div>
+            @await Html.PartialAsync("_CivicWorkspaceNavigation", role)
+            <div class="cc-sidebar-footer">
+                <span class="cc-sidebar-label cc-copyright">CivicSense - @DateTime.Now.Year</span>
+                <button type="button" class="cc-sidebar-action" data-cc-theme title="Change appearance">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+                    <span class="cc-sidebar-label" data-cc-theme-label>Light appearance</span>
+                </button>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="cc-sidebar-action">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                        <span class="cc-sidebar-label" data-cc-i18n="Sign out">Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+        <div class="cc-main">
+            <header class="cc-topbar">
+                <button type="button" class="cc-mobile-toggle" data-cc-mobile aria-label="Open navigation" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <div class="cc-page-title"><small>CivicSense / @role</small><strong id="cc-current-title">@pageTitle</strong></div>
+                <div class="cc-top-actions">
+                    <button type="button" data-cc-theme class="cc-icon-button" title="Change appearance" aria-label="Change appearance">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+                    </button>
+                    <label class="cc-language-wrap"><span class="cc-sr-only">Language</span>
+                        <select data-cc-language class="cc-language" aria-label="Language"><option value="en">EN</option><option value="bn">বাংলা</option></select>
+                    </label>
+                    <a asp-controller="Notification" asp-action="Index" class="cc-icon-button" aria-label="Notifications" title="Notifications">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                    </a>
+                    <details class="cc-profile">
+                        <summary aria-label="Open account menu"><span class="cc-avatar">@initial</span><span class="cc-profile-name"><strong>@name</strong><small>@role</small></span><span class="cc-chevron"></span></summary>
+                        <div class="cc-profile-panel">
+                            <a asp-controller="@dashboard" asp-action="@dashboardAction" data-cc-i18n="Dashboard">Dashboard</a>
+                            <a asp-controller="Notification" asp-action="Index" data-cc-i18n="Notifications">Notifications</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post">@Html.AntiForgeryToken()<button type="submit" data-cc-i18n="Sign out">Sign out</button></form>
+                        </div>
+                    </details>
+                </div>
+                <div id="cc-loading" aria-hidden="true"></div>
+            </header>
+            <main id="main-content" tabindex="-1" role="main"><div class="cc-content">@RenderBody()</div></main>
+            <footer class="cc-footer"><span>CivicSense AI</span><span data-cc-i18n="Better communities, together.">Better communities, together.</span><span>@DateTime.Now.Year</span></footer>
+        </div>
+    </div>
+}
+else
+{
+    <header class="cc-public-header"><a asp-controller="Home" asp-action="Index" class="cc-brand"><span class="cc-brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>CivicSense AI</a><nav><a asp-controller="Home" asp-action="Index" data-cc-i18n="Home">Home</a><a asp-controller="Account" asp-action="Login" data-cc-i18n="Sign in">Sign in</a><a asp-controller="Account" asp-action="Register" data-cc-i18n="Register">Register</a></nav><button type="button" data-cc-theme class="cc-icon-button" aria-label="Change appearance">&#9788;</button><select data-cc-language class="cc-language" aria-label="Language"><option value="en">EN</option><option value="bn">বাংলা</option></select></header>
+    <main id="main-content" role="main">@RenderBody()</main>
+}
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+<script src="~/js/civicsense-campus.js" asp-append-version="true"></script>
+</body>
+</html>
