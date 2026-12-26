@@ -1,0 +1,132 @@
+﻿@model CivicSense.Web.UI.Models.ProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+
+    string initial = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "R"
+        : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+}
+
+<div class="cs-profile-page">
+
+    <header class="cs-profile-heading">
+        <h1>My Profile</h1>
+        <p>Manage your personal information and profile picture.</p>
+    </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="cs-profile-message success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="cs-profile-message error">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <section class="cs-profile-card">
+
+        <div class="cs-profile-preview">
+
+            @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+            {
+                <img src="@Model.ProfileImagePath"
+                     alt="Profile picture"
+                     class="cs-profile-photo" />
+            }
+            else
+            {
+                <div class="cs-profile-photo cs-profile-initial">
+                    @initial
+                </div>
+            }
+
+            <div class="cs-profile-info">
+                <h2>@Model.FullName</h2>
+                <p>@Model.Email</p>
+                <span>@Model.RoleName</span>
+            </div>
+
+        </div>
+
+        <div class="cs-profile-divider"></div>
+
+        <h3>Profile Picture</h3>
+
+        <p class="cs-profile-help">
+            Choose a clear photo to display on your CivicSense dashboard.
+        </p>
+
+        <form asp-controller="Profile"
+              asp-action="UploadPicture"
+              method="post"
+              enctype="multipart/form-data"
+              class="cs-profile-upload-form">
+
+            @Html.AntiForgeryToken()
+
+            <label for="profilePicture" class="cs-profile-file-label">
+                <span>Choose a picture</span>
+                <input type="file"
+                       id="profilePicture"
+                       name="profilePicture"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       required />
+            </label>
+
+            <span id="cs-profile-file-name">
+                No image selected
+            </span>
+
+            <button type="submit" class="cs-profile-primary">
+                Upload Profile Picture
+            </button>
+
+        </form>
+
+        <p class="cs-profile-help">
+            Accepted formats: JPG, PNG and WebP. Maximum size: 5 MB.
+        </p>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+        {
+            <form asp-controller="Profile"
+                  asp-action="RemovePicture"
+                  method="post"
+                  onsubmit="return confirm('Remove your current profile picture?');">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit" class="cs-profile-remove">
+                    Remove Profile Picture
+                </button>
+
+            </form>
+        }
+
+    </section>
+
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const input = document.getElementById("profilePicture");
+            const label = document.getElementById("cs-profile-file-name");
+
+            if (!input || !label) return;
+
+            input.addEventListener("change", () => {
+                label.textContent =
+                    input.files && input.files.length
+                        ? input.files[0].name
+                        : "No image selected";
+            });
+        })();
+    </script>
+}

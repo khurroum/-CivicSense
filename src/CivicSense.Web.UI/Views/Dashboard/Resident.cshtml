@@ -1,9 +1,41 @@
-@model CivicSense.Web.UI.Models.ResidentDashboardViewModel
+﻿@model CivicSense.Web.UI.Models.ResidentDashboardViewModel
 @using CivicSense.Entities
 
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = "Resident Dashboard";
+    
+    // Profile photo and initial fallback.
+    string profileInitial =
+        string.IsNullOrWhiteSpace(Model.FullName)
+            ? "R"
+            : Model.FullName.Trim().Substring(0, 1).ToUpperInvariant();
+
+    string? profileImageUrl = null;
+
+    if (!string.IsNullOrWhiteSpace(Model.ProfileImagePath))
+    {
+        string imagePath = Model.ProfileImagePath.Trim();
+
+        if (imagePath.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            imagePath.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            profileImageUrl = imagePath;
+        }
+        else if (imagePath.StartsWith("~/", StringComparison.Ordinal))
+        {
+            profileImageUrl = Url.Content(imagePath);
+        }
+        else if (imagePath.StartsWith("/", StringComparison.Ordinal))
+        {
+            profileImageUrl = imagePath;
+        }
+        else
+        {
+            profileImageUrl = Url.Content("~/" + imagePath.TrimStart('/'));
+        }
+    }
+
 
     // Reusable Tailwind utility classes.
 
@@ -130,135 +162,41 @@
                 </div>
 
 
-                <!-- ====================================
-                 ORIGINAL GREEN HERO
-            ===================================== -->
+                                <!-- RESIDENT PROFILE BANNER -->
 
-                <section class="relative isolate mb-6 grid grid-cols-[minmax(0,1.3fr)_minmax(280px,.7fr)] items-center gap-[30px] overflow-hidden rounded-[17px] bg-[radial-gradient(ellipse_at_89%_8%,rgba(83,214,157,.24),transparent_42%),linear-gradient(115deg,#0e453b_0%,#146e52_58%,#19815e_100%)] px-[35px] py-8 text-white shadow-[0_14px_32px_rgba(16,101,70,.13)] after:absolute after:-z-10 after:right-[-90px] after:bottom-[-190px] after:size-[430px] after:rounded-full after:border after:border-white/[.12] after:shadow-[0_0_0_47px_rgba(255,255,255,.04),0_0_0_99px_rgba(255,255,255,.025)] after:content-[''] max-[1180px]:grid-cols-1 max-[1180px]:gap-6 max-[600px]:px-[22px] max-[600px]:py-[25px]">
+                <section class="cs-resident-profile-banner"
+                         aria-label="Resident profile">
 
-                    <div>
+                    <div class="cs-resident-profile-photo">
 
-                        <span class="inline-block rounded-full border border-white/[.23] bg-white/[.08] px-[10px] py-[5px] text-[9px] font-extrabold tracking-[1.35px] text-[#bdf2d4]">
+                        @if (!string.IsNullOrWhiteSpace(profileImageUrl))
+                        {
+                            <img src="@profileImageUrl"
+                                 alt="@Model.FullName"
+                                 onerror="this.hidden=true; this.nextElementSibling.hidden=false;" />
 
-                            CIVICSENSE COMMUNITY PORTAL
-
-                        </span>
-
-                        <h2 class="mt-[17px] mb-3 max-w-[580px] text-[clamp(24px,2.6vw,35px)] leading-[1.28] font-extrabold tracking-[-1px] max-[600px]:text-[25px]">
-
-                            Welcome back,
-                            <span class="text-[#aaf3cd]">
-                                @Model.FullName.
+                            <span class="cs-resident-profile-fallback"
+                                  hidden>
+                                @profileInitial
                             </span>
-
-                        </h2>
-
-                        <p class="m-0 max-w-[535px] text-xs leading-[1.9] text-[#c4e9d8]">
-
-                            Your voice makes a difference.
-                            Every public civic report begins
-                            with Admin verification before
-                            moving into review and action.
-
-                        </p>
-
-                        <div class="mt-[23px] flex flex-wrap items-center gap-[21px] max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[15px]">
-
-                            <a asp-controller="Issue"
-                               asp-action="Create"
-                               class="@actionButton bg-white text-[#10654c] hover:bg-[#effbf4]">
-
-                                Submit a Report
-
-                                <span aria-hidden="true">↗</span>
-
-                            </a>
-
-                            <a asp-controller="IssueModeration"
-                               asp-action="Mine"
-                               class="text-xs font-bold text-[#e7fff1] no-underline hover:underline">
-
-                                Track Submissions
-
-                                <span aria-hidden="true">→</span>
-
-                            </a>
-
-                        </div>
+                        }
+                        else
+                        {
+                            <span class="cs-resident-profile-fallback">
+                                @profileInitial
+                            </span>
+                        }
 
                     </div>
 
+                    <div class="cs-resident-profile-name">
 
-                    <!-- HERO PROGRESS CARD -->
-
-                    <div class="rounded-[13px] border border-white/20 bg-[rgba(3,43,34,.19)] p-[19px] backdrop-blur-[9px] max-w-none max-[1180px]:max-w-[460px] max-[600px]:p-[15px]">
-
-                        <span class="text-[9px] font-extrabold tracking-[1px] text-[#b9f3d3]">
-
-                            HOW YOUR ISSUE MOVES
-
-                        </span>
-
-                        <div class="flex items-center gap-[10px] border-b border-white/[.11] py-[14px]">
-
-                            <span class="grid size-[29px] shrink-0 place-items-center rounded-lg bg-white/[.16] font-['JetBrains_Mono',monospace] text-[10px]">
-                                01
-                            </span>
-
-                            <div class="flex-1">
-
-                                <strong class="block text-[11px]">
-                                    Submission Approval
-                                </strong>
-
-                                <small class="mt-[3px] block text-[10px] text-[#c5ecda]">
-                                    Pending → Approved
-                                </small>
-
-                            </div>
-
-                            <span class="text-base font-bold text-[#a6f6c5]">
-                                ✓
-                            </span>
-
-                        </div>
-
-
-                        <div class="flex items-center gap-[10px] border-b border-white/[.11] py-[14px]">
-
-                            <span class="grid size-[29px] shrink-0 place-items-center rounded-lg bg-white/[.16] font-['JetBrains_Mono',monospace] text-[10px]">
-                                02
-                            </span>
-
-                            <div class="flex-1">
-
-                                <strong class="block text-[11px]">
-                                    Operational Workflow
-                                </strong>
-
-                                <small class="mt-[3px] block text-[10px] text-[#c5ecda]">
-                                    Review → Assignment → Resolution
-                                </small>
-
-                            </div>
-
-                            <span class="text-base font-bold text-[#a6f6c5]">
-                                ↗
-                            </span>
-
-                        </div>
-
-                        <p class="mt-3 mb-0 text-[10px] leading-[1.7] text-[#c3e4d5]">
-
-                            These are different stages.
-                            Approval does not mean the issue
-                            has already been resolved.
-
-                        </p>
+                        <h2>@Model.FullName</h2>
 
                     </div>
 
                 </section>
+
 
 
                 <!-- ====================================

@@ -1,16 +1,19 @@
 ﻿
 using System.Security.Claims;
+using CivicSense.DataAccess;
 using CivicSense.Entities;
 using CivicSense.Facade.Interface;
 using CivicSense.Web.UI.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CivicSense.Web.UI.Controllers
 {
     [Authorize]
     public class DashboardController : Controller
     {
+        private readonly ApplicationDbContext _db;
         private readonly IIssueService _issues;
         private readonly IIssueModerationService _moderation;
         private readonly INotificationService _notifications;
@@ -20,12 +23,14 @@ namespace CivicSense.Web.UI.Controllers
             IIssueService issues,
             IIssueModerationService moderation,
             INotificationService notifications,
-            ICategoryService categories)
+            ICategoryService categories,
+            ApplicationDbContext db)
         {
             _issues = issues;
             _moderation = moderation;
             _notifications = notifications;
             _categories = categories;
+            _db = db;
         }
 
         private int CurrentUserId
@@ -81,9 +86,18 @@ namespace CivicSense.Web.UI.Controllers
         // ============================================
         [HttpGet]
         [Authorize(Roles = "Resident")]
-        public async Task<IActionResult> Resident()
+        public async Task<IActionResult> Resident([FromServices] ApplicationDbContext db)
         {
             int actorId = CurrentUserId;
+
+            // Load the current resident's profile picture.
+            var profileImagePath = await db.Users
+                .AsNoTracking()
+                .Where(x => x.Id == actorId && x.IsActive)
+                .Select(x => x.ProfileImagePath)
+                .FirstOrDefaultAsync();
+
+            // Load the existing resident profile photo path.
 
             var issues = await _issues
                 .GetMyIssuesAsync(actorId);
@@ -150,6 +164,7 @@ namespace CivicSense.Web.UI.Controllers
             var model = new ResidentDashboardViewModel
             {
                 UserId = actorId,
+                ProfileImagePath = profileImagePath,
 
                 FullName =
                     User.FindFirstValue(ClaimTypes.Name)

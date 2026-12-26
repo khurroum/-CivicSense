@@ -1,4 +1,4 @@
-@model string
+﻿@model string
 @using System
 @using System.Collections.Generic
 @using System.Linq
@@ -103,6 +103,7 @@
     if (role == "Admin" && feedback) community.Add(("Feedback & Ratings", "Feedback", "All", "chat"));
     groups.Add(("community", "Community", "chat", community));
     groups.Add(("account", "Account", "user", new() {
+        ("My Profile", "Profile", "Index", "user"),
         ("Notifications", "Notification", "Index", "bell"),
         ("Privacy & Safety", "Home", "Privacy", "shield"),
         ("Public Landing Page", "Home", "Index", "home")

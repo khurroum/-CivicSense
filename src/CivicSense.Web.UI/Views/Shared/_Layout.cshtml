@@ -6,6 +6,7 @@
     var role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Staff") ? "Staff" : User.IsInRole("Resident") ? "Resident" : "User";
     var name = User.Identity?.Name ?? "CivicSense member";
     var initial = string.IsNullOrWhiteSpace(name) ? "C" : name.Trim().Substring(0, 1).ToUpperInvariant();
+    var profileImage = User.FindFirst("profile_image")?.Value;
     var dashboard = role == "Admin" ? "AdminDashboard" : role == "Staff" ? "StaffDashboard" : "Dashboard";
     var dashboardAction = role == "Resident" ? "Resident" : "Index";
 }
@@ -34,7 +35,9 @@
 @await RenderSectionAsync("Styles", required: false)
 <meta name="cc-page-styles-end" content="" />
     <link rel="stylesheet" href="~/css/civicsense-theme-contrast.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/profile-picture.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/voice-assistant.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/resident-profile-banner.css" asp-append-version="true" />
 </head>
 <body class="cc-body antialiased">
 @if (signedIn)
@@ -58,7 +61,19 @@
                 </button>
             </div>
             <div class="cc-workspace cc-sidebar-label">
-                <span class="cc-avatar">@initial</span>
+                <span class="cc-avatar">
+    @if (!string.IsNullOrWhiteSpace(profileImage))
+    {
+        <img class="cc-avatar-photo"
+             src="@profileImage"
+             alt=""
+             loading="lazy" />
+    }
+    else
+    {
+        @initial
+    }
+</span>
                 <span><strong>@(role == "Admin" ? "Administrator" : role)</strong><small data-cc-i18n="@($"{role} workspace")">@role workspace</small></span>
             </div>
             @await Html.PartialAsync("_CivicWorkspaceNavigation", role)
@@ -96,20 +111,44 @@
 @if (role == "Admin")
                     {
                         <button type="button"
-                                id="cs-voice-commands-toggle"
-                                class="cc-icon-button cs-voice-control"
-                                data-enabled="false"
-                                aria-pressed="false"
-                                title="Enable or disable Admin voice commands">
-                            <span aria-hidden="true">🎙</span>
-                            <span id="cs-voice-commands-label">
-                                Voice commands OFF
-                            </span>
-                        </button>
+        id="cs-voice-commands-toggle"
+        class="cc-icon-button cs-voice-control cs-voice-command-icon"
+        data-enabled="false"
+        aria-pressed="false"
+        aria-label="Enable Admin voice commands"
+        title="Enable Admin voice commands">
+
+    <svg viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+        <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+        <path d="M5 10a7 7 0 0 0 14 0"></path>
+        <path d="M12 17v5"></path>
+        <path d="M8 22h8"></path>
+    </svg>
+
+</button>
                     }
                     <details class="cc-profile">
-                        <summary aria-label="Open account menu"><span class="cc-avatar">@initial</span><span class="cc-profile-name"><strong>@name</strong><small>@role</small></span><span class="cc-chevron"></span></summary>
+                        <summary aria-label="Open account menu"><span class="cc-avatar">
+    @if (!string.IsNullOrWhiteSpace(profileImage))
+    {
+        <img class="cc-avatar-photo"
+             src="@profileImage"
+             alt=""
+             loading="lazy" />
+    }
+    else
+    {
+        @initial
+    }
+</span><span class="cc-profile-name"><strong>@name</strong><small>@role</small></span><span class="cc-chevron"></span></summary>
                         <div class="cc-profile-panel">
+                            <a asp-controller="Profile" asp-action="Index">My Profile</a>
                             <a asp-controller="@dashboard" asp-action="@dashboardAction" data-cc-i18n="Dashboard">Dashboard</a>
                             <a asp-controller="Notification" asp-action="Index" data-cc-i18n="Notifications">Notifications</a>
                             <form asp-controller="Account" asp-action="Logout" method="post">@Html.AntiForgeryToken()<button type="submit" data-cc-i18n="Sign out">Sign out</button></form>

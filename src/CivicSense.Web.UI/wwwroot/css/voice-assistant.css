@@ -244,3 +244,110 @@ html[data-theme="dark"] .cs-voice-field
         height: 36px !important;
     }
 }
+
+
+/* CIVICSENSE_ADMIN_ROUND_MIC_V1 */
+
+/* Circular Admin voice command button */
+#cs-voice-commands-toggle.cs-voice-command-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border-radius: 50% !important;
+    border: 1px solid #CBD5E1 !important;
+
+    background: #F1F5F9 !important;
+    color: #64748B !important;
+
+    box-shadow: none !important;
+    gap: 0 !important;
+
+    cursor: pointer !important;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        color .2s ease,
+        box-shadow .2s ease !important;
+}
+
+/* Hide any leftover button text */
+#cs-voice-commands-toggle.cs-voice-command-icon > span {
+    display: none !important;
+}
+
+/* Microphone icon */
+#cs-voice-commands-toggle.cs-voice-command-icon svg {
+    display: block !important;
+    width: 21px !important;
+    height: 21px !important;
+    flex: 0 0 21px !important;
+
+    stroke: currentColor !important;
+}
+
+/* OFF - LIGHT MODE */
+html[data-theme="light"]
+#cs-voice-commands-toggle[data-enabled="false"] {
+    color: #64748B !important;
+    background: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+}
+
+/* ON - LIGHT MODE */
+html[data-theme="light"]
+#cs-voice-commands-toggle[data-enabled="true"] {
+    color: #15803D !important;
+    background: #DCFCE7 !important;
+    border-color: #86EFAC !important;
+}
+
+/* Hover - LIGHT MODE */
+html[data-theme="light"]
+#cs-voice-commands-toggle:hover {
+    box-shadow: 0 0 0 4px rgba(100,116,139,.10) !important;
+}
+
+/* OFF - DARK MODE */
+html[data-theme="dark"]
+#cs-voice-commands-toggle[data-enabled="false"] {
+    color: #A0AEBC !important;
+    background: #26342D !important;
+    border-color: #46564B !important;
+}
+
+/* ON - DARK MODE */
+html[data-theme="dark"]
+#cs-voice-commands-toggle[data-enabled="true"] {
+    color: #4ADE80 !important;
+    background: #17452F !important;
+    border-color: #278A50 !important;
+}
+
+/* Hover - DARK MODE */
+html[data-theme="dark"]
+#cs-voice-commands-toggle:hover {
+    box-shadow: 0 0 0 4px rgba(74,222,128,.10) !important;
+}
+
+/* Keyboard focus */
+#cs-voice-commands-toggle.cs-voice-command-icon:focus-visible {
+    outline: 2px solid #16A34A !important;
+    outline-offset: 3px !important;
+}
+
+/* Disabled */
+#cs-voice-commands-toggle.cs-voice-command-icon:disabled {
+    opacity: .45 !important;
+    cursor: not-allowed !important;
+}

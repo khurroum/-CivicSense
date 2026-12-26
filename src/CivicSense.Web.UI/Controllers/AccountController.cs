@@ -139,6 +139,10 @@ namespace CivicSense.Web.UI.Controllers
                     user.Email),
 
                 new Claim(
+                    "profile_image",
+                    user.ProfileImagePath ?? string.Empty),
+
+                new Claim(
                     ClaimTypes.Role,
                     user.RoleName)
             };

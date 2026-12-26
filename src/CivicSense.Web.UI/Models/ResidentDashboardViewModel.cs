@@ -10,6 +10,8 @@ namespace CivicSense.Web.UI.Models
 
         public string FullName { get; set; } = string.Empty;
 
+        public string? ProfileImagePath { get; set; }
+
         public int TotalReports { get; set; }
 
         public int PendingApproval { get; set; }

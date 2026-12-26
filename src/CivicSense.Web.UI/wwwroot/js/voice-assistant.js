@@ -16,11 +16,7 @@
         window.webkitSpeechRecognition;
 const commandButton =
         document.getElementById("cs-voice-commands-toggle");
-
-    const commandLabel =
-        document.getElementById("cs-voice-commands-label");
-
-    const feedback = document.getElementById(
+const feedback = document.getElementById(
         "cs-voice-feedback"
     );
 
@@ -612,20 +608,23 @@ const commandButton =
     // ========================================
 
     function renderCommandButton(enabled) {
-        if (!commandButton || !commandLabel) return;
+        if (!commandButton) return;
 
-        commandEnabled = enabled;
+        commandEnabled = Boolean(enabled);
 
-        commandButton.dataset.enabled = String(enabled);
+        commandButton.dataset.enabled = String(commandEnabled);
 
         commandButton.setAttribute(
             "aria-pressed",
-            String(enabled)
+            String(commandEnabled)
         );
 
-        commandLabel.textContent = enabled
-            ? "Voice commands ON"
-            : "Voice commands OFF";
+        const buttonTitle = commandEnabled
+            ? "Disable Admin voice commands"
+            : "Enable Admin voice commands";
+
+        commandButton.setAttribute("aria-label", buttonTitle);
+        commandButton.title = buttonTitle;
     }
 
     // ========================================

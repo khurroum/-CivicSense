@@ -1,0 +1,320 @@
+﻿/* CIVICSENSE_PROFILE_PICTURE_FEATURE_V1 */
+
+.cc-avatar-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: inherit;
+}
+
+.cc-avatar {
+    overflow: hidden;
+}
+
+/* Resident dashboard banner */
+.cs-resident-profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+
+    width: 100%;
+    min-height: 176px;
+
+    margin-bottom: 25px;
+    padding: 28px 42px;
+
+    box-sizing: border-box;
+
+    border-radius: 17px;
+    background: #176B41;
+    color: #FFFFFF;
+
+    box-shadow: 0 8px 22px rgba(16,101,70,.12);
+}
+
+.cs-resident-profile-photo {
+    width: 92px;
+    height: 92px;
+    flex: 0 0 92px;
+
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+
+    border: 4px solid #FFFFFF;
+    border-radius: 50%;
+
+    background: #E8F0EB;
+    box-shadow: 0 3px 10px rgba(0,0,0,.14);
+}
+
+.cs-resident-profile-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.cs-resident-profile-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: #E8F0EB;
+    color: #176B41;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.cs-resident-profile-fallback[hidden] {
+    display: none !important;
+}
+
+.cs-resident-profile-name {
+    min-width: 0;
+}
+
+.cs-resident-profile-name h2 {
+    margin: 0;
+    color: #FFFFFF !important;
+    font-family: "DM Sans", "Noto Sans Bengali", sans-serif;
+    font-size: clamp(23px, 2.7vw, 34px);
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.cs-resident-profile-name a {
+    display: inline-block;
+    margin-top: 7px;
+    color: #E0F2E7;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Profile page */
+.cs-profile-page {
+    max-width: 850px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+}
+
+.cs-profile-heading {
+    margin-bottom: 22px;
+}
+
+.cs-profile-heading h1 {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.cs-profile-heading p,
+.cs-profile-help {
+    color: var(--muted, #748398);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.cs-profile-card {
+    padding: 28px;
+    border: 1px solid var(--line, #DCE5EF);
+    border-radius: 14px;
+    background: var(--card, #FFFFFF);
+    color: var(--ink, #26364B);
+}
+
+.cs-profile-preview {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.cs-profile-photo {
+    width: 104px;
+    height: 104px;
+    flex: 0 0 104px;
+    border: 3px solid var(--line, #DCE5EF);
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.cs-profile-initial {
+    display: grid;
+    place-items: center;
+    background: #E8F0EB;
+    color: #176B41;
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.cs-profile-info h2 {
+    margin: 0 0 5px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink, #26364B);
+}
+
+.cs-profile-info p {
+    margin: 0 0 7px;
+    font-size: 13px;
+    color: var(--muted, #748398);
+}
+
+.cs-profile-info span {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--olive-card, #EDF3EF);
+    color: var(--green, #176B41);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.cs-profile-divider {
+    height: 1px;
+    margin: 25px 0;
+    background: var(--line, #DCE5EF);
+}
+
+.cs-profile-card h3 {
+    font-size: 16px;
+    font-weight: 750;
+}
+
+.cs-profile-upload-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0 10px;
+}
+
+.cs-profile-file-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid var(--line, #DCE5EF);
+    border-radius: 8px;
+    background: var(--paper, #EFF4FA);
+    color: var(--ink, #26364B);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cs-profile-file-label input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+#cs-profile-file-name {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted, #748398);
+    font-size: 11px;
+}
+
+.cs-profile-primary {
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #176B41;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.cs-profile-primary:hover {
+    background: #125536;
+}
+
+.cs-profile-remove {
+    margin-top: 14px;
+    padding: 9px 13px;
+    border: 1px solid #DC6B6B;
+    border-radius: 8px;
+    background: transparent;
+    color: #DC6B6B;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cs-profile-message {
+    margin-bottom: 15px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.cs-profile-message.success {
+    background: #E7F5EB;
+    color: #176B41;
+}
+
+.cs-profile-message.error {
+    background: #FCECEC;
+    color: #A33232;
+}
+
+/* Dark mode support */
+html[data-theme="dark"] .cs-profile-card {
+    background: #18231C;
+    color: #E8EEE8;
+    border-color: #344239;
+}
+
+html[data-theme="dark"] .cs-profile-info h2 {
+    color: #E8EEE8;
+}
+
+html[data-theme="dark"] .cs-profile-file-label {
+    background: #202D24;
+    color: #E8EEE8;
+    border-color: #344239;
+}
+
+html[data-theme="dark"] .cs-resident-profile-banner {
+    background: #174B38;
+}
+
+@media (max-width: 600px) {
+    .cs-resident-profile-banner {
+        min-height: 135px;
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .cs-resident-profile-photo {
+        width: 75px;
+        height: 75px;
+        flex-basis: 75px;
+    }
+
+    .cs-resident-profile-name h2 {
+        font-size: 21px;
+    }
+
+    .cs-profile-card {
+        padding: 18px;
+    }
+
+    .cs-profile-photo {
+        width: 80px;
+        height: 80px;
+        flex-basis: 80px;
+    }
+}

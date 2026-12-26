@@ -1,0 +1,134 @@
+﻿/* CIVICSENSE RESIDENT PROFILE BANNER V1 */
+
+.cs-resident-profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+
+    width: 100%;
+    min-height: 176px;
+
+    margin-bottom: 25px;
+    padding: 27px 42px;
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    background: #176b41;
+    color: #ffffff;
+
+    border-radius: 18px;
+
+    box-shadow: 0 5px 18px rgba(16, 101, 70, .12);
+}
+
+/* Circular user photograph */
+.cs-resident-profile-photo {
+    width: 92px;
+    height: 92px;
+
+    flex: 0 0 92px;
+
+    overflow: hidden;
+
+    display: grid;
+    place-items: center;
+
+    border: 4px solid rgba(255,255,255,.95);
+    border-radius: 50%;
+
+    background: #e7eee9;
+
+    box-shadow: 0 3px 10px rgba(0,0,0,.13);
+}
+
+.cs-resident-profile-photo img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    border-radius: 50%;
+}
+
+/* Initial shown when no image is saved */
+.cs-resident-profile-fallback {
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    background: #e8f0eb;
+    color: #176b41;
+
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.cs-resident-profile-fallback[hidden] {
+    display: none !important;
+}
+
+/* User's full name */
+.cs-resident-profile-name {
+    min-width: 0;
+}
+
+.cs-resident-profile-name h2 {
+    margin: 0;
+
+    color: #ffffff !important;
+
+    font-family: "Noto Sans Bengali", "DM Sans", sans-serif;
+
+    font-size: clamp(23px, 2.7vw, 34px);
+    font-weight: 800;
+
+    line-height: 1.45;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive layout */
+@media (max-width: 650px) {
+
+    .cs-resident-profile-banner {
+        min-height: 135px;
+        gap: 17px;
+        padding: 22px;
+        border-radius: 14px;
+    }
+
+    .cs-resident-profile-photo {
+        width: 76px;
+        height: 76px;
+        flex-basis: 76px;
+    }
+
+    .cs-resident-profile-name h2 {
+        font-size: clamp(19px, 5vw, 25px);
+    }
+}
+
+@media (max-width: 380px) {
+
+    .cs-resident-profile-banner {
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .cs-resident-profile-photo {
+        width: 66px;
+        height: 66px;
+        flex-basis: 66px;
+    }
+
+    .cs-resident-profile-name h2 {
+        font-size: 19px;
+    }
+}

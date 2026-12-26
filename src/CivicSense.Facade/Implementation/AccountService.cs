@@ -115,6 +115,7 @@ namespace CivicSense.Facade.Implementation
                 Id = user.Id,
                 FullName = user.FullName,
                 Email = user.Email,
+                ProfileImagePath = user.ProfileImagePath,
                 Role = user.Role
             };
         }
