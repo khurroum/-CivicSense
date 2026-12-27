@@ -69,7 +69,6 @@
     --spacing: 0.25rem;
     --container-xs: 20rem;
     --container-sm: 24rem;
-    --container-lg: 32rem;
     --container-2xl: 42rem;
     --container-3xl: 48rem;
     --container-4xl: 56rem;
@@ -1223,9 +1222,6 @@
   }
   .max-w-full {
     max-width: 100%;
-  }
-  .max-w-lg {
-    max-width: var(--container-lg);
   }
   .max-w-none {
     max-width: none;
@@ -3766,9 +3762,6 @@
   }
   .text-\[\#0c7651\] {
     color: #0c7651;
-  }
-  .text-\[\#0d6efd\] {
-    color: #0d6efd;
   }
   .text-\[\#0d6efd\]\! {
     color: #0d6efd !important;
