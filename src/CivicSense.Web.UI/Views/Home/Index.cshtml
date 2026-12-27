@@ -30,6 +30,18 @@
     <link rel="stylesheet"
           href="~/css/civicsense-tailwind.css"
           asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/civicsense-colors.css" asp-append-version="true" />
+    <script>
+        (function () {
+            var root = document.documentElement, key = 'civicsense.appearance';
+            try { root.dataset.theme = localStorage.getItem(key) || 'dark'; } catch (_) { root.dataset.theme = 'dark'; }
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('[data-cc-theme]')) return;
+                root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem(key, root.dataset.theme); } catch (_) { }
+            });
+        })();
+    </script>
 </head>
 
 <body id="top" class="[&_*]:box-border [&_*::before]:box-border [&_*::after]:box-border motion-reduce:[&_*]:[transition-duration:.01ms]! motion-reduce:[&_*]:[animation-duration:.01ms]! [margin:0] [background:var(--cs-cream)] [color:var(--cs-ink)] [font-family:var(--cs-sans)] text-[15px] leading-[1.65] antialiased">
@@ -64,6 +76,10 @@
             </nav>
 
             <div class="flex items-center gap-[19px] ml-auto max-[1100px]:gap-[12px] max-[900px]:ml-auto max-[600px]:gap-[6px]">
+
+                <button type="button" class="c-mode-button" data-cc-theme title="Change appearance" aria-label="Change appearance">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+                </button>
 
                 @if (signedIn)
                 {
@@ -121,6 +137,7 @@
                             Create Resident Account
                         </a>
                     }
+                    <button type="button" class="c-mode-item" data-cc-theme>Change appearance</button>
                 </nav>
 
             </details>

@@ -1,61 +1,63 @@
 ﻿@model CivicSense.Facade.DTOs.RegisterDto
-
 @{
     ViewData["Title"] = "Register";
-    string input = "block min-h-10 w-full rounded-md border border-[#ced4da] bg-white px-3 py-2 text-sm text-[#212529] outline-none focus:border-[#86b7fe] focus:ring-2 focus:ring-blue-100";
-    string error = "mt-1 block text-xs text-[#dc3545] empty:hidden";
 }
 
-<div class="mx-auto max-w-lg text-[#212529]">
-
-    <h1 class="mb-5 text-2xl font-semibold">CivicSense — Registration</h1>
+<div class="cs-auth">
+    <h1>Create an account</h1>
 
     <form asp-controller="Account" asp-action="Register" method="post">
         @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly"></div>
 
-        <div asp-validation-summary="ModelOnly"
-             class="mb-4 text-sm text-[#dc3545] [&.validation-summary-valid]:hidden"></div>
-
-        <div class="mb-4">
-            <label asp-for="FullName" class="mb-2 block text-sm font-medium"></label>
-            <input asp-for="FullName" class="@input" autocomplete="name" />
-            <span asp-validation-for="FullName" class="@error"></span>
+        <div class="cs-field">
+            <label asp-for="FullName" class="cs-label">Full name</label>
+            <input asp-for="FullName" class="cs-input" autocomplete="name"
+                   data-val-required="Enter your full name." data-val-length="Use at least 2 characters." />
+            <span asp-validation-for="FullName"></span>
         </div>
 
-        <div class="mb-4">
-            <label asp-for="Email" class="mb-2 block text-sm font-medium"></label>
-            <input asp-for="Email" class="@input" autocomplete="email" />
-            <span asp-validation-for="Email" class="@error"></span>
+        <div class="cs-field">
+            <label asp-for="Email" class="cs-label">Email</label>
+            <input asp-for="Email" class="cs-input" autocomplete="email"
+                   data-val-required="Enter your email address." data-val-email="Enter a valid email address." />
+            <span asp-validation-for="Email"></span>
         </div>
 
-        <div class="mb-4">
-            <label asp-for="Password" class="mb-2 block text-sm font-medium"></label>
-            <input asp-for="Password" class="@input" autocomplete="new-password" />
-            <span asp-validation-for="Password" class="@error"></span>
+        <div class="cs-field">
+            <label asp-for="Password" class="cs-label">Password</label>
+            <div class="cs-password">
+                <input asp-for="Password" class="cs-input" autocomplete="new-password"
+                       data-val-required="Enter a password." data-val-length="Use at least 12 characters." />
+                <button type="button" aria-label="Show password">Show</button>
+            </div>
+            <span asp-validation-for="Password"></span>
         </div>
 
-        <div class="mb-4">
-            <label asp-for="ConfirmPassword" class="mb-2 block text-sm font-medium"></label>
-            <input asp-for="ConfirmPassword" class="@input" autocomplete="new-password" />
-            <span asp-validation-for="ConfirmPassword" class="@error"></span>
+        <div class="cs-field">
+            <label asp-for="ConfirmPassword" class="cs-label">Confirm password</label>
+            <div class="cs-password">
+                <input asp-for="ConfirmPassword" class="cs-input" autocomplete="new-password"
+                       data-val-required="Enter the password again." />
+                <button type="button" aria-label="Show password">Show</button>
+            </div>
+            <span asp-validation-for="ConfirmPassword"></span>
         </div>
 
-        <button type="submit"
-                class="min-h-10 rounded-md bg-[#198754] px-4 py-2 text-sm font-semibold text-white hover:bg-[#146c43]">
-            Create Account
-        </button>
+        <button type="submit" class="cs-auth-submit">Create Account</button>
     </form>
 
-    <p class="mt-4 text-sm">
+    <p class="cs-auth-alt">
         Already have an account?
-        <a asp-controller="Account" asp-action="Login"
-           class="text-[#0d6efd] hover:underline">
-            Login here
-        </a>
+        <a asp-controller="Account" asp-action="Login">Sign in</a>
     </p>
-
 </div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/civicsense-account.css" asp-append-version="true" />
+}
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <partial name="_ShowPasswordScript" />
 }
