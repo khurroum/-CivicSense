@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Linq;
 using System.Security.Claims;
@@ -71,7 +72,9 @@ namespace CivicSense.Web.UI.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Resident")]
-        public async Task<IActionResult> MyIssues()
+        public async Task<IActionResult> MyIssues(
+            [FromServices] IWorkQueueService queue,
+            [FromServices] IIssueVerificationService verification)
         {
             if (!await AllowedAsync(
                 PermissionCodes.ServicesViewOwn))
@@ -90,11 +93,19 @@ namespace CivicSense.Web.UI.Controllers
                 .OrderByDescending(i => i.CreatedAt)
                 .ToListAsync();
 
+            var places =
+                await queue.GetIssuePlacesAsync(ActorId);
+
+            var states =
+                await verification.GetMyStatesAsync(ActorId);
+
             var model = issues.Select(i =>
                 new PrivateIssueSelectionViewModel
                 {
                     Issue = i,
-                    Need = i.PrivateServiceNeed
+                    Need = i.PrivateServiceNeed,
+                    Place = places.GetValueOrDefault(i.Id),
+                    Verification = states.GetValueOrDefault(i.Id)
                 }).ToList();
 
             return View(model);
@@ -303,9 +314,43 @@ namespace CivicSense.Web.UI.Controllers
                 .AsNoTracking()
                 .Include(n => n.Issue)
                     .ThenInclude(i => i.Reporter)
-                .OrderBy(n => n.Status)
+                // New requests, then waiting ones, then the rest.
+                .OrderBy(n =>
+                    n.Status == PrivateServiceNeed.Pending ? 0 :
+                    n.Status ==
+                        PrivateServiceNeed.WaitingForProvider ? 1 :
+                    n.Status + 1)
                 .ThenByDescending(n => n.CreatedAt)
                 .ToListAsync();
+
+            // The resident said that this work is not complete.
+            var disputedIds = (await _db.IssueVerifications
+                .AsNoTracking()
+                .Where(v =>
+                    !v.IsComplete &&
+                    v.AdminDecision == null &&
+                    v.Issue.IssueType ==
+                        IssueTypeLookup.PersonalPrivate &&
+                    !v.Issue.IsArchived)
+                .Select(v => v.IssueId)
+                .ToListAsync())
+                .ToHashSet();
+
+            ViewBag.DisputedIds = disputedIds;
+
+            needs = needs
+                .OrderByDescending(n =>
+                    disputedIds.Contains(n.IssueId))
+                .ToList();
+
+            // Waiting requests in these categories can be assigned.
+            ViewBag.AvailableTypes = (await ProviderEligibility
+                .Eligible(_db)
+                .AsNoTracking()
+                .Select(p => p.ServiceType)
+                .Distinct()
+                .ToListAsync())
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             return View(needs);
         }
@@ -316,7 +361,10 @@ namespace CivicSense.Web.UI.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(
+            int id,
+            [FromServices] IWorkQueueService queue,
+            [FromServices] IIssueVerificationService verification)
         {
             if (!await AllowedAsync(
                 PermissionCodes.ProvidersReview))
@@ -365,10 +413,26 @@ namespace CivicSense.Web.UI.Controllers
                 }
             }
 
+            var jobs = (await queue.GetProviderQueuesAsync(
+                    matching.Select(p => p.Id).ToArray()))
+                .ToLookup(x => x.WorkerId);
+
             return View(new PrivateServiceReviewViewModel
             {
                 Need = need,
+
+                // The provider with the least open work first.
                 MatchingProviders = matching
+                    .OrderBy(p => jobs[p.Id].Count())
+                    .ThenBy(p => p.BusinessName)
+                    .ToList(),
+
+                Jobs = jobs,
+
+                Verification = need.Issue.IsArchived
+                    ? new()
+                    : await verification.GetAsync(
+                        need.IssueId, ActorId)
             });
         }
 
@@ -408,7 +472,7 @@ namespace CivicSense.Web.UI.Controllers
                 return NotFound();
             }
 
-            if (need.Status != PrivateServiceNeed.Pending)
+            if (!need.IsOpen)
             {
                 TempData["ErrorMessage"] =
                     "This requirement has already " +
@@ -460,9 +524,17 @@ namespace CivicSense.Web.UI.Controllers
                     nameof(Details), new { id });
             }
 
+            // A request that was rejected, withdrawn or needs more
+            // work from somebody else does not stop the issue from going to another provider.
             bool existingRequest = await _db.ServiceRequests
                 .AnyAsync(r =>
-                    r.IssueId == need.IssueId);
+                    r.IssueId == need.IssueId &&
+                    r.Status !=
+                        ServiceRequestStatusLookup.Rejected &&
+                    r.Status !=
+                        ServiceRequestStatusLookup.Completed &&
+                    r.Status !=
+                        ServiceRequestStatusLookup.Cancelled);
 
             if (existingRequest)
             {
@@ -549,6 +621,152 @@ namespace CivicSense.Web.UI.Controllers
         }
 
         // ======================================
+        // ADMIN: THE RESIDENT SAID "NOT COMPLETE"
+        // ======================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DecideCompletion(
+            int id,
+            bool? complete,
+            string? note,
+            [FromServices] IIssueVerificationService verification)
+        {
+            if (!await AllowedAsync(
+                PermissionCodes.ProvidersAssign))
+            {
+                return Forbid();
+            }
+
+            int? issueId = await _db.Set<PrivateServiceNeed>()
+                .AsNoTracking()
+                .Where(n => n.Id == id)
+                .Select(n => (int?)n.IssueId)
+                .FirstOrDefaultAsync();
+
+            if (issueId == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                if (complete == null)
+                {
+                    throw new ValidationException(
+                        "Please choose a decision.");
+                }
+
+                await verification.DecideAsync(
+                    issueId.Value, ActorId, complete.Value, note);
+
+                bool needsProvider = await _db
+                    .Set<PrivateServiceNeed>()
+                    .AnyAsync(n =>
+                        n.Id == id &&
+                        n.Status == PrivateServiceNeed.Pending);
+
+                TempData["SuccessMessage"] = complete.Value
+                    ? "Work confirmed as complete."
+                    : needsProvider
+                        ? "That provider is no longer available. " +
+                          "Assign another provider below."
+                        : "Work sent back to the same provider.";
+            }
+            catch (ValidationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] =
+                    "This request changed. Reload and try again.";
+            }
+
+            return RedirectToAction(
+                nameof(Details), new { id });
+        }
+
+        // ======================================
+        // ADMIN: KEEP PENDING, NOTIFY LATER
+        // ======================================
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> KeepPending(int id)
+        {
+            if (!await AllowedAsync(
+                PermissionCodes.ProvidersAssign))
+            {
+                return Forbid();
+            }
+
+            var need = await _db
+                .Set<PrivateServiceNeed>()
+                .Include(n => n.Issue)
+                .FirstOrDefaultAsync(n => n.Id == id);
+
+            if (need == null)
+            {
+                return NotFound();
+            }
+
+            if (need.Status != PrivateServiceNeed.Pending ||
+                need.Issue.IsArchived)
+            {
+                TempData["ErrorMessage"] =
+                    "Only a new request can be kept " +
+                    "pending for later.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id });
+            }
+
+            DateTime now = DateTime.UtcNow;
+
+            need.Status = PrivateServiceNeed.WaitingForProvider;
+            need.ReviewedById = ActorId;
+            need.ReviewedAt = now;
+
+            _db.Notifications.Add(new Notification
+            {
+                UserId = need.Issue.ReporterId,
+                IssueId = need.IssueId,
+                Title = "Your private request is pending",
+                Message =
+                    "No provider for " +
+                    need.RequestedServiceType +
+                    " is available right now. Your request " +
+                    "stays open and we will notify you when " +
+                    "a provider is assigned.",
+                NotificationType =
+                    NotificationTypes.WaitingForProvider,
+                CreatedAt = now
+            });
+
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Conflict(
+                    "This requirement was modified. " +
+                    "Reload before changing it.");
+            }
+
+            TempData["SuccessMessage"] =
+                "Request kept pending. The resident was notified, " +
+                "and you will be notified when a matching " +
+                "provider becomes available.";
+
+            return RedirectToAction(
+                nameof(Details), new { id });
+        }
+
+        // ======================================
         // ADMIN: REJECT WITH REASON
         // ======================================
 
@@ -593,7 +811,7 @@ namespace CivicSense.Web.UI.Controllers
                 return NotFound();
             }
 
-            if (need.Status != PrivateServiceNeed.Pending)
+            if (!need.IsOpen)
             {
                 TempData["ErrorMessage"] =
                     "Only pending requirements " +

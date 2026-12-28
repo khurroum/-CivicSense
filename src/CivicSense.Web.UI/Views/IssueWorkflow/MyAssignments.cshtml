@@ -9,7 +9,7 @@
 <div class="w-full text-[#212529]">
 
     <h1 class="mb-2 text-2xl font-semibold">Staff — My Assigned Issues</h1>
-    <p class="mb-4 text-sm text-[#6c757d]">Manage your assigned public civic issues.</p>
+    <p class="mb-4 text-sm text-[#6c757d]">Your open issues are in serial order. You can do them in any order: an issue you start moves to the front.</p>
 
     @if (TempData["SuccessMessage"] != null)
     {
@@ -43,6 +43,12 @@
             {
                 <article class="flex h-full flex-col rounded-md border border-[#dee2e6] bg-white">
                     <div class="flex-1 p-4">
+                        @if (assignment.Serial.HasValue)
+                        {
+                            <p class="mb-3">
+                                <span class="cq-serial">Serial <strong>@assignment.Serial</strong></span>
+                            </p>
+                        }
                         <h2 class="mb-2 text-xl font-medium">@assignment.Title</h2>
                         <p class="mb-3 text-sm text-[#6c757d]">Issue #@assignment.IssueId</p>
                         <p class="mb-2"><strong>Category:</strong> @assignment.CategoryName</p>
@@ -70,6 +76,11 @@
                             <p class="mb-2 whitespace-pre-wrap break-words">
                                 <strong>Assignment note:</strong> @assignment.AssignmentNote
                             </p>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(assignment.MoreWorkNote))
+                        {
+                            <div class="mb-3 whitespace-pre-wrap break-words rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"><strong>More work needed:</strong> @assignment.MoreWorkNote</div>
                         }
 
                         <div class="flex flex-wrap gap-2">
@@ -110,7 +121,14 @@
                         else if (assignment.Status == IssueStatusLookup.Resolved)
                         {
                             <div role="status" class="rounded-md border border-[#badbcc] bg-[#d1e7dd] p-3 text-sm text-[#0f5132]">
-                                This issue is resolved.
+                                @(assignment.Verification switch
+                                {
+                                    VerificationState.WaitingForReporter =>
+                                        "Work finished. Waiting for the reporter to verify it.",
+                                    VerificationState.WaitingForAdmin =>
+                                        "The reporter said the work is not complete. Waiting for the administrator.",
+                                    _ => "This issue is verified and complete."
+                                })
                             </div>
                         }
                         else

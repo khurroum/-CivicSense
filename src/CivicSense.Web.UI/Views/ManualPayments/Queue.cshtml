@@ -152,6 +152,15 @@
 
                 </div>
 
+                @if (!string.IsNullOrWhiteSpace(payment.ReviewNote))
+                {
+                    <p class="mt-4 break-words rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+                        @payment.ReviewNote.
+                        Check it in the SSLCommerz merchant panel. If you
+                        reject it, refund the money there.
+                    </p>
+                }
+
                 <form asp-controller="ManualPayments"
                       asp-action="Review"
                       method="post"

@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using CivicSense.DataAccess;
 using CivicSense.Entities;
 using CivicSense.Facade.Interface;
+using CivicSense.Web.UI.Models;
 using CivicSense.Web.UI.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -54,7 +55,8 @@ namespace CivicSense.Web.UI.Controllers
         // ======================================
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(
+            [FromServices] IWorkQueueService queue)
         {
             int actorId = ActorId;
 
@@ -86,6 +88,7 @@ namespace CivicSense.Web.UI.Controllers
             var requests = await _db.ServiceRequests
                 .AsNoTracking()
                 .Include(x => x.ServiceProvider)
+                .Include(x => x.Quotation)
                 .Where(x =>
                     (canView && x.UserId == actorId) ||
                     (providerId.HasValue &&
@@ -95,6 +98,12 @@ namespace CivicSense.Web.UI.Controllers
                 .ToListAsync();
 
             ViewBag.ProviderId = providerId;
+
+            // Serial numbers of the open requests, by request ID.
+            ViewBag.Places = (await queue.GetProviderQueuesAsync(
+                    requests.Select(x => x.ServiceProviderId)
+                        .Distinct().ToArray()))
+                .ToDictionary(x => x.JobId);
 
             return View(requests);
         }
@@ -130,7 +139,10 @@ namespace CivicSense.Web.UI.Controllers
         // ======================================
 
         [HttpGet]
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(
+            int id,
+            [FromServices] IWorkQueueService queue,
+            [FromServices] IIssueVerificationService verification)
         {
             if (id <= 0)
                 return NotFound();
@@ -171,6 +183,27 @@ namespace CivicSense.Web.UI.Controllers
 
             ViewBag.IsCustomer = customer;
             ViewBag.IsProvider = provider;
+
+            // The resident's check of the finished work. It belongs
+            // to the request that is assigned to the issue now.
+            bool current = request.IssueId.HasValue &&
+                await _db.Set<PrivateServiceNeed>().AnyAsync(x =>
+                    x.ServiceRequestId == id &&
+                    !x.Issue.IsArchived);
+
+            ViewBag.Check = current
+                ? await verification.GetAsync(
+                    request.IssueId!.Value, actorId)
+                : null;
+
+            var place = (await queue.GetProviderQueuesAsync(
+                    request.ServiceProviderId))
+                .FirstOrDefault(x => x.JobId == id);
+
+            ViewBag.Ticket = QueueTicketViewModel.ForRequest(
+                place,
+                request.ServiceProvider.BusinessName,
+                customer);
 
             Response.Headers.CacheControl =
                 "private, no-store, max-age=0";
@@ -260,8 +293,25 @@ namespace CivicSense.Web.UI.Controllers
 
             try
             {
+                await using var transaction =
+                    await _db.Database.BeginTransactionAsync();
+
                 await _requests.UpdateStatusAsync(
                     id, actorId, newStatus);
+
+                if (newStatus ==
+                    ServiceRequestStatusLookup.Rejected)
+                {
+                    await ReturnToAdminAsync(request);
+                }
+
+                if (newStatus ==
+                    ServiceRequestStatusLookup.Completed)
+                {
+                    await AskToVerifyAsync(request);
+                }
+
+                await transaction.CommitAsync();
 
                 TempData["SuccessMessage"] =
                     "Service request status updated.";
@@ -286,6 +336,94 @@ namespace CivicSense.Web.UI.Controllers
 
             return RedirectToAction(
                 nameof(Details), new { id });
+        }
+
+        // The resident checks the finished work.
+        private async Task AskToVerifyAsync(
+            ServiceRequest request)
+        {
+            if (!await _db.Set<PrivateServiceNeed>().AnyAsync(x =>
+                x.ServiceRequestId == request.Id))
+            {
+                return;
+            }
+
+            _db.Notifications.Add(new Notification
+            {
+                UserId = request.UserId,
+                IssueId = request.IssueId,
+                Title = "Please verify the completed work",
+                Message =
+                    request.ServiceProvider.BusinessName +
+                    $" finished the work on issue #{request.IssueId}. " +
+                    "Tell us if it is really complete.",
+                NotificationType =
+                    NotificationTypes.VerifyCompletion,
+                CreatedAt = DateTime.UtcNow
+            });
+
+            await _db.SaveChangesAsync();
+        }
+
+        // The provider said no, so an administrator has to
+        // choose somebody else for the private issue.
+        private async Task ReturnToAdminAsync(
+            ServiceRequest request)
+        {
+            var need = await _db.Set<PrivateServiceNeed>()
+                .Include(x => x.Issue)
+                .FirstOrDefaultAsync(x =>
+                    x.ServiceRequestId == request.Id &&
+                    x.Status == PrivateServiceNeed.Assigned);
+
+            if (need == null)
+                return;
+
+            need.Status = PrivateServiceNeed.Pending;
+            need.AssignedProviderId = null;
+            need.ServiceRequestId = null;
+
+            DateTime now = DateTime.UtcNow;
+
+            var adminIds = await _db.Users
+                .AsNoTracking()
+                .Where(x =>
+                    x.IsActive &&
+                    x.Role == UserRoleLookup.Admin)
+                .Select(x => x.Id)
+                .ToListAsync();
+
+            foreach (int adminId in adminIds)
+            {
+                _db.Notifications.Add(new Notification
+                {
+                    UserId = adminId,
+                    IssueId = need.IssueId,
+                    Title = "Private issue needs another provider",
+                    Message =
+                        request.ServiceProvider.BusinessName +
+                        $" rejected private issue #{need.IssueId}. " +
+                        "Choose another provider.",
+                    NotificationType =
+                        AdminWorkflowNotifier.PrivateIssueReview,
+                    CreatedAt = now
+                });
+            }
+
+            _db.Notifications.Add(new Notification
+            {
+                UserId = need.Issue.ReporterId,
+                IssueId = need.IssueId,
+                Title = "Your provider changed",
+                Message =
+                    request.ServiceProvider.BusinessName +
+                    " cannot take your request. An administrator " +
+                    "is choosing another provider.",
+                NotificationType = "PrivateServiceAssigned",
+                CreatedAt = now
+            });
+
+            await _db.SaveChangesAsync();
         }
     }
 }

@@ -64,6 +64,7 @@
         var civic = new List<(string Text, string Controller, string Action, string Icon)>();
         if (canModerate) civic.Add(("Submission Approval", "IssueModeration", "Pending", "shield"));
         civic.Add(("Normal Review Queue", "IssueWorkflow", "AdminQueue", "list"));
+        civic.Add(("Work Records", "WorkRecords", "Index", "user"));
         if (canCategories) civic.Add(("Manage Categories", "Category", "Index", "folder"));
         if (canModerate || canCategories || reportsView) civic.Add(("Delegated Operations", "DelegatedOperations", "Index", "activity"));
         groups.Add(("civic", "Civic Operations", "shield", civic));

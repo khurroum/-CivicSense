@@ -1,0 +1,13 @@
+CivicSense preview: sample accounts (test data only, not your real database)
+Site: http://localhost:5230
+
+Password for every account: UiTest-Pass-2026
+
+resident@civicsense.test    Resident with reports, requests and payments
+new@civicsense.test         Resident with no reports yet (empty pages)
+provider@civicsense.test    Service provider
+applicant@civicsense.test   Provider application waiting for a decision
+imran@civicsense.test       Provider application rejected
+staff@civicsense.test       Staff
+limited@civicsense.test     Staff with some admin permissions
+admin@civicsense.test       Admin

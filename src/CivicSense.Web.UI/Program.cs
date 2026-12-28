@@ -77,6 +77,15 @@ builder.Services.AddScoped<
     IIssueWorkflowService, IssueWorkflowService>();
 
 builder.Services.AddScoped<
+    IIssueVerificationService, IssueVerificationService>();
+
+builder.Services.AddScoped<
+    IWorkQueueService, WorkQueueService>();
+
+builder.Services.AddScoped<
+    IWorkRecordService, WorkRecordService>();
+
+builder.Services.AddScoped<
     IIssueCommentService, IssueCommentService>();
 
 builder.Services.AddScoped<
@@ -227,6 +236,27 @@ builder.Services.AddHttpClient<AiTriageApiClient>(
         client.Timeout =
             TimeSpan.FromMinutes(5);
     });
+
+// ==========================================
+// SSLCOMMERZ ONLINE PAYMENT
+// ==========================================
+
+var sslCommerz = builder.Configuration
+    .GetSection("SslCommerz")
+    .Get<CivicSense.Facade.DTOs.SslCommerzSettings>()
+    ?? new CivicSense.Facade.DTOs.SslCommerzSettings();
+
+builder.Services.AddSingleton(sslCommerz);
+
+builder.Services.AddHttpClient<
+    ISslCommerzClient, SslCommerzClient>(client =>
+{
+    client.BaseAddress = sslCommerz.Address;
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+builder.Services.AddScoped<
+    IOnlinePaymentService, OnlinePaymentService>();
 
 // ==========================================
 // BUILD

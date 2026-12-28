@@ -39,8 +39,8 @@
                 </p>
 
                 <p class="mt-2 text-sm text-slate-500">
-                    Payments will appear here after transaction
-                    recording is implemented.
+                    Payments appear here when residents pay online
+                    or submit a payment reference.
                 </p>
             </div>
         }
@@ -54,6 +54,7 @@
                             <th class="px-5 py-4">Service Request</th>
                             <th class="px-5 py-4">Resident</th>
                             <th class="px-5 py-4">Amount</th>
+                            <th class="px-5 py-4">Method</th>
                             <th class="px-5 py-4">Status</th>
                             <th class="px-5 py-4">Action</th>
                         </tr>
@@ -81,6 +82,10 @@
                                 </td>
 
                                 <td class="px-5 py-4">
+                                    @payment.PaymentMethod
+                                </td>
+
+                                <td class="px-5 py-4">
                                     @PaymentStatusLookup.NameOf(payment.Status)
                                 </td>
 
@@ -101,8 +106,8 @@
     </section>
 
     <p class="text-xs text-slate-500">
-        This is a monitoring interface, not a payment gateway.
-        All payment status changes will require a separate
-        authorized and auditable workflow.
+        SSLCommerz payments are confirmed automatically. Other
+        methods, and online payments marked as risky, wait in the
+        verification queue.
     </p>
 </div>

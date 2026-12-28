@@ -186,6 +186,24 @@ if (type == "ProviderAssignment" ||
                     "Index", "ServiceRequest");
             }
 
+            // A waiting private request can now be assigned.
+            if (type == NotificationTypes.ProviderNowAvailable)
+            {
+                if (!User.IsInRole("Admin"))
+                    return Forbid();
+
+                int? needId = await _db.Set<PrivateServiceNeed>()
+                    .AsNoTracking()
+                    .Where(x => x.IssueId == notification.IssueId)
+                    .Select(x => (int?)x.Id)
+                    .FirstOrDefaultAsync();
+
+                return needId.HasValue
+                    ? RedirectToAction("Details", "PrivateService",
+                        new { id = needId.Value })
+                    : RedirectToAction("Index", "PrivateService");
+            }
+
             if (type == "PrivateServiceAssigned" ||
                 type == "PrivateServiceRejected")
             {
@@ -204,6 +222,7 @@ if (type == "ProviderAssignment" ||
                                 x.IssueId ==
                                     notification.IssueId.Value &&
                                 x.UserId == actorId)
+                            .OrderByDescending(x => x.Id)
                             .Select(x => (int?)x.Id)
                             .FirstOrDefaultAsync();
 
@@ -239,6 +258,32 @@ if (type == "ProviderAssignment" ||
                 return RedirectToAction(
                     "All",
                     "Feedback");
+            }
+
+            // The reporter said the work is not complete.
+            if (type == NotificationTypes.CompletionDisputed)
+            {
+                if (!User.IsInRole("Admin"))
+                    return Forbid();
+
+                int? privateNeedId =
+                    await _db.Set<PrivateServiceNeed>()
+                        .AsNoTracking()
+                        .Where(x => x.IssueId == notification.IssueId)
+                        .Select(x => (int?)x.Id)
+                        .FirstOrDefaultAsync();
+
+                if (privateNeedId.HasValue)
+                {
+                    return RedirectToAction(
+                        "Details",
+                        "PrivateService",
+                        new { id = privateNeedId.Value });
+                }
+
+                return RedirectToAction(
+                    "AdminQueue",
+                    "IssueWorkflow");
             }
 
             if (!notification.IssueId.HasValue ||
@@ -304,6 +349,13 @@ if (type == "ProviderAssignment" ||
                         discussion = true,
                         commentId = notification.CommentId
                     });
+            }
+
+            if (type == NotificationTypes.VerifyCompletion)
+            {
+                return RedirectToAction(
+                    "Details", "Issue",
+                    new { id = issueId }, "verification");
             }
 
             return RedirectToAction(

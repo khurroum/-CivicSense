@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using CivicSense.Entities;
+using CivicSense.Facade.DTOs;
 using CivicSense.Facade.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,10 +15,14 @@ namespace CivicSense.Web.UI.Controllers
     public class IssueWorkflowController : Controller
     {
         private readonly IIssueWorkflowService _workflow;
+        private readonly IIssueVerificationService _verification;
 
-        public IssueWorkflowController(IIssueWorkflowService workflow)
+        public IssueWorkflowController(
+            IIssueWorkflowService workflow,
+            IIssueVerificationService verification)
         {
             _workflow = workflow;
+            _verification = verification;
         }
 
         private int CurrentUserId
@@ -50,7 +55,9 @@ namespace CivicSense.Web.UI.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Assign(int id)
+        public async Task<IActionResult> Assign(
+            int id,
+            [FromServices] IWorkQueueService workQueue)
         {
             if (id <= 0) return NotFound();
 
@@ -65,7 +72,20 @@ namespace CivicSense.Web.UI.Controllers
             }
 
             var staff = await _workflow.GetActiveStaffAsync(CurrentUserId);
-            ViewBag.StaffOptions = new SelectList(staff, "Id", "FullName");
+
+            var jobs = (await workQueue.GetStaffQueuesAsync(
+                    staff.Select(x => x.Id).ToArray()))
+                .ToLookup(x => x.WorkerId);
+
+            // The staff member with the least open work first.
+            ViewBag.StaffOptions = staff
+                .OrderBy(x => jobs[x.Id].Count())
+                .ThenBy(x => x.FullName)
+                .Select(x => new SelectListItem(
+                    $"{x.FullName} ({jobs[x.Id].Count()} active)",
+                    x.Id.ToString()))
+                .ToList();
+
             return View(issue);
         }
 
@@ -119,7 +139,153 @@ namespace CivicSense.Web.UI.Controllers
         {
             return await RunCommandAsync(
                 () => _workflow.ResolveAsync(id, CurrentUserId),
-                "Issue marked as resolved.", nameof(MyAssignments));
+                "Issue marked as resolved. The reporter will now verify the work.",
+                nameof(MyAssignments));
+        }
+
+        // The person who reported the issue checks the finished work.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequestSizeLimit(30 * 1024 * 1024)]
+        public async Task<IActionResult> VerifyCompletion(
+            int id, VerifyCompletionDto model, IFormFile? photo,
+            [FromServices] IWebHostEnvironment environment)
+        {
+            if (id <= 0) return NotFound();
+
+            try
+            {
+                await RunCommandAsync(
+                    () => VerifyWithPhotoAsync(id, model, photo, environment),
+                    model.IsComplete == true
+                        ? "Thank you. The issue is now complete."
+                        : "Thank you. An administrator will check your answer.",
+                    nameof(MyAssignments));
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
+
+            return RedirectToAction("Details", "Issue", new { id }, "verification");
+        }
+
+        // The picture is optional and only used for "not complete".
+        private async Task VerifyWithPhotoAsync(
+            int id, VerifyCompletionDto model, IFormFile? photo,
+            IWebHostEnvironment environment)
+        {
+            if (photo == null || model.IsComplete != false)
+            {
+                await _verification.VerifyAsync(id, CurrentUserId, model);
+                return;
+            }
+
+            string extension = IssueController.DetectExtension(photo)
+                ?? throw new ValidationException(
+                    "Choose a JPEG, PNG or WebP picture, up to 5 MB.");
+
+            string folder = Path.Combine(
+                environment.ContentRootPath, IssueController.EvidenceFolder);
+            string storedName = Guid.NewGuid().ToString("N") + extension;
+            string fullPath = Path.Combine(folder, storedName);
+
+            try
+            {
+                Directory.CreateDirectory(folder);
+
+                await using (var file = new FileStream(
+                    fullPath, FileMode.CreateNew, FileAccess.Write))
+                {
+                    await photo.CopyToAsync(file);
+                }
+
+                await _verification.VerifyAsync(
+                    id, CurrentUserId, model, storedName);
+            }
+            catch (Exception ex)
+            {
+                // Do not keep a picture without its review.
+                try { System.IO.File.Delete(fullPath); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+
+                if (ex is IOException)
+                {
+                    throw new ValidationException(
+                        "The picture could not be saved. Please try again.");
+                }
+
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ReviewPhoto(
+            int id, [FromServices] IWebHostEnvironment environment)
+        {
+            string? name;
+
+            try
+            {
+                name = await _verification.GetPhotoAsync(id, CurrentUserId);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+
+            if (name == null || name != Path.GetFileName(name))
+                return NotFound();
+
+            string fullPath = Path.Combine(
+                environment.ContentRootPath,
+                IssueController.EvidenceFolder, name);
+
+            if (!System.IO.File.Exists(fullPath))
+                return NotFound();
+
+            Response.Headers["Cache-Control"] = "private, no-store, max-age=0";
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+            return PhysicalFile(fullPath, Path.GetExtension(name) switch
+            {
+                ".png" => "image/png",
+                ".webp" => "image/webp",
+                _ => "image/jpeg"
+            });
+        }
+
+        // The administrator decides after the reporter said "not complete".
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DecideCompletion(
+            int id, bool? complete, string? note)
+        {
+            if (id <= 0) return NotFound();
+            if (complete == null)
+            {
+                TempData["ErrorMessage"] = "Please choose a decision.";
+                return RedirectToAction(nameof(AdminQueue));
+            }
+
+            // Private issues are decided in Private Service Review.
+            try
+            {
+                if ((await _verification.GetAsync(id, CurrentUserId)).IsPrivate)
+                    return NotFound();
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound();
+            }
+            return await RunCommandAsync(
+                () => _verification.DecideAsync(id, CurrentUserId, complete.Value, note),
+                complete.Value
+                    ? "Issue confirmed as complete."
+                    : "Issue sent back for more work.",
+                nameof(AdminQueue));
         }
 
         [HttpGet]

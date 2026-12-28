@@ -824,6 +824,8 @@
 
                                     <tr class="[&_th]:border-y [&_th]:border-[#eaf0f6] [&_th]:bg-[#f9fbfd] [&_th]:px-4 [&_th]:py-3 [&_th]:text-left [&_th]:text-[9px] [&_th]:font-extrabold [&_th]:tracking-[.8px] [&_th]:whitespace-nowrap [&_th]:text-[#95a3b3] [&_th:first-child]:pl-[23px]">
 
+                                        <th>SERIAL</th>
+
                                         <th>ISSUE</th>
 
                                         <th>PRIORITY</th>
@@ -864,6 +866,15 @@
                                                 : badgeIndigo;
 
                                         <tr class="hover:bg-[#fbfdff] [&_td]:border-b [&_td]:border-[#edf1f6] [&_td]:px-4 [&_td]:py-[18px] [&_td]:align-middle [&_td:first-child]:pl-[23px] last:[&_td]:border-b-0">
+
+                                            <!-- SERIAL -->
+
+                                            <td>
+
+                                                <span class="cq-serial"><strong>@assignment.Serial</strong></span>
+
+                                            </td>
+
 
                                             <!-- ISSUE -->
 
@@ -1090,6 +1101,7 @@
 
                                                 #@item.IssueId
                                                 · @item.CategoryName
+                                                · @CivicSense.Entities.VerificationRules.LabelOf(item.Verification)
 
                                             </small>
 

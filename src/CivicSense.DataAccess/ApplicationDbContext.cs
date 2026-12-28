@@ -24,6 +24,7 @@ namespace CivicSense.DataAccess
         public DbSet<Notification> Notifications => Set<Notification>();
         public DbSet<AIAnalysis> AIAnalyses => Set<AIAnalysis>();
         public DbSet<Feedback> Feedbacks => Set<Feedback>();
+        public DbSet<IssueVerification> IssueVerifications => Set<IssueVerification>();
         public DbSet<ServiceProvider> ServiceProviders => Set<ServiceProvider>();
         public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
         public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
@@ -505,6 +506,48 @@ entity.Property(x => x.VoiceCommandsEnabled)
                     .IsUnique()
                     .HasFilter("[Status] IN (1, 3)");
 
+            });
+
+            // 15. ISSUE VERIFICATION
+            modelBuilder.Entity<IssueVerification>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Comment)
+                    .HasMaxLength(IssueVerification.MaxTextLength);
+
+                entity.Property(x => x.AdminNote)
+                    .HasMaxLength(IssueVerification.MaxTextLength);
+
+                entity.Property(x => x.PhotoPath)
+                    .HasMaxLength(100);
+
+                entity.HasOne(x => x.Issue)
+                    .WithMany()
+                    .HasForeignKey(x => x.IssueId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(x => x.Reporter)
+                    .WithMany()
+                    .HasForeignKey(x => x.ReporterId)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                entity.HasOne(x => x.DecidedBy)
+                    .WithMany()
+                    .HasForeignKey(x => x.DecidedById)
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                // One answer per round.
+                entity.HasIndex(x => new
+                {
+                    x.IssueId,
+                    x.Round
+                }).IsUnique();
+
+                entity.ToTable(t =>
+                    t.HasCheckConstraint(
+                        "CK_IssueVerifications_Rating",
+                        "[Rating] BETWEEN 1 AND 5"));
             });
 
             // Existing normalized lookup tables.

@@ -1,0 +1,42 @@
+@model CivicSense.Web.UI.Models.QueueTicketViewModel
+
+@{
+    var place = Model.Place;
+}
+
+<section class="cq-ticket @(place == null ? "is-waiting" : "")"
+         data-queue-ticket
+         aria-label="@(place == null ? "Request status" : "Serial number")">
+
+    <div class="cq-stub">
+        @if (place != null)
+        {
+            <span class="cq-stub-label">Serial</span>
+            <strong class="cq-stub-number">@place.Serial</strong>
+        }
+        else
+        {
+            <strong class="cq-stub-word">@Model.StubText</strong>
+        }
+    </div>
+
+    <div class="cq-body">
+        <h2>@Model.Title</h2>
+        <p>@Model.Text</p>
+
+        @if (place != null && place.Total > 1 && place.Total <= 12)
+        {
+            <ol class="cq-line" aria-hidden="true">
+                @for (int i = 1; i <= place.Total; i++)
+                {
+                    <li class="@(i == place.Serial ? "is-here" : i < place.Serial ? "is-ahead" : "")"></li>
+                }
+            </ol>
+        }
+
+        @if (Model.Note != null)
+        {
+            <p class="cq-note">@Model.Note</p>
+        }
+    </div>
+</section>

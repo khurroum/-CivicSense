@@ -18,6 +18,18 @@
         ? Model.Where(x =>
             x.ServiceProviderId == providerId.Value).ToList()
         : new List<ServiceRequest>();
+
+    // Serial numbers of open requests, by request ID.
+    var places = (Dictionary<int, CivicSense.Facade.DTOs.QueuePlaceDto>)ViewBag.Places;
+
+    var openJobs = providerRequests
+        .Where(x => places.ContainsKey(x.Id))
+        .OrderBy(x => places[x.Id].Serial)
+        .ToList();
+
+    var closedJobs = providerRequests
+        .Where(x => !places.ContainsKey(x.Id))
+        .ToList();
 }
 
 <div class="mx-auto max-w-6xl space-y-6 pb-16">
@@ -94,6 +106,13 @@
                     <span class="mt-3 inline-flex rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
                         @ServiceRequestStatusLookup.NameOf(request.Status)
                     </span>
+
+                    @if (places.TryGetValue(request.Id, out var place))
+                    {
+                        <span class="cq-serial ml-2">
+                            Serial <strong>@place.Serial</strong> of @place.Total
+                        </span>
+                    }
                 </div>
 
                 <a asp-action="Details"
@@ -115,18 +134,93 @@
                 </p>
 
                 <h2 class="mt-2 text-lg font-extrabold text-slate-900">
-                    Requests Received (@providerRequests.Count)
+                    Your Queue (@openJobs.Count)
                 </h2>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    New work joins at the end. You can do the jobs in any order:
+                    a job you start moves to the front, and the residents see
+                    their new serial numbers.
+                </p>
             </div>
 
-            @if (!providerRequests.Any())
+            @if (!openJobs.Any())
             {
                 <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-                    No requests received yet.
+                    Your queue is empty. New assignments appear here.
                 </div>
             }
 
-            @foreach (var request in providerRequests)
+            @foreach (var request in openJobs)
+            {
+                byte? quote = request.Quotation?.Status;
+
+                <article class="cq-job rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+
+                    <div class="cq-job-number" aria-label="Serial @places[request.Id].Serial">
+                        @places[request.Id].Serial
+                    </div>
+
+                    <div class="min-w-0">
+                        <h3 class="text-base font-bold text-slate-900">
+                            Service Request #@request.Id
+                        </h3>
+
+                        <p class="mt-2 break-words text-sm text-slate-600">
+                            @request.Description
+                        </p>
+
+                        <p class="mt-1 break-words text-xs text-slate-500">
+                            @request.ServiceAddress
+                        </p>
+
+                        <span class="mt-3 inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                            @(request.Status == ServiceRequestStatusLookup.InProgress ? "In progress"
+                                : request.Status == ServiceRequestStatusLookup.Pending ? "New assignment"
+                                : quote == ServiceQuotation.Accepted ? "Ready to start"
+                                : quote == ServiceQuotation.Proposed ? "Waiting for the resident to accept the quotation"
+                                : "Quotation needed")
+                        </span>
+                    </div>
+
+                    <div class="cq-job-actions flex flex-wrap items-center gap-3">
+                        @if (request.Status == ServiceRequestStatusLookup.Accepted &&
+                            quote == ServiceQuotation.Accepted)
+                        {
+                            <form asp-action="UpdateStatus"
+                                  asp-route-id="@request.Id"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="newStatus"
+                                       value="@ServiceRequestStatusLookup.InProgress" />
+
+                                <button type="submit"
+                                        class="rounded-xl bg-blue-700 px-5 py-3 text-xs font-bold text-white">
+                                    Start Work
+                                </button>
+                            </form>
+                        }
+
+                        <a asp-action="Details"
+                           asp-route-id="@request.Id"
+                           class="rounded-xl bg-emerald-700 px-5 py-3 text-xs font-bold text-white">
+                            Manage Request
+                        </a>
+                    </div>
+                </article>
+            }
+
+            @if (closedJobs.Any())
+            {
+                <h2 class="pt-4 text-lg font-extrabold text-slate-900">
+                    Finished and Closed (@closedJobs.Count)
+                </h2>
+            }
+
+            @foreach (var request in closedJobs)
             {
                 <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
 

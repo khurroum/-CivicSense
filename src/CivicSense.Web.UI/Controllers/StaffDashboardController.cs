@@ -111,10 +111,9 @@ namespace CivicSense.Web.UI.Controllers
                     .Take(4)
                     .ToList(),
 
-                // All active work ordered by priority.
+                // All active work in serial order.
                 CurrentAssignments = active
-                    .OrderByDescending(x => x.Priority)
-                    .ThenBy(x => x.AssignedAt)
+                    .OrderBy(x => x.Serial)
                     .ToList(),
 
                 RecentlyResolved = resolved

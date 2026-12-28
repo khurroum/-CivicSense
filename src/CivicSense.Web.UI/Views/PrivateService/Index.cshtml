@@ -8,6 +8,13 @@
     int pending = Model.Count(x =>
         x.Status == PrivateServiceNeed.Pending);
 
+    int waiting = Model.Count(x =>
+        x.Status == PrivateServiceNeed.WaitingForProvider);
+
+    var disputedIds = (HashSet<int>)ViewBag.DisputedIds;
+
+    var availableTypes = (HashSet<string>)ViewBag.AvailableTypes;
+
     int assigned = Model.Count(x =>
         x.Status == PrivateServiceNeed.Assigned);
 
@@ -32,7 +39,7 @@
         </p>
     </header>
 
-    <div class="grid grid-cols-3 gap-4">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
 
         <div class="rounded-2xl bg-amber-50 p-5">
             <p class="text-xs font-bold text-amber-700">
@@ -41,6 +48,16 @@
 
             <p class="mt-2 text-3xl font-extrabold text-amber-900">
                 @pending
+            </p>
+        </div>
+
+        <div class="rounded-2xl bg-slate-100 p-5">
+            <p class="text-xs font-bold text-slate-700">
+                Notify later
+            </p>
+
+            <p class="mt-2 text-3xl font-extrabold text-slate-900">
+                @waiting
             </p>
         </div>
 
@@ -99,6 +116,21 @@
                         <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
                             @need.StatusName
                         </span>
+
+                        @if (disputedIds.Contains(need.IssueId))
+                        {
+                            <span class="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">
+                                Resident says: not complete
+                            </span>
+                        }
+
+                        @if (need.Status == PrivateServiceNeed.WaitingForProvider &&
+                            availableTypes.Contains(need.RequestedServiceType))
+                        {
+                            <span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                                Provider available now
+                            </span>
+                        }
 
                         @if (need.IsCustomType)
                         {

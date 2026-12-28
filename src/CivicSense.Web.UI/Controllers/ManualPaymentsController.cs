@@ -76,14 +76,8 @@ public sealed class ManualPaymentsController : Controller
     private static bool EligibleForPayment(
         ServiceRequest request)
     {
-        return request.Quotation != null &&
-            request.Quotation.Status ==
-                ServiceQuotation.Accepted &&
-            request.Quotation.Amount > 0 &&
-            request.Status is
-                ServiceRequestStatusLookup.Accepted or
-                ServiceRequestStatusLookup.InProgress or
-                ServiceRequestStatusLookup.Completed;
+        return CivicSense.Facade.Implementation
+            .OnlinePaymentService.IsPayable(request);
     }
 
     private IActionResult PaymentHistory(int requestId)

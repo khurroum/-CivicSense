@@ -126,6 +126,14 @@ namespace CivicSense.Web.UI.Controllers
             if (issue == null)
                 return NotFound();
 
+            // Finished work is rated in "Verify completion".
+            if (await IsVerifiedOnIssuePageAsync(issue))
+            {
+                return RedirectToAction(
+                    "Details", "Issue",
+                    new { id = issueId }, "verification");
+            }
+
             bool submitted = await _db.Feedbacks
                 .AsNoTracking()
                 .AnyAsync(f =>
@@ -170,6 +178,14 @@ namespace CivicSense.Web.UI.Controllers
 
             if (issue == null)
                 return NotFound();
+
+            // Finished work is rated in "Verify completion".
+            if (await IsVerifiedOnIssuePageAsync(issue))
+            {
+                return RedirectToAction(
+                    "Details", "Issue",
+                    new { id = issueId }, "verification");
+            }
 
             if (model.Rating < 1 || model.Rating > 5)
             {
@@ -421,6 +437,19 @@ namespace CivicSense.Web.UI.Controllers
                 IsRead = false,
                 CreatedAt = createdAt
             };
+        }
+
+        private async Task<bool> IsVerifiedOnIssuePageAsync(
+            Issue issue)
+        {
+            if (issue.IssueType == IssueTypeLookup.PublicCivic)
+                return issue.Status == IssueStatusLookup.Resolved;
+
+            // Private work assigned by an administrator.
+            return await _db.Set<PrivateServiceNeed>()
+                .AnyAsync(x =>
+                    x.IssueId == issue.Id &&
+                    x.Status == PrivateServiceNeed.Assigned);
         }
 
         private Task<Issue?> GetEligibleIssueAsync(

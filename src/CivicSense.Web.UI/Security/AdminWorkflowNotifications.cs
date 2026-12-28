@@ -6,6 +6,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using CivicSense.DataAccess;
 using CivicSense.Entities;
+using CivicSense.Facade.Interface;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
 
@@ -163,6 +164,92 @@ namespace CivicSense.Web.UI.Security
                 });
 
                 created++;
+            }
+
+            if (created > 0)
+                await _db.SaveChangesAsync();
+
+            return created;
+        }
+
+        // ====================================
+        // A PROVIDER CAN TAKE WORK NOW
+        // ====================================
+
+        // Tells administrators about requests that were kept
+        // pending because nobody offered that service.
+        public async Task<int> NotifyProviderAvailableAsync(
+            int userId,
+            IPermissionService permissions)
+        {
+            var provider = await ProviderEligibility
+                .Eligible(_db)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UserId == userId);
+
+            if (provider == null ||
+                !await permissions.HasPermissionAsync(
+                    userId, PermissionCodes.ServicesProcess))
+            {
+                return 0;
+            }
+
+            var waiting = await _db.Set<PrivateServiceNeed>()
+                .AsNoTracking()
+                .Where(x =>
+                    x.Status ==
+                        PrivateServiceNeed.WaitingForProvider &&
+                    x.RequestedServiceType ==
+                        provider.ServiceType &&
+                    x.Issue.ReporterId != userId &&
+                    !x.Issue.IsArchived)
+                .OrderBy(x => x.CreatedAt)
+                .Select(x => x.IssueId)
+                .ToListAsync();
+
+            if (waiting.Count == 0)
+                return 0;
+
+            // One unread message for each issue is enough.
+            var unread = (await _db.Notifications
+                .AsNoTracking()
+                .Where(x =>
+                    x.NotificationType ==
+                        NotificationTypes.ProviderNowAvailable &&
+                    !x.IsRead &&
+                    x.IssueId.HasValue &&
+                    waiting.Contains(x.IssueId.Value))
+                .Select(x => new { x.UserId, x.IssueId })
+                .ToListAsync())
+                .Select(x => (x.UserId, x.IssueId!.Value))
+                .ToHashSet();
+
+            int created = 0;
+            DateTime now = DateTime.UtcNow;
+
+            foreach (int adminId in await ActiveAdminsAsync())
+            {
+                foreach (int issueId in waiting)
+                {
+                    if (unread.Contains((adminId, issueId)))
+                        continue;
+
+                    _db.Notifications.Add(new Notification
+                    {
+                        UserId = adminId,
+                        IssueId = issueId,
+                        Title = "Provider available for a waiting request",
+                        Message =
+                            $"{provider.BusinessName} can now do " +
+                            $"{provider.ServiceType} work. Private " +
+                            $"issue #{issueId} is waiting for a provider.",
+                        NotificationType =
+                            NotificationTypes.ProviderNowAvailable,
+                        CreatedAt = now
+                    });
+
+                    created++;
+                }
             }
 
             if (created > 0)

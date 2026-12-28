@@ -15,6 +15,10 @@ namespace CivicSense.Facade.DTOs
 
         public string PriorityName => IssuePriorityLookup.NameOf(Priority);
         public DateTime ReportedAt { get; set; }
+
+        // Set when the reporter said the work is not complete
+        // and an administrator has to decide.
+        public VerificationRoundDto? Dispute { get; set; }
     }
 
     public class WorkflowAssignmentDto
@@ -34,6 +38,15 @@ namespace CivicSense.Facade.DTOs
         public DateTime AssignedAt { get; set; }
         public DateTime? ExpectedCompletionAt { get; set; }
         public string? AssignmentNote { get; set; }
+
+        // Serial number in the staff member's queue.
+        // Empty when the work is finished.
+        public int? Serial { get; set; }
+
+        public VerificationState Verification { get; set; }
+
+        // What the administrator asked for after a failed check.
+        public string? MoreWorkNote { get; set; }
     }
 
     public class WorkflowStaffOptionDto

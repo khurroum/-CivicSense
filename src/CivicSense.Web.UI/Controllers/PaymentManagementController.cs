@@ -6,6 +6,8 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using CivicSense.DataAccess;
 using CivicSense.Entities;
+using CivicSense.Facade.DTOs;
+using CivicSense.Facade.Implementation;
 using CivicSense.Facade.Interface;
 using CivicSense.Web.UI.Security;
 using Microsoft.AspNetCore.Authorization;
@@ -24,6 +26,14 @@ namespace CivicSense.Web.UI.Controllers
         public bool IsCustomer { get; set; }
         public bool IsProvider { get; set; }
         public bool IsAdmin { get; set; }
+
+        // The resident can pay this request online now.
+        public bool CanPayOnline { get; set; }
+
+        // An online payment was started but not confirmed yet.
+        public bool IsPaymentOpen { get; set; }
+
+        public bool IsSandbox { get; set; }
     }
 
     [Authorize]
@@ -31,13 +41,16 @@ namespace CivicSense.Web.UI.Controllers
     {
         private readonly ApplicationDbContext _db;
         private readonly IPermissionService _permissions;
+        private readonly SslCommerzSettings _online;
 
         public PaymentManagementController(
             ApplicationDbContext db,
-            IPermissionService permissions)
+            IPermissionService permissions,
+            SslCommerzSettings online)
         {
             _db = db;
             _permissions = permissions;
+            _online = online;
         }
 
         private int ActorId
@@ -130,7 +143,21 @@ namespace CivicSense.Web.UI.Controllers
                 Transactions = payments,
                 IsCustomer = customer,
                 IsProvider = provider,
-                IsAdmin = admin
+                IsAdmin = admin,
+                CanPayOnline =
+                    customer &&
+                    _online.IsConfigured &&
+                    OnlinePaymentService.IsPayable(request) &&
+                    request.Quotation!.Amount is
+                        >= OnlinePaymentService.MinAmount and
+                        <= OnlinePaymentService.MaxAmount &&
+                    !payments.Any(x =>
+                        x.Status == PaymentStatusLookup.Pending ||
+                        x.Status == PaymentStatusLookup.Completed),
+                IsPaymentOpen = payments.Any(x =>
+                    x.PaymentMethod == OnlinePaymentService.Method &&
+                    x.Status == PaymentStatusLookup.Processing),
+                IsSandbox = _online.Sandbox
             };
 
             Response.Headers.CacheControl =

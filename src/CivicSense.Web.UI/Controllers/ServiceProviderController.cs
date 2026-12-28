@@ -278,7 +278,9 @@ namespace CivicSense.Web.UI.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Approve(int id)
+        public async Task<IActionResult> Approve(
+            int id,
+            [FromServices] AdminWorkflowNotifier notifier)
         {
             if (!await HasPermissionAsync(
                     PermissionCodes.ProvidersVerify))
@@ -346,6 +348,9 @@ namespace CivicSense.Web.UI.Controllers
                 await _providers.VerifyAsync(
                     id, ActorId);
 
+                await notifier.NotifyProviderAvailableAsync(
+                    application.UserId, _permissions);
+
                 TempData["SuccessMessage"] =
                     "Provider verified successfully.";
             }
@@ -369,7 +374,9 @@ namespace CivicSense.Web.UI.Controllers
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> SetActive(
-            int id, bool active)
+            int id,
+            bool active,
+            [FromServices] AdminWorkflowNotifier notifier)
         {
             if (!await HasPermissionAsync(
                     PermissionCodes.ProvidersVerify))
@@ -410,6 +417,9 @@ namespace CivicSense.Web.UI.Controllers
             provider.IsActive = active;
 
             await _db.SaveChangesAsync();
+
+            await notifier.NotifyProviderAvailableAsync(
+                provider.UserId, _permissions);
 
             TempData["SuccessMessage"] = active
                 ? "Provider profile activated."

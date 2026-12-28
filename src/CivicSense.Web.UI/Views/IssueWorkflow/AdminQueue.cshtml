@@ -52,7 +52,8 @@
         <p class="mb-4 text-[14px] leading-[1.6] text-[#6c757d]">
 
             Review public civic issues, assign staff members,
-            or reject reports that do not qualify.
+            reject reports that do not qualify, or decide when
+            a reporter says the work is not complete.
 
         </p>
 
@@ -172,7 +173,8 @@
 
                     @foreach (var issue in Model)
                     {
-                        <tr class="odd:bg-white even:bg-[#f2f2f2] hover:bg-[#e9ecef]">
+                        <tr id="issue-@issue.IssueId"
+                            class="scroll-mt-24 odd:bg-white even:bg-[#f2f2f2] hover:bg-[#e9ecef]">
 
                             <!-- ISSUE TITLE AND ID -->
 
@@ -217,7 +219,7 @@
 
                                 <span class="inline-flex rounded-md bg-[#6c757d] px-2 py-[5px] text-[11px] font-bold text-white">
 
-                                    @issue.StatusName
+                                    @(issue.Dispute == null ? issue.StatusName : "Not complete")
 
                                 </span>
 
@@ -272,6 +274,78 @@
                                         View History
 
                                     </a>
+
+
+                                    <!-- =================================
+                                         REPORTER SAID "NOT COMPLETE"
+                                    ================================== -->
+                                    @if (issue.Dispute != null)
+                                    {
+                                        <div class="rounded-md border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
+
+                                            <strong>Reporter says: not complete</strong>
+                                            (rating @issue.Dispute.Rating/5)
+
+                                            <p class="mt-1 mb-0 whitespace-pre-wrap break-words">@issue.Dispute.Comment</p>
+
+                                            <partial name="_ReviewPhoto" model="issue.Dispute.PhotoId" />
+
+                                        </div>
+
+                                        <form asp-controller="IssueWorkflow"
+                                              asp-action="DecideCompletion"
+                                              asp-route-id="@issue.IssueId"
+                                              method="post"
+                                              class="m-0">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <label for="note-@issue.IssueId"
+                                                   class="mb-2 block text-[12px] font-semibold text-[#212529]">
+
+                                                Your note
+
+                                            </label>
+
+                                            <textarea id="note-@issue.IssueId"
+                                                      name="note"
+                                                      rows="2"
+                                                      required
+                                                      maxlength="@IssueVerification.MaxTextLength"
+                                                      placeholder="What work is still needed?"
+                                                      aria-describedby="note-help-@issue.IssueId"
+                                                      class="@textareaClass"></textarea>
+
+                                            <p id="note-help-@issue.IssueId"
+                                               class="mb-3 text-[12px] leading-[1.5] text-[#6c757d]">
+
+                                                Needed when you ask for more work.
+                                                Staff and the reporter can read it.
+
+                                            </p>
+
+                                            <button type="submit"
+                                                    name="complete"
+                                                    value="false"
+                                                    class="@actionButton @primaryButton mb-2">
+
+                                                More Work Needed
+
+                                            </button>
+
+                                            <button type="submit"
+                                                    name="complete"
+                                                    value="true"
+                                                    formnovalidate
+                                                    class="@actionButton @successButton"
+                                                    onclick="return confirm('Confirm this issue as complete?');">
+
+                                                Confirm Complete
+
+                                            </button>
+
+                                        </form>
+                                    }
 
 
                                     <!-- =================================

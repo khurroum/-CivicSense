@@ -97,7 +97,9 @@
 
                         <p class="text-sm text-slate-700">
                             <strong>Status:</strong>
-                            @item.Need.StatusName
+                            @(item.Verification == VerificationState.None
+                                ? item.Need.StatusName
+                                : VerificationRules.LabelOf(item.Verification))
                         </p>
 
                         @if (item.Need.IsCustomType)
@@ -108,6 +110,29 @@
                         }
                     </div>
 
+                    @if (item.Place != null)
+                    {
+                        <p class="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-600">
+                            <span class="cq-serial">
+                                Serial <strong>@item.Place.Serial</strong> of @item.Place.Total
+                            </span>
+                            @(item.Place.Started
+                                ? "The provider is working on it now."
+                                : item.Place.Ahead == 0
+                                    ? "You are next."
+                                    : item.Place.Ahead == 1
+                                        ? "1 job is ahead of yours."
+                                        : $"{item.Place.Ahead} jobs are ahead of yours.")
+                        </p>
+                    }
+                    else if (item.Need.Status == PrivateServiceNeed.WaitingForProvider)
+                    {
+                        <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                            No provider is available right now. Your request stays
+                            open and we will notify you later.
+                        </p>
+                    }
+
                     @if (item.Need.Status == PrivateServiceNeed.Rejected)
                     {
                         <div class="mt-4 rounded-xl border border-red-100 bg-red-50 p-4">
@@ -117,6 +142,17 @@
 
                             <p class="mt-2 whitespace-pre-wrap text-sm text-red-800">@item.Need.RejectionReason</p>
                         </div>
+                    }
+
+                    @if (item.Verification == VerificationState.WaitingForReporter)
+                    {
+                        <a asp-controller="Issue"
+                           asp-action="Details"
+                           asp-route-id="@item.Issue.Id"
+                           asp-fragment="verification"
+                           class="mt-5 mr-2 inline-block rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                            Verify Completion
+                        </a>
                     }
 
                     @if (item.Need.ServiceRequestId.HasValue)

@@ -43,6 +43,13 @@ namespace CivicSense.Web.UI.Models
         public List<IssueDetailsHistoryItem> RecentWorkflow
         { get; set; } = new();
 
+        // Checking of the finished work by the reporter
+        public IssueVerificationDto Verification
+        { get; set; } = new();
+
+        // Serial number in the queue
+        public QueueTicketViewModel? Ticket { get; set; }
+
         // Issue type
         public bool IsPublic =>
             Issue.IssueType == IssueTypeLookup.PublicCivic;
@@ -65,6 +72,8 @@ namespace CivicSense.Web.UI.Models
         // Archive rules
         public bool CanArchive =>
             IsOwner &&
+            Verification.State !=
+                VerificationState.WaitingForAdmin &&
             (
                 Issue.Status == IssueStatusLookup.Resolved ||
                 Issue.Status == IssueStatusLookup.Rejected ||
@@ -121,6 +130,11 @@ namespace CivicSense.Web.UI.Models
         // Operational workflow display
         public string WorkflowLabel => Issue.Status switch
         {
+            // Finished private work.
+            _ when !IsPublic &&
+                Verification.State != VerificationState.None =>
+                    Verification.StateLabel,
+
             IssueStatusLookup.Reported => "Reported",
 
             IssueStatusLookup.UnderReview => "Under Review",
@@ -129,7 +143,10 @@ namespace CivicSense.Web.UI.Models
 
             IssueStatusLookup.InProgress => "In Progress",
 
-            IssueStatusLookup.Resolved => "Resolved",
+            IssueStatusLookup.Resolved =>
+                Verification.State == VerificationState.None
+                    ? "Resolved"
+                    : Verification.StateLabel,
 
             IssueStatusLookup.Rejected => "Rejected",
 
@@ -187,7 +204,10 @@ namespace CivicSense.Web.UI.Models
 
             IssueStatusLookup.InProgress => 4,
 
-            IssueStatusLookup.Resolved => 5,
+            // Step 6 is "Verified".
+            IssueStatusLookup.Resolved =>
+                Verification.State == VerificationState.Completed
+                    ? 6 : 5,
 
             IssueStatusLookup.Rejected => 2,
 

@@ -865,6 +865,31 @@
                             </div>
 
 
+                            <!-- PLACE IN THE QUEUE -->
+
+                            @if (report.Place != null)
+                            {
+                                <div class="flex min-w-[135px] flex-col items-start gap-[7px] max-[600px]:min-w-[130px] max-[600px]:flex-1">
+                                    <span class="@statusCaption">
+                                        YOUR SERIAL
+                                    </span>
+                                    <span class="cq-serial">
+                                        <strong>@report.Place.Serial</strong> of @report.Place.Total
+                                    </span>
+                                </div>
+                            }
+                            else if (report.WaitingForProvider)
+                            {
+                                <div class="flex min-w-[135px] flex-col items-start gap-[7px] max-[600px]:min-w-[130px] max-[600px]:flex-1">
+                                    <span class="@statusCaption">
+                                        PROVIDER
+                                    </span>
+                                    <span class="cq-serial is-waiting">
+                                        Pending, notify later
+                                    </span>
+                                </div>
+                            }
+
                             <!-- ATTENTION FLAG -->
                             @if (report.NeedsAttention)
                             {
@@ -1004,6 +1029,21 @@
                                     View Details ↗
 
                                 </a>
+
+
+                                <!-- VERIFY FINISHED WORK -->
+                                @if (report.CanVerify)
+                                {
+                                    <a asp-controller="Issue"
+                                       asp-action="Details"
+                                       asp-route-id="@issue.Id"
+                                       asp-fragment="verification"
+                                       class="@action border-[#c9e2d3] bg-[#f0f9f3] text-[#087755]! hover:bg-[#dff3e8]">
+
+                                        Verify Completion
+
+                                    </a>
+                                }
 
 
                                 <!-- EDIT / RESUBMIT -->

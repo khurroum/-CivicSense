@@ -11,6 +11,10 @@ namespace CivicSense.Entities
         public const byte Assigned = 1;
         public const byte Rejected = 2;
 
+        // No provider is available yet. The request stays open
+        // and the resident is notified later.
+        public const byte WaitingForProvider = 3;
+
         public int Id { get; set; }
 
         [Required]
@@ -46,12 +50,18 @@ namespace CivicSense.Entities
         public byte[] RowVersion { get; set; }
             = Array.Empty<byte>();
 
+        // An administrator can still assign or reject it.
+        [NotMapped]
+        public bool IsOpen =>
+            Status == Pending || Status == WaitingForProvider;
+
         [NotMapped]
         public string StatusName => Status switch
         {
             Pending => "Awaiting Admin Review",
             Assigned => "Provider Assigned",
             Rejected => "Rejected",
+            WaitingForProvider => "Pending, Notify Later",
             _ => "Unknown"
         };
     }

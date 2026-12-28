@@ -1,0 +1,378 @@
+@using CivicSense.Facade.DTOs
+@model CivicSense.Web.UI.Models.WorkRecordsViewModel
+
+@{
+    ViewData["Title"] = "Work Records";
+
+    // Newest jobs shown as stamps beside each name.
+    const int maxStamps = 40;
+
+    string worker = Model.Providers ? "provider" : "staff member";
+    string creator = Model.Providers ? "Requested by" : "Reported by";
+
+    string Mark(WorkResult result) => result switch
+    {
+        WorkResult.Complete => "is-complete",
+        WorkResult.WaitingForCheck => "is-waiting",
+        WorkResult.Ended => "is-ended",
+        _ => "is-open"
+    };
+
+    string Label(WorkResult result) => result switch
+    {
+        WorkResult.Complete => "Complete",
+        WorkResult.WaitingForCheck => "Waiting for check",
+        WorkResult.Ended => "Ended",
+        _ => "Not complete"
+    };
+
+    string Link(
+        int? person = null, WorkResult? result = null,
+        int page = 1, int? job = null, string? search = null)
+    {
+        return Url.Action("Index", new
+        {
+            who = Model.Providers ? "providers" : null,
+            person,
+            period = Model.Period,
+            search,
+            result,
+            page = page > 1 ? page : (int?)null,
+            job
+        })! + (job == null ? "#jobs" : "#job-" + job);
+    }
+
+    var results = new[]
+    {
+        WorkResult.NotComplete, WorkResult.WaitingForCheck,
+        WorkResult.Complete, WorkResult.Ended
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/civicsense-work.css" asp-append-version="true" />
+}
+
+<div class="wr">
+
+    <header class="wr-head">
+        <div>
+            <h1>Work records</h1>
+            <p>Who was given which work, when, and how it went.</p>
+        </div>
+
+        <form method="get" action="@Url.Action("Index")" class="wr-period">
+            @if (Model.Providers)
+            {
+                <input type="hidden" name="who" value="providers" />
+            }
+            @if (Model.Person != null)
+            {
+                <input type="hidden" name="person" value="@Model.Person.Id" />
+            }
+            <label for="period">Work given in</label>
+            <select id="period" name="period">
+                <option value="" selected="@(Model.Period == null)">All time</option>
+                <option value="week" selected="@(Model.Period == "week")">The last 7 days</option>
+                <option value="month" selected="@(Model.Period == "month")">The last 30 days</option>
+                <option value="year" selected="@(Model.Period == "year")">This year</option>
+            </select>
+            <button type="submit" class="wr-button">Show</button>
+        </form>
+    </header>
+
+    @if (Model.CanSeeProviders)
+    {
+        <nav class="wr-tabs" aria-label="Whose work">
+            <a href="@Url.Action("Index", new { period = Model.Period })"
+               aria-current="@(Model.Providers ? null : "page")">Staff</a>
+            <a href="@Url.Action("Index", new { who = "providers", period = Model.Period })"
+               aria-current="@(Model.Providers ? "page" : null)">Service providers</a>
+        </nav>
+    }
+
+    <div class="wr-sheet" id="people">
+        @if (Model.People.Count == 0)
+        {
+            <p class="wr-empty">
+                @(Model.Providers
+                    ? "There are no verified providers yet. Approve one in Application Decisions."
+                    : "There are no staff members yet. Give someone the Staff role in Manage Users.")
+            </p>
+        }
+        else
+        {
+            <div class="wr-intro">
+                @if (Model.Summary != null)
+                {
+                    <p class="wr-summary">@Model.Summary</p>
+                }
+
+                <ul class="wr-key" aria-label="What the boxes mean">
+                    <li><span class="wr-stamp is-complete" aria-hidden="true">5</span> Complete, with its rating</li>
+                    <li><span class="wr-stamp is-waiting" aria-hidden="true"></span> Waiting for the resident's check</li>
+                    <li><span class="wr-stamp is-open" aria-hidden="true"></span> Not complete</li>
+                    <li><span class="wr-stamp is-ended" aria-hidden="true"></span> Ended without completing</li>
+                </ul>
+            </div>
+
+            <table class="wr-people">
+                <caption class="sr-only">Work of each @worker</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@(Model.Providers ? "Provider" : "Staff member")</th>
+                        <th scope="col">Jobs, oldest first</th>
+                        <th scope="col" class="wr-num">Given</th>
+                        <th scope="col" class="wr-num">Complete</th>
+                        <th scope="col" class="wr-num">Waiting for check</th>
+                        <th scope="col" class="wr-num">Not complete</th>
+                        <th scope="col" class="wr-num">Average rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var person in Model.People)
+                    {
+                        int ended = person.Count(WorkResult.Ended);
+                        int rated = person.Jobs.Count(x => x.Rating.HasValue);
+                        int hidden = Math.Max(0, person.Jobs.Count - maxStamps);
+
+                        <tr class="@(Model.Person?.Id == person.Id ? "is-chosen" : null)">
+                            <th scope="row">
+                                <a href="@Link(person.Id)">@person.Name</a>
+                                @if (person.About != null)
+                                {
+                                    <small>@person.About</small>
+                                }
+                                @if (!person.IsActive)
+                                {
+                                    <small>No longer active</small>
+                                }
+                            </th>
+
+                            <td class="wr-stamps">
+                                @if (person.Jobs.Count == 0)
+                                {
+                                    <span class="wr-none">No work @(Model.Period == null ? "yet" : "in this period")</span>
+                                }
+                                else
+                                {
+                                    @if (hidden > 0)
+                                    {
+                                        <span class="wr-none">@hidden older,</span>
+                                    }
+                                    @foreach (var job in person.Jobs.Skip(hidden))
+                                    {
+                                        string about = $"{job.Title}: {job.ResultText}" +
+                                            (job.Rating == null ? "" : $", rated {job.Rating} of 5");
+                                        <a class="wr-stamp @Mark(job.Result)"
+                                           href="@Link(person.Id, job: job.JobId)"
+                                           title="@about"
+                                           aria-label="@about">@(job.Result == WorkResult.Complete ? job.Rating : null)</a>
+                                    }
+                                }
+                            </td>
+
+                            <td class="wr-num" data-label="Given">
+                                <strong>@person.Jobs.Count</strong>
+                                @if (ended > 0)
+                                {
+                                    <small>@ended ended</small>
+                                }
+                            </td>
+                            <td class="wr-num" data-label="Complete">@person.Count(WorkResult.Complete)</td>
+                            <td class="wr-num" data-label="Waiting for check">@person.Count(WorkResult.WaitingForCheck)</td>
+                            <td class="wr-num" data-label="Not complete">@person.Count(WorkResult.NotComplete)</td>
+                            <td class="wr-num" data-label="Average rating">
+                                @if (rated == 0)
+                                {
+                                    <span class="wr-none">Not rated</span>
+                                }
+                                else
+                                {
+                                    <strong>@person.AverageRating!.Value.ToString("0.0")</strong>
+                                    <small>from @rated @(rated == 1 ? "rating" : "ratings")</small>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="wr-jobs-head" id="jobs">
+        <div>
+            <h2>@(Model.Person == null ? "All jobs" : "Jobs of " + Model.Person.Name)</h2>
+
+            @if (Model.Person != null)
+            {
+                <p>
+                    <a href="mailto:@Model.Person.Email">@Model.Person.Email</a>@if (!string.IsNullOrWhiteSpace(Model.Person.Phone))
+                    {<text>, @Model.Person.Phone</text>}.
+                    <a href="@Link(search: Model.Search)">Show everyone's jobs</a>
+                </p>
+            }
+        </div>
+
+        <form method="get" action="@Url.Action("Index")#jobs" role="search" class="wr-search">
+            @if (Model.Providers)
+            {
+                <input type="hidden" name="who" value="providers" />
+            }
+            @if (Model.Person != null)
+            {
+                <input type="hidden" name="person" value="@Model.Person.Id" />
+            }
+            @if (Model.Period != null)
+            {
+                <input type="hidden" name="period" value="@Model.Period" />
+            }
+            <label for="search">Find a job</label>
+            <input id="search" name="search" type="search" value="@Model.Search"
+                   placeholder="Issue, number or person" />
+            <button type="submit" class="wr-button">Find</button>
+        </form>
+    </div>
+
+    <nav class="wr-results" aria-label="Filter jobs by result">
+        <a href="@Link(Model.Person?.Id, search: Model.Search)"
+           aria-current="@(Model.Result == null ? "true" : null)">All <span>@Model.Found.Count</span></a>
+        @foreach (var result in results)
+        {
+            <a href="@Link(Model.Person?.Id, result, search: Model.Search)"
+               aria-current="@(Model.Result == result ? "true" : null)">@Label(result) <span>@Model.Found.Count(x => x.Result == result)</span></a>
+        }
+    </nav>
+
+    <div class="wr-sheet">
+        @if (Model.Jobs.Count == 0)
+        {
+            <p class="wr-empty">
+                @if (Model.Search != null || Model.Result != null || Model.Period != null)
+                {
+                    <text>No jobs match these filters.
+                    <a href="@Url.Action("Index", new { who = Model.Providers ? "providers" : null })">Show all jobs</a></text>
+                }
+                else
+                {
+                    <text>No work has been given yet. Assign an issue in
+                    @(Model.Providers ? "Private Issue Review" : "Normal Review Queue") and it will appear here.</text>
+                }
+            </p>
+        }
+        else
+        {
+            <table class="wr-jobs">
+                <caption class="sr-only">Jobs, newest first</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Work</th>
+                        <th scope="col">Done by</th>
+                        <th scope="col">@creator</th>
+                        <th scope="col">Given</th>
+                        <th scope="col">Finished</th>
+                        <th scope="col">Result</th>
+                        <th scope="col">Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var job in Model.Jobs)
+                    {
+                        string? href = job.IsArchived ? null
+                            : job.PrivateNeedId.HasValue
+                                ? Url.Action("Details", "PrivateService", new { id = job.PrivateNeedId })
+                            : !Model.Providers
+                                ? Url.Action("Details", "Issue", new { id = job.IssueId })
+                            : null;
+
+                        string? duration = CivicSense.Web.UI.Models.WorkRecordsViewModel.Duration(job);
+
+                        <tr id="job-@job.JobId">
+                            <th scope="row">
+                                @if (href != null)
+                                {
+                                    <a href="@href">@job.Title</a>
+                                }
+                                else
+                                {
+                                    @job.Title
+                                }
+                                <small>
+                                    @(job.IssueId == null ? "Asked the provider directly" : "Issue #" + job.IssueId), @job.Category@(job.IsArchived ? ", archived" : "")
+                                </small>
+                            </th>
+                            <td data-label="Done by">@job.PersonName</td>
+                            <td data-label="@creator">@job.CreatorName</td>
+                            <td data-label="Given">
+                                <time datetime="@job.GivenAt.ToString("s")Z">@job.GivenAt.ToString("d MMM yyyy, HH:mm")</time>
+                                @if (job.GivenBy != null)
+                                {
+                                    <small>by @job.GivenBy</small>
+                                }
+                            </td>
+                            <td data-label="Finished">
+                                @if (job.FinishedAt == null)
+                                {
+                                    <span class="wr-none">@(job.Result switch
+                                    {
+                                        WorkResult.Ended => "Not finished",
+                                        WorkResult.NotComplete => "Not yet",
+                                        _ => "Not recorded"
+                                    })</span>
+                                }
+                                else
+                                {
+                                    <time datetime="@job.FinishedAt.Value.ToString("s")Z">@job.FinishedAt.Value.ToString("d MMM yyyy, HH:mm")</time>
+                                    @if (duration != null)
+                                    {
+                                        <small>@duration</small>
+                                    }
+                                }
+                            </td>
+                            <td data-label="Result">
+                                <span class="wr-result @Mark(job.Result)">@job.ResultText</span>
+                                @if (job.TimesSentBack > 0)
+                                {
+                                    <small>Sent back @(job.TimesSentBack == 1 ? "once" : job.TimesSentBack + " times")</small>
+                                }
+                            </td>
+                            <td data-label="Rating">
+                                @if (job.Rating == null)
+                                {
+                                    <span class="wr-none">Not rated</span>
+                                }
+                                else
+                                {
+                                    <strong>@job.Rating of 5</strong>
+                                    @if (!string.IsNullOrWhiteSpace(job.Comment))
+                                    {
+                                        <small class="wr-comment" title="@job.Comment">@job.Comment</small>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <footer class="wr-foot">
+        <p>Times are in UTC. A rating is the resident's latest one for that job.</p>
+
+        @if (Model.PageCount > 1)
+        {
+            <nav aria-label="Pages of jobs">
+                @if (Model.Page > 1)
+                {
+                    <a href="@Link(Model.Person?.Id, Model.Result, Model.Page - 1, search: Model.Search)">Newer jobs</a>
+                }
+                <span>Page @Model.Page of @Model.PageCount</span>
+                @if (Model.Page < Model.PageCount)
+                {
+                    <a href="@Link(Model.Person?.Id, Model.Result, Model.Page + 1, search: Model.Search)">Older jobs</a>
+                }
+            </nav>
+        }
+    </footer>
+</div>

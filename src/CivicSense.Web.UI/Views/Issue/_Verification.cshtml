@@ -1,0 +1,247 @@
+@model CivicSense.Facade.DTOs.IssueVerificationDto
+@using CivicSense.Entities
+
+@{
+    string choice =
+        "flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 hover:bg-slate-100";
+
+    string label =
+        "mb-2 block text-sm font-bold text-slate-700";
+
+    string worker = Model.IsPrivate ? "The provider" : "Staff";
+
+    string intro = Model.State switch
+    {
+        VerificationState.WaitingForReporter when Model.CanVerify =>
+            $"{worker} finished the work. Please check the work and tell us if it is really complete.",
+        VerificationState.WaitingForReporter =>
+            $"{worker} finished the work. The person who reported the issue has not verified it yet.",
+        VerificationState.WaitingForAdmin =>
+            "The reporter said the work is not complete. An administrator will decide what happens next.",
+        VerificationState.Completed =>
+            "The work was checked and this issue is complete.",
+        _ when Model.NeedsProvider =>
+            "More work is needed. An administrator will assign another provider.",
+        _ => $"{worker} {(Model.IsPrivate ? "is" : "are")} doing more work. The reporter will verify it again when it is finished."
+    };
+}
+
+@if (Model.State != VerificationState.None || Model.Rounds.Count > 0)
+{
+    <section id="verification"
+             class="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-lg font-extrabold text-slate-800">
+            @(Model.CanVerify ? "Verify Completion" : "Completion Check")
+        </h2>
+
+        <p class="mt-1 text-sm text-slate-500">@intro</p>
+
+        @if (Model.CanVerify)
+        {
+            <form asp-controller="IssueWorkflow"
+                  asp-action="VerifyCompletion"
+                  asp-route-id="@Model.IssueId"
+                  method="post"
+                  id="verifyForm"
+                  enctype="multipart/form-data"
+                  class="mt-5 space-y-6">
+
+                @Html.AntiForgeryToken()
+
+                <fieldset>
+                    <legend class="@label">Is the work complete? *</legend>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <label class="@choice">
+                            <input type="radio" name="IsComplete" value="true" required
+                                   class="mt-1 h-4 w-4 shrink-0 accent-emerald-700" />
+                            <span>
+                                <span class="block text-sm font-bold text-slate-800">Complete</span>
+                                <span class="mt-1 block text-xs text-slate-500">The problem is fixed. The issue will be closed as complete.</span>
+                            </span>
+                        </label>
+
+                        <label class="@choice">
+                            <input type="radio" name="IsComplete" value="false" required
+                                   class="mt-1 h-4 w-4 shrink-0 accent-emerald-700" />
+                            <span>
+                                <span class="block text-sm font-bold text-slate-800">Not complete</span>
+                                <span class="mt-1 block text-xs text-slate-500">Something is still wrong. An administrator will be notified.</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div>
+                    <label for="verifyRating" class="@label">Rate the work *</label>
+
+                    <select id="verifyRating" name="Rating" required
+                            class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+                        <option value="">Choose a rating</option>
+                        <option value="5">★★★★★ — Excellent</option>
+                        <option value="4">★★★★☆ — Good</option>
+                        <option value="3">★★★☆☆ — Average</option>
+                        <option value="2">★★☆☆☆ — Poor</option>
+                        <option value="1">★☆☆☆☆ — Very Poor</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="verifyComment" class="@label">
+                        Comment <span id="verifyCommentHint" class="font-normal text-slate-500">(optional)</span>
+                    </label>
+
+                    <textarea id="verifyComment" name="Comment" rows="4"
+                              maxlength="@IssueVerification.MaxTextLength"
+                              placeholder="Write what you saw when you checked the work"
+                              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"></textarea>
+                </div>
+
+                <div id="verifyPhotoField" hidden>
+                    <label for="verifyPhoto" class="@label">
+                        Picture <span class="font-normal text-slate-500">(optional)</span>
+                    </label>
+
+                    <input id="verifyPhoto" name="photo" type="file" disabled
+                           accept="image/jpeg,image/png,image/webp"
+                           aria-describedby="verifyPhotoHelp"
+                           class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" />
+
+                    <p id="verifyPhotoHelp" class="mt-2 text-xs text-slate-500">
+                        Show what is not complete. JPEG, PNG or WebP, up to 5 MB.
+                        Administrators and the people doing the work can see it.
+                    </p>
+
+                    <p id="verifyPhotoError" role="alert" hidden
+                       class="mt-2 text-sm font-bold text-red-700"></p>
+
+                    <div id="verifyPhotoPreview" hidden class="mt-3">
+                        <img alt="Selected picture"
+                             class="max-h-48 max-w-full rounded-xl border border-slate-200" />
+
+                        <button type="button"
+                                class="mt-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                            Remove Picture
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                    Submit
+                </button>
+            </form>
+
+            <script>
+                (() => {
+                    const form = document.getElementById("verifyForm");
+                    const comment = document.getElementById("verifyComment");
+                    const hint = document.getElementById("verifyCommentHint");
+
+                    const photo = document.getElementById("verifyPhoto");
+                    const photoField = document.getElementById("verifyPhotoField");
+                    const photoError = document.getElementById("verifyPhotoError");
+                    const preview = document.getElementById("verifyPhotoPreview");
+                    const image = preview.querySelector("img");
+
+                    const showPhoto = () => {
+                        const file = photo.files[0];
+                        const valid = !file ||
+                            (["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
+                                file.size <= 5 * 1024 * 1024);
+
+                        photoError.hidden = valid;
+                        photoError.textContent = valid ? "" : "Choose a JPEG, PNG or WebP picture, up to 5 MB.";
+                        if (!valid) photo.value = "";
+
+                        URL.revokeObjectURL(image.src);
+                        preview.hidden = !photo.files[0];
+                        if (photo.files[0]) image.src = URL.createObjectURL(photo.files[0]);
+                        else image.removeAttribute("src");
+                    };
+
+                    photo.addEventListener("change", showPhoto);
+                    preview.querySelector("button").addEventListener("click", () => {
+                        photo.value = "";
+                        showPhoto();
+                        photo.focus();
+                    });
+
+                    // A comment is needed when the work is not complete.
+                    const update = () => {
+                        const answer = form.querySelector("[name=IsComplete]:checked");
+                        const needed = answer?.value === "false";
+                        comment.required = needed;
+                        photoField.hidden = !needed;
+                        photo.disabled = !needed;
+                        hint.textContent = needed ? "* (tell us what is not complete)" : "(optional)";
+                    };
+
+                    form.addEventListener("change", update);
+                    update();
+                })();
+            </script>
+        }
+
+        @if (Model.CanDecide && Model.IsPrivate)
+        {
+            <a asp-controller="PrivateService"
+               asp-action="Details"
+               asp-route-id="@Model.PrivateNeedId"
+               class="mt-5 inline-flex rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                Decide in Private Service Review
+            </a>
+        }
+        else if (Model.CanDecide)
+        {
+            <a asp-controller="IssueWorkflow"
+               asp-action="AdminQueue"
+               asp-fragment="issue-@Model.IssueId"
+               class="mt-5 inline-flex rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                Decide in Review Queue
+            </a>
+        }
+
+        @if (Model.Rounds.Count > 0)
+        {
+            <div class="mt-5 divide-y divide-slate-100 border-t border-slate-200">
+                @foreach (var round in Model.Rounds)
+                {
+                    <article class="py-4">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-sm font-bold text-slate-800">Check @round.Round</span>
+
+                            <span class="inline-flex rounded-lg border px-3 py-1.5 text-xs font-bold @(round.IsComplete ? "border-green-200 bg-green-50 text-green-800" : "border-amber-200 bg-amber-50 text-amber-800")">
+                                @(round.IsComplete ? "Complete" : "Not complete")
+                            </span>
+
+                            <span class="text-xs text-slate-500">
+                                Rating @round.Rating/5 · @round.CreatedAt.ToString("dd MMM yyyy · HH:mm") UTC
+                            </span>
+                        </div>
+
+                        @if (round.Comment != null)
+                        {
+                            <p class="mt-2 whitespace-pre-wrap break-words text-sm text-slate-600">@round.Comment</p>
+                        }
+
+                        <partial name="_ReviewPhoto" model="round.PhotoId" />
+
+                        @if (round.AdminDecision != null)
+                        {
+                            <p class="mt-3 text-sm font-bold text-slate-700">
+                                Administrator: @(round.AdminDecision == IssueVerification.ConfirmedComplete ? "confirmed complete" : "more work needed")
+                            </p>
+
+                            @if (round.AdminNote != null)
+                            {
+                                <p class="mt-1 whitespace-pre-wrap break-words text-sm text-slate-600">@round.AdminNote</p>
+                            }
+                        }
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}

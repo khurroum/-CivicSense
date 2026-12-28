@@ -199,6 +199,9 @@ namespace CivicSense.Web.UI.Controllers
 
             await _db.SaveChangesAsync();
 
+            await _notifier.NotifyProviderAvailableAsync(
+                provider.UserId, _permissions);
+
             TempData["SuccessMessage"] =
                 "Provider verified and Resident notified.";
 

@@ -6,6 +6,8 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using CivicSense.DataAccess;
 using CivicSense.Entities;
+using CivicSense.Facade.Interface;
+using CivicSense.Web.UI.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -355,6 +357,16 @@ namespace CivicSense.Web.UI.Controllers
                 "from {OldBase}/{OldCustom} to {NewBase}/{NewCustom}.",
                 ActorId, id, oldBase, oldCustom,
                 newBase, newCustomRoleId);
+
+            // A new provider may be able to take waiting requests.
+            var services = HttpContext.RequestServices;
+
+            await services
+                .GetRequiredService<AdminWorkflowNotifier>()
+                .NotifyProviderAvailableAsync(
+                    id,
+                    services.GetRequiredService<
+                        IPermissionService>());
 
             TempData["SuccessMessage"] =
                 "User role and account type updated. " +

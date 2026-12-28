@@ -30,7 +30,9 @@
         @foreach (var request in Model)
         {
             var payment = request.Payments
-                .OrderByDescending(x => x.CreatedAt)
+                .OrderByDescending(x =>
+                    x.Status == PaymentStatusLookup.Completed)
+                .ThenByDescending(x => x.CreatedAt)
                 .ThenByDescending(x => x.Id)
                 .FirstOrDefault();
 
@@ -70,6 +72,6 @@
         }
     }
     <p class="text-xs text-slate-500">
-        Payment records are read-only until the K2 verification workflow is added.
+        Open a payment history to pay online or submit a payment reference.
     </p>
 </div>

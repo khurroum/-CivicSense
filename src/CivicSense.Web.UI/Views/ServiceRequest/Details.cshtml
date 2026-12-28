@@ -11,6 +11,10 @@
         Model.Quotation?.Status ==
             ServiceQuotation.Accepted;
 
+    // The resident's check of the finished work.
+    var check = ViewBag.Check as CivicSense.Facade.DTOs.IssueVerificationDto;
+    var lastRound = check?.Rounds.FirstOrDefault();
+
     string status =
         ServiceRequestStatusLookup.NameOf(Model.Status);
 }
@@ -55,6 +59,23 @@
         <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
             @TempData["ErrorMessage"]
         </div>
+    }
+
+    @if (Model.Status == ServiceRequestStatusLookup.InProgress &&
+        lastRound?.AdminDecision == IssueVerification.MoreWorkNeeded)
+    {
+        <div role="status"
+             class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <strong>More work needed</strong>
+            <p class="mt-1 whitespace-pre-wrap break-words">@lastRound.AdminNote</p>
+            <partial name="_ReviewPhoto" model="lastRound.PhotoId" />
+        </div>
+    }
+
+    @if (ViewBag.Ticket != null)
+    {
+        <partial name="_QueueTicket" model="ViewBag.Ticket" />
+        <script src="~/js/queue-ticket.js" asp-append-version="true" defer></script>
     }
 
     <section class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -292,7 +313,33 @@
                     ✓ Service completed.
                 </p>
 
-                @if (customer && Model.IssueId.HasValue)
+                @if (check != null)
+                {
+                    @if (check.CanVerify)
+                    {
+                        <a asp-controller="Issue"
+                           asp-action="Details"
+                           asp-route-id="@Model.IssueId"
+                           asp-fragment="verification"
+                           class="rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white">
+                            Verify Completion
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-sm text-slate-600">
+                            @(check.State switch
+                            {
+                                VerificationState.WaitingForReporter =>
+                                    "Waiting for the resident to verify the work.",
+                                VerificationState.WaitingForAdmin =>
+                                    "The resident said the work is not complete. An administrator is deciding.",
+                                _ => "The work was verified as complete."
+                            })
+                        </p>
+                    }
+                }
+                else if (customer && Model.IssueId.HasValue)
                 {
                     <a asp-controller="Feedback"
                        asp-action="Create"

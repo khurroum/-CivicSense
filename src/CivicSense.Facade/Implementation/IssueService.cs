@@ -551,6 +551,21 @@ namespace CivicSense.Facade.Implementation
                     "Only completed or rejected reports can be archived.");
             }
 
+            // An open "not complete" report must be decided first.
+            bool waitingForAdmin =
+                issue.Status == IssueStatusLookup.Resolved &&
+                await _context.IssueVerifications.AnyAsync(v =>
+                    v.IssueId == issueId &&
+                    !v.IsComplete &&
+                    v.AdminDecision == null);
+
+            if (waitingForAdmin)
+            {
+                throw new ValidationException(
+                    "An administrator is checking this issue. " +
+                    "You can archive it after the decision.");
+            }
+
             issue.IsArchived = true;
             issue.UpdatedAt = DateTime.UtcNow;
 

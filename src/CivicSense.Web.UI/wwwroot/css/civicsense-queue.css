@@ -1,0 +1,197 @@
+/* CivicSense AI - serial tickets and queue numbers.
+   Colours come from the palette in civicsense-colors.css (light and dark). */
+
+/* The ticket: a torn-off stub with the serial number, then the details */
+.cq-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--c-greenline);
+  border-radius: 10px;
+  background: var(--c-card);
+  color: var(--c-ink);
+}
+
+/* The two round cuts where the stub is torn off */
+.cq-ticket::before,
+.cq-ticket::after {
+  content: "";
+  position: absolute;
+  left: 126px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--c-greenline);
+  border-radius: 50%;
+  background: var(--c-page);
+}
+
+.cq-ticket::before { top: -11px; }
+.cq-ticket::after { bottom: -11px; }
+
+.cq-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 12px;
+  border-right: 2px dashed var(--c-card);
+  background: var(--c-brand);
+  color: var(--c-onbanner);
+  text-align: center;
+}
+
+.cq-stub-label { font-size: 13px; }
+
+.cq-stub-number {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1.05;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cq-stub-word {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.cq-body { padding: 20px 24px; }
+
+#main-content .cq-body h2 {
+  margin: 0;
+  color: var(--c-ink);
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.02em !important;
+}
+
+.cq-body p {
+  max-width: 65ch;
+  margin: 6px 0 0;
+  color: var(--c-body);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.cq-body .cq-note { color: var(--c-muted); font-size: 13px; }
+
+/* The line of jobs: solid = before this one, large = this one */
+.cq-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 13px 0 11px;
+  padding: 0;
+  list-style: none;
+}
+
+.cq-line li {
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--c-mark);
+  border-radius: 50%;
+}
+
+.cq-line .is-ahead { background: var(--c-mark); }
+
+.cq-line .is-here {
+  width: 24px;
+  border-color: var(--c-gold);
+  border-radius: 6px;
+  background: var(--c-gold);
+}
+
+/* No serial number yet */
+.cq-ticket.is-waiting,
+.cq-ticket.is-waiting::before,
+.cq-ticket.is-waiting::after { border-color: var(--c-amberline); }
+
+.cq-ticket.is-waiting .cq-stub {
+  background: var(--c-ambersoft);
+  color: var(--c-ambertext);
+  border-right-color: var(--c-amberline);
+}
+
+/* Small serial number for lists and tables */
+.cq-serial {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 11px;
+  border: 1px solid var(--c-greenline);
+  border-radius: 6px;
+  background: var(--c-greensoft);
+  color: var(--c-greentext);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.cq-serial strong {
+  font-size: 15px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cq-serial.is-waiting {
+  border-color: var(--c-amberline);
+  background: var(--c-ambersoft);
+  color: var(--c-ambertext);
+}
+
+/* One job in the provider's queue */
+.cq-job {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+}
+
+.cq-job-number {
+  align-self: stretch;
+  display: grid;
+  place-content: center;
+  border-right: 2px dashed var(--c-line);
+  padding-right: 14px;
+  color: var(--c-link);
+  font-family: var(--serif, Georgia, serif);
+  font-size: 38px;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* How busy a provider is, for the administrator */
+.cq-load {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--c-body);
+  font-size: 13px;
+}
+
+.cq-load strong {
+  color: var(--c-ink);
+  font-size: 20px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .cq-ticket { grid-template-columns: 96px minmax(0, 1fr); }
+  .cq-ticket::before, .cq-ticket::after { left: 86px; }
+  .cq-stub { padding: 14px 8px; }
+  .cq-stub-number { font-size: 46px; }
+  .cq-stub-word { font-size: 18px; }
+  .cq-body { padding: 16px; }
+  #main-content .cq-body h2 { font-size: 20px; }
+  .cq-job { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; }
+  .cq-job-number { padding-right: 10px; font-size: 30px; }
+  .cq-job-actions { grid-column: 1 / -1; }
+}

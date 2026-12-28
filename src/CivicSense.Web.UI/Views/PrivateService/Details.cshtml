@@ -5,7 +5,8 @@
     ViewData["Title"] = "Review Private Service";
     var need = Model.Need;
     var issue = need.Issue;
-    bool pending = need.Status == PrivateServiceNeed.Pending;
+    bool pending = need.IsOpen;
+    bool waiting = need.Status == PrivateServiceNeed.WaitingForProvider;
 }
 
 <div class="mx-auto max-w-5xl space-y-6 pb-16">
@@ -40,6 +41,79 @@
     {
         <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">
             @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model.Verification.CanDecide)
+    {
+        var answer = Model.Verification.Rounds.First();
+
+        <section class="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
+
+            <h2 class="text-xl font-extrabold text-slate-900">
+                Resident Says: Not Complete
+            </h2>
+
+            <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <strong>Rating @answer.Rating/5</strong>
+                <p class="mt-1 whitespace-pre-wrap break-words">@answer.Comment</p>
+                <partial name="_ReviewPhoto" model="answer.PhotoId" />
+            </div>
+
+            <form asp-action="DecideCompletion"
+                  asp-route-id="@need.Id"
+                  method="post"
+                  class="mt-5 space-y-4">
+
+                @Html.AntiForgeryToken()
+
+                <label for="decisionNote"
+                       class="block text-sm font-bold text-slate-700">
+                    What work is still needed?
+                </label>
+
+                <textarea id="decisionNote"
+                          name="note"
+                          maxlength="@IssueVerification.MaxTextLength"
+                          required
+                          rows="3"
+                          placeholder="The provider and the resident can read this note"
+                          class="w-full rounded-xl border border-slate-200 p-4 text-sm"></textarea>
+
+                <div class="flex flex-wrap gap-3">
+                    <button type="submit"
+                            name="complete"
+                            value="false"
+                            class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white">
+                        Send Back to Provider
+                    </button>
+
+                    <button type="submit"
+                            name="complete"
+                            value="true"
+                            formnovalidate
+                            onclick="return confirm('Confirm this work as complete?');"
+                            class="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                        Confirm Complete
+                    </button>
+                </div>
+            </form>
+        </section>
+    }
+    else if (Model.Verification.State != VerificationState.None ||
+        Model.Verification.Rounds.Count > 0)
+    {
+        <partial name="~/Views/Issue/_Verification.cshtml" model="Model.Verification" />
+    }
+
+    @if (waiting)
+    {
+        <div role="status"
+             class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            The resident was told that this request is pending.
+            @(Model.AvailableProviderCount > 0
+                ? "A provider is available now, so you can assign the work."
+                : "You will be notified when a matching provider becomes available.")
         </div>
     }
 
@@ -120,7 +194,8 @@
                 <p class="mt-2 text-sm leading-7 text-amber-800">
                     You can register and verify a new
                     service provider in this category,
-                    or reject the request with a clear reason.
+                    keep the request pending for later,
+                    or reject it with a clear reason.
                 </p>
 
                 <a asp-controller="ServiceProvider"
@@ -135,6 +210,9 @@
 
             @foreach (var provider in Model.MatchingProviders)
             {
+                int jobs = Model.Jobs[provider.Id].Count();
+                int started = Model.Jobs[provider.Id].Count(x => x.Started);
+
                 <article class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 p-4">
 
                     <div>
@@ -148,6 +226,13 @@
 
                         <p class="mt-2 text-xs font-bold text-emerald-700">
                             ✓ Verified Provider
+                        </p>
+
+                        <p class="cq-load">
+                            <strong>@jobs</strong>
+                            <span>
+                                active @(jobs == 1 ? "job" : "jobs")@(started > 0 ? $", {started} started" : "")@(pending ? $". This request would get serial {jobs + 1}." : "")
+                            </span>
                         </p>
                     </div>
 
@@ -173,6 +258,35 @@
             }
         </div>
     </section>
+
+    @if (need.Status == PrivateServiceNeed.Pending)
+    {
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+            <h2 class="text-xl font-extrabold text-slate-900">
+                Keep Pending, Notify Later
+            </h2>
+
+            <p class="mt-2 text-sm text-slate-500">
+                Use this when no provider is available now. The resident sees
+                that the request is pending. You are notified when a provider
+                for @need.RequestedServiceType becomes available, and can assign it then.
+            </p>
+
+            <form asp-action="KeepPending"
+                  asp-route-id="@need.Id"
+                  method="post"
+                  class="mt-5">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
+                    Keep Pending
+                </button>
+            </form>
+        </section>
+    }
 
     @if (pending)
     {

@@ -38,7 +38,87 @@
 
 @* CIVICSENSE_K2_RESIDENT_LINK *@
 
-@if (Model.IsCustomer)
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div role="status"
+             class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+            @success
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div role="alert"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            @error
+        </div>
+    }
+
+@if (Model.CanPayOnline)
+{
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <h2 class="text-lg font-bold text-slate-900">
+            Pay ৳@acceptedAmount!.Value.ToString("N2")
+        </h2>
+
+        <p class="mt-2 text-sm leading-7 text-slate-600">
+            Pay by card, mobile banking or internet banking on the
+            SSLCommerz page. You come back here when it is done.
+        </p>
+
+        @if (Model.IsSandbox)
+        {
+            <p class="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+                Test mode: no real money is taken. Use only
+                SSLCommerz test cards, never your own card.
+            </p>
+        }
+
+        @if (Model.IsPaymentOpen)
+        {
+            <p class="mt-3 text-sm leading-7 text-slate-600">
+                You opened the payment page before, but the payment is
+                not confirmed yet. If you already paid, check it
+                before paying again.
+            </p>
+        }
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+            <form asp-controller="OnlinePayments"
+                  asp-action="Start"
+                  method="post">
+                <input type="hidden" name="requestId" value="@request.Id" />
+                <button type="submit"
+                        class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800">
+                    Pay online
+                </button>
+            </form>
+
+            @if (Model.IsPaymentOpen)
+            {
+                <form asp-controller="OnlinePayments"
+                      asp-action="Check"
+                      method="post">
+                    <input type="hidden" name="requestId" value="@request.Id" />
+                    <button type="submit"
+                            class="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">
+                        Check payment
+                    </button>
+                </form>
+            }
+        </div>
+
+        <p class="mt-5 text-sm text-slate-600">
+            Already paid by bank transfer, bKash or Nagad?
+            <a asp-controller="ManualPayments"
+               asp-action="Submit"
+               asp-route-requestId="@request.Id"
+               class="font-bold text-emerald-700 hover:underline">Submit Payment Reference</a>
+        </p>
+    </section>
+}
+else if (Model.IsCustomer)
 {
     <a asp-controller="ManualPayments"
        asp-action="Submit"
@@ -151,6 +231,15 @@
                                 @payment.GatewayTransactionId
                             </p>
                         }
+
+                        @if ((Model.IsCustomer || Model.IsAdmin) &&
+                             !string.IsNullOrWhiteSpace(
+                                 payment.ReviewNote))
+                        {
+                            <p class="mt-1 break-words text-xs text-slate-500">
+                                Note: @payment.ReviewNote
+                            </p>
+                        }
                     </article>
                 }
 
@@ -159,8 +248,7 @@
     </section>
 
     <p class="text-xs leading-6 text-slate-500">
-        This screen displays database payment records.
-        It does not independently verify bank transfers,
-        process online payments, or guarantee settlement.
+        Online payments are confirmed by SSLCommerz. Bank transfer,
+        bKash and Nagad references are checked by an administrator.
     </p>
 </div>

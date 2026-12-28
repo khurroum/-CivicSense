@@ -75,6 +75,20 @@
 
     string workflowTone = issue.Status switch
     {
+        _ when !Model.IsPublic &&
+            Model.Verification.State == VerificationState.Completed =>
+            "border-green-200 bg-green-50 text-green-800",
+
+        _ when !Model.IsPublic &&
+            Model.Verification.State != VerificationState.None =>
+            "border-amber-200 bg-amber-50 text-amber-800",
+
+        IssueStatusLookup.Resolved when
+            Model.Verification.State is
+                VerificationState.WaitingForReporter or
+                VerificationState.WaitingForAdmin =>
+            "border-amber-200 bg-amber-50 text-amber-800",
+
         IssueStatusLookup.Resolved =>
             "border-green-200 bg-green-50 text-green-800",
 
@@ -272,6 +286,30 @@
             </p>
         </div>
     </header>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div role="status"
+             class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div role="alert"
+             class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model.Ticket != null)
+    {
+        <partial name="_QueueTicket" model="Model.Ticket" />
+        <script src="~/js/queue-ticket.js" asp-append-version="true" defer></script>
+    }
+
+    <partial name="_Verification" model="Model.Verification" />
 
     <!-- STATUS OVERVIEW -->
     <section class="@panel p-6">
@@ -583,7 +621,7 @@
                 }
                 else
                 {
-                    <div class="mt-6 grid gap-3 sm:grid-cols-5">
+                    <div class="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
 
                         @{
                             var steps = new[]
@@ -592,7 +630,8 @@
                                 "Under Review",
                                 "Assigned",
                                 "In Progress",
-                                "Resolved"
+                                "Resolved",
+                                "Verified"
                             };
                         }
 

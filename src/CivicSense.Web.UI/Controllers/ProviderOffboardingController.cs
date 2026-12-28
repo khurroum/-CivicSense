@@ -34,6 +34,7 @@ namespace CivicSense.Web.UI.Controllers
         public string BusinessName { get; set; } = "";
         public string ServiceArea { get; set; } = "";
         public string ServiceType { get; set; } = "";
+        public int ActiveJobs { get; set; }
     }
 
     public sealed class ProviderOffboardingRequestItem
@@ -317,7 +318,15 @@ namespace CivicSense.Web.UI.Controllers
                     Id = x.Id,
                     BusinessName = x.BusinessName,
                     ServiceArea = x.ServiceArea,
-                    ServiceType = x.ServiceType
+                    ServiceType = x.ServiceType,
+                    ActiveJobs = _db.ServiceRequests.Count(r =>
+                        r.ServiceProviderId == x.Id &&
+                        (r.Status ==
+                            ServiceRequestStatusLookup.Pending ||
+                         r.Status ==
+                            ServiceRequestStatusLookup.Accepted ||
+                         r.Status ==
+                            ServiceRequestStatusLookup.InProgress))
                 })
                 .ToListAsync();
 

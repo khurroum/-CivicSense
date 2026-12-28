@@ -24,8 +24,8 @@ namespace CivicSense.Web.UI.Controllers
     public class IssueController : Controller
     {
         private const int MaxImages = 5;
-        private const long MaxImageSize = 5 * 1024 * 1024;
-        private const string EvidenceFolder = "PrivateIssueEvidence";
+        internal const long MaxImageSize = 5 * 1024 * 1024;
+        internal const string EvidenceFolder = "PrivateIssueEvidence";
 
         private readonly IIssueService _issues;
         private readonly ICategoryService _categories;
@@ -62,9 +62,27 @@ namespace CivicSense.Web.UI.Controllers
         [HttpGet]
         [Authorize(Roles = "Resident")]
         public async Task<IActionResult> Index(
-            [FromServices] IIssueModerationService moderation)
+            [FromServices] IIssueModerationService moderation,
+            [FromServices] IIssueVerificationService verification,
+            [FromServices] IWorkQueueService queue,
+            [FromServices] ApplicationDbContext db)
         {
             int actorId = CurrentUserId;
+
+            var verificationStates =
+                await verification.GetMyStatesAsync(actorId);
+
+            var places = await queue.GetIssuePlacesAsync(actorId);
+
+            var waitingIds = (await db.Set<PrivateServiceNeed>()
+                .AsNoTracking()
+                .Where(x =>
+                    x.Issue.ReporterId == actorId &&
+                    x.Status ==
+                        PrivateServiceNeed.WaitingForProvider)
+                .Select(x => x.IssueId)
+                .ToListAsync())
+                .ToHashSet();
 
             var issues = await _issues.GetMyIssuesAsync(actorId);
             var moderationRows = await moderation.GetMineAsync(actorId);
@@ -90,6 +108,14 @@ namespace CivicSense.Web.UI.Controllers
                     return new MyIssueItemViewModel
                     {
                         Issue = issue,
+
+                        Verification = verificationStates
+                            .GetValueOrDefault(issue.Id),
+
+                        Place = places.GetValueOrDefault(issue.Id),
+                        WaitingForProvider =
+                            waitingIds.Contains(issue.Id),
+
                         CategoryName = categoryName ??
                             $"Category #{issue.CategoryId}",
 
@@ -121,7 +147,9 @@ namespace CivicSense.Web.UI.Controllers
             int id,
             [FromServices] ApplicationDbContext db,
             [FromServices] IIssueCommentService commentService,
-            [FromServices] IPermissionService permissionService)
+            [FromServices] IPermissionService permissionService,
+            [FromServices] IIssueVerificationService verification,
+            [FromServices] IWorkQueueService queue)
         {
             if (id <= 0)
                 return NotFound();
@@ -216,6 +244,35 @@ namespace CivicSense.Web.UI.Controllers
                 })
                 .ToListAsync();
 
+            // Serial number, or the note that it is still pending.
+            var place = (await queue.GetIssuePlacesAsync(
+                    issue.ReporterId))
+                .GetValueOrDefault(id);
+
+            QueueTicketViewModel? ticket;
+
+            if (isPublic)
+            {
+                ticket = QueueTicketViewModel.ForPublic(
+                    place, isOwner);
+            }
+            else
+            {
+                var need = await db.Set<PrivateServiceNeed>()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.IssueId == id);
+
+                string? providerName = place == null
+                    ? null
+                    : await db.ServiceProviders
+                        .Where(x => x.Id == place.WorkerId)
+                        .Select(x => x.BusinessName)
+                        .FirstOrDefaultAsync();
+
+                ticket = QueueTicketViewModel.ForPrivate(
+                    need, place, providerName, isOwner);
+            }
+
             var model = new IssueDetailsViewModel
             {
                 Issue = issue,
@@ -253,7 +310,10 @@ namespace CivicSense.Web.UI.Controllers
                     .ToList(),
 
                 RecentWorkflow = recentWorkflow,
-                Evidence = evidence
+                Evidence = evidence,
+                Ticket = ticket,
+                Verification = await verification.GetAsync(
+                    id, actorId)
             };
 
             return View(model);
@@ -877,7 +937,7 @@ namespace CivicSense.Web.UI.Controllers
             return result;
         }
 
-        private static string? DetectExtension(IFormFile file)
+        internal static string? DetectExtension(IFormFile file)
         {
             if (file.Length < 12 ||
                 file.Length > MaxImageSize)

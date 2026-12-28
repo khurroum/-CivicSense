@@ -45,6 +45,17 @@ namespace CivicSense.Web.UI.Models
 
         public string? ModerationReason { get; set; }
 
+        public VerificationState Verification { get; set; }
+
+        // Serial number, while somebody has open work on it.
+        public QueuePlaceDto? Place { get; set; }
+
+        // Private issue without an available provider.
+        public bool WaitingForProvider { get; set; }
+
+        public bool CanVerify =>
+            Verification == VerificationState.WaitingForReporter;
+
         public bool IsPublic =>
             Issue.IssueType == IssueTypeLookup.PublicCivic;
 
@@ -59,7 +70,9 @@ namespace CivicSense.Web.UI.Models
                 IssueModerationStatusLookup.Rejected;
 
         public bool CanArchive =>
-            Issue.Status == IssueStatusLookup.Resolved ||
+            (Issue.Status == IssueStatusLookup.Resolved &&
+             Verification !=
+                VerificationState.WaitingForAdmin) ||
             Issue.Status == IssueStatusLookup.Rejected ||
             (IsPublic &&
              ModerationStatus ==
@@ -67,6 +80,7 @@ namespace CivicSense.Web.UI.Models
 
         public bool NeedsAttention =>
             CanResubmit ||
+            CanVerify ||
             Issue.Status == IssueStatusLookup.NeedsInformation;
 
         public string TypeLabel =>
@@ -92,11 +106,19 @@ namespace CivicSense.Web.UI.Models
 
         public string WorkflowLabel => Issue.Status switch
         {
+            // Finished private work.
+            _ when !IsPublic &&
+                Verification != VerificationState.None =>
+                    VerificationRules.LabelOf(Verification),
+
             IssueStatusLookup.Reported => "Reported",
             IssueStatusLookup.UnderReview => "Under Review",
             IssueStatusLookup.Assigned => "Assigned",
             IssueStatusLookup.InProgress => "In Progress",
-            IssueStatusLookup.Resolved => "Resolved",
+            IssueStatusLookup.Resolved =>
+                Verification == VerificationState.None
+                    ? "Resolved"
+                    : VerificationRules.LabelOf(Verification),
             IssueStatusLookup.Rejected => "Rejected",
             IssueStatusLookup.NeedsInformation =>
                 "Needs Information",
@@ -106,11 +128,20 @@ namespace CivicSense.Web.UI.Models
 
         public string WorkflowClass => Issue.Status switch
         {
+            _ when !IsPublic &&
+                Verification != VerificationState.None =>
+                    Verification == VerificationState.Completed
+                        ? "mi-green" : "mi-amber",
+
             IssueStatusLookup.Reported => "mi-neutral",
             IssueStatusLookup.UnderReview => "mi-blue",
             IssueStatusLookup.Assigned => "mi-indigo",
             IssueStatusLookup.InProgress => "mi-cyan",
-            IssueStatusLookup.Resolved => "mi-green",
+            IssueStatusLookup.Resolved =>
+                Verification is
+                    VerificationState.WaitingForReporter or
+                    VerificationState.WaitingForAdmin
+                        ? "mi-amber" : "mi-green",
             IssueStatusLookup.Rejected => "mi-red",
             IssueStatusLookup.NeedsInformation => "mi-amber",
             IssueStatusLookup.Reopened => "mi-indigo",

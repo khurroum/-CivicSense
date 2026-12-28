@@ -3,6 +3,7 @@ using System.Security.Claims;
 using CivicSense.Entities;
 using CivicSense.Facade.DTOs;
 using CivicSense.Facade.Interface;
+using CivicSense.Web.UI.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -192,6 +193,8 @@ namespace CivicSense.Web.UI.Controllers
                     int savedId = await _access.SaveUserAsync(
                         id, model, CurrentUserId);
 
+                    await NotifyWaitingRequestsAsync(savedId);
+
                     TempData["SuccessMessage"] =
                         "User account saved successfully.";
 
@@ -212,6 +215,20 @@ namespace CivicSense.Web.UI.Controllers
 
             return RedirectToAction(
                 nameof(EditUser), new { id });
+        }
+
+        // The new access may make this user a provider who can
+        // take private requests that are waiting.
+        private Task NotifyWaitingRequestsAsync(int userId)
+        {
+            var services = HttpContext.RequestServices;
+
+            return services
+                .GetRequiredService<AdminWorkflowNotifier>()
+                .NotifyProviderAvailableAsync(
+                    userId,
+                    services.GetRequiredService<
+                        IPermissionService>());
         }
 
         // DEDICATED PERMISSION CHECKLIST
@@ -249,6 +266,8 @@ namespace CivicSense.Web.UI.Controllers
                 {
                     await _access.SaveChecklistAsync(
                         id, model, CurrentUserId);
+
+                    await NotifyWaitingRequestsAsync(id);
 
                     TempData["SuccessMessage"] =
                         "Individual permissions updated successfully.";

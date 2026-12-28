@@ -248,7 +248,11 @@
 
     <div class="rounded-xl bg-slate-50 p-5 text-sm leading-7 text-slate-600">
         <strong>Payment status:</strong>
-        No online payment is collected here. A quotation
-        is a proposed cost, not evidence of a completed payment.
+        A quotation is a proposed cost, not evidence of a completed
+        payment. After it is accepted, the resident can pay from
+        <a asp-controller="PaymentManagement"
+           asp-action="Details"
+           asp-route-requestId="@Model.Id"
+           class="font-bold text-emerald-700 hover:underline">Payment History</a>.
     </div>
 </div>

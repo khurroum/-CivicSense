@@ -59,14 +59,53 @@ namespace CivicSense.Facade.Implementation
                         x.Status == IssueStatusLookup.UnderReview ||
                         x.Status ==
                             IssueStatusLookup.NeedsInformation ||
-                        x.Status == IssueStatusLookup.Reopened
+                        x.Status == IssueStatusLookup.Reopened ||
+
+                        // The reporter said "not complete" and
+                        // an administrator has not decided yet.
+                        (
+                            x.Status ==
+                                IssueStatusLookup.Resolved &&
+                            _context.IssueVerifications.Any(v =>
+                                v.IssueId == x.Id &&
+                                !v.IsComplete &&
+                                v.AdminDecision == null)
+                        )
                     ))
                 .OrderBy(x => x.CreatedAt)
                 .ToListAsync();
 
+            var disputedIds = issues
+                .Where(x =>
+                    x.Status == IssueStatusLookup.Resolved)
+                .Select(x => x.Id)
+                .ToList();
+
+            var disputes = await _context.IssueVerifications
+                .AsNoTracking()
+                .Where(v =>
+                    disputedIds.Contains(v.IssueId) &&
+                    !v.IsComplete &&
+                    v.AdminDecision == null)
+                .ToDictionaryAsync(v => v.IssueId);
+
             return issues.Select(x =>
                 new WorkflowQueueItemDto
                 {
+                    Dispute = disputes.TryGetValue(
+                        x.Id, out var dispute)
+                            ? new VerificationRoundDto
+                            {
+                                Round = dispute.Round,
+                                IsComplete = dispute.IsComplete,
+                                Rating = dispute.Rating,
+                                Comment = dispute.Comment,
+                                PhotoId = dispute.PhotoPath == null
+                                    ? null : dispute.Id,
+                                CreatedAt = dispute.CreatedAt
+                            }
+                            : null,
+
                     IssueId = x.Id,
                     Title = x.Title,
                     CategoryName = x.Category.Name,
@@ -130,9 +169,59 @@ namespace CivicSense.Facade.Implementation
                 .OrderByDescending(x => x.AssignedAt)
                 .ToListAsync();
 
+            var issueIds = assignments
+                .Select(x => x.IssueId)
+                .ToList();
+
+            var latestVerifications =
+                (await _context.IssueVerifications
+                    .AsNoTracking()
+                    .Where(v => issueIds.Contains(v.IssueId))
+                    .ToListAsync())
+                .GroupBy(v => v.IssueId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.OrderByDescending(v => v.Round)
+                        .First());
+
+            var serials = WorkQueueService.Arrange(assignments
+                    .Where(x =>
+                        x.Issue.Status ==
+                            IssueStatusLookup.Assigned ||
+                        x.Issue.Status ==
+                            IssueStatusLookup.InProgress)
+                    .Select(x => (
+                        x.StaffId,
+                        x.IssueId,
+                        x.Issue.Status ==
+                            IssueStatusLookup.InProgress,
+                        x.AssignedAt)))
+                .ToDictionary(x => x.JobId, x => x.Serial);
+
+            // Open work in serial order, finished work after it.
             return assignments.Select(x =>
                 new WorkflowAssignmentDto
                 {
+                    Serial = serials.TryGetValue(
+                        x.IssueId, out int serial)
+                            ? serial : null,
+
+                    Verification = VerificationRules.StateOf(
+                        x.Issue.IssueType,
+                        x.Issue.Status,
+                        latestVerifications
+                            .GetValueOrDefault(x.IssueId)),
+
+                    // Shown while the extra work is being done.
+                    MoreWorkNote =
+                        x.Issue.Status ==
+                            IssueStatusLookup.Assigned ||
+                        x.Issue.Status ==
+                            IssueStatusLookup.InProgress
+                                ? latestVerifications
+                                    .GetValueOrDefault(x.IssueId)
+                                    ?.AdminNote
+                                : null,
                     AssignmentId = x.Id,
                     IssueId = x.IssueId,
                     Title = x.Issue.Title,
@@ -145,7 +234,10 @@ namespace CivicSense.Facade.Implementation
                     ExpectedCompletionAt =
                         x.ExpectedCompletionAt,
                     AssignmentNote = x.AssignmentNote
-                }).ToList();
+                })
+                .OrderBy(x => x.Serial ?? int.MaxValue)
+                .ThenByDescending(x => x.AssignedAt)
+                .ToList();
         }
 
         // ==========================================
@@ -411,8 +503,11 @@ namespace CivicSense.Facade.Implementation
             await AddNotificationAsync(
                 issue.ReporterId,
                 issue.Id,
-                "Issue resolved",
-                "Your reported issue has been resolved.");
+                "Please verify the completed work",
+                "Staff marked your issue as resolved. " +
+                "Please check the work and tell us " +
+                "whether it is complete.",
+                NotificationTypes.VerifyCompletion);
 
             await transaction.CommitAsync();
         }
@@ -571,7 +666,8 @@ namespace CivicSense.Facade.Implementation
             int userId,
             int issueId,
             string title,
-            string message)
+            string message,
+            string type = NotificationTypes.IssueStatus)
         {
             await _notifications.AddAsync(new Notification
             {
@@ -579,7 +675,7 @@ namespace CivicSense.Facade.Implementation
                 IssueId = issueId,
                 Title = title,
                 Message = message,
-                NotificationType = "IssueStatus",
+                NotificationType = type,
                 IsRead = false,
                 CreatedAt = DateTime.UtcNow
             });

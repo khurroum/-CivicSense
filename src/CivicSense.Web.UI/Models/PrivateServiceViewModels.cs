@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using CivicSense.Entities;
+using CivicSense.Facade.DTOs;
 
 namespace CivicSense.Web.UI.Models
 {
@@ -49,6 +51,15 @@ namespace CivicSense.Web.UI.Models
 
         public int AvailableProviderCount
             => MatchingProviders.Count;
+
+        // The resident's check of the finished work.
+        public IssueVerificationDto Verification { get; set; }
+            = new();
+
+        // Open jobs of each provider, by provider ID.
+        public ILookup<int, QueuePlaceDto> Jobs { get; set; }
+            = Array.Empty<QueuePlaceDto>()
+                .ToLookup(x => x.WorkerId);
     }
 
     // ==========================================
@@ -61,5 +72,10 @@ namespace CivicSense.Web.UI.Models
             = null!;
 
         public PrivateServiceNeed? Need { get; set; }
+
+        public VerificationState Verification { get; set; }
+
+        // Serial number, while a provider has open work on it.
+        public QueuePlaceDto? Place { get; set; }
     }
 }

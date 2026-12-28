@@ -151,7 +151,17 @@ namespace CivicSense.Web.UI.Controllers
                 if (canModerate)
                     model.PendingApprovals = summary.Pending;
 
-                model.NormalReviewQueue = summary.ReviewQueue;
+                // Includes work that the reporter
+                // reported as not complete.
+                model.NormalReviewQueue =
+                    summary.ReviewQueue +
+                    await _db.IssueVerifications.CountAsync(v =>
+                        !v.IsComplete &&
+                        v.AdminDecision == null &&
+                        !v.Issue.IsArchived &&
+                        v.Issue.Status ==
+                            IssueStatusLookup.Resolved);
+
                 model.UnderReview = summary.UnderReview;
                 model.Assigned = summary.Assigned;
                 model.InProgress = summary.InProgress;
@@ -220,7 +230,15 @@ namespace CivicSense.Web.UI.Controllers
                         x.Status == IssueStatusLookup.UnderReview ||
                         x.Status ==
                             IssueStatusLookup.NeedsInformation ||
-                        x.Status == IssueStatusLookup.Reopened
+                        x.Status == IssueStatusLookup.Reopened ||
+                        (
+                            x.Status ==
+                                IssueStatusLookup.Resolved &&
+                            _db.IssueVerifications.Any(v =>
+                                v.IssueId == x.Id &&
+                                !v.IsComplete &&
+                                v.AdminDecision == null)
+                        )
                     ))
                 .OrderBy(x => x.CreatedAt)
                 .Take(5)
